@@ -295,8 +295,9 @@ struct RootView: View {
         if args.contains("-sampleProgress") {
             // Screenshots of the records page: a few made-up games (simulator only).
             // The course of the last made-up game: income grows, lives drop towards the end.
-            let course = (0...36).map { k in
-                GameSample(tick: 100 + k * 300, myIncome: 200 + k * k * 9 + k * 40, opponentIncome: 200 + k * k * 8 + k * 25,
+            // The game ends 80 % into the last round (as real games do).
+            let course = (0...37).map { k in
+                GameSample(tick: 100 + min(k, 36) * 300 + (k > 36 ? 240 : 0), myIncome: 200 + k * k * 9 + k * 40, opponentIncome: 200 + k * k * 8 + k * 25,
                            myLives: max(14, 20 - max(0, k - 26) / 2), opponentLives: max(0, 20 - max(0, k - 22) * 2),
                            myDamage: k * k * k * 40, opponentDamage: k * k * k * 33,
                            myHealthSent: k * k * k * 38, opponentHealthSent: k * k * k * 36,

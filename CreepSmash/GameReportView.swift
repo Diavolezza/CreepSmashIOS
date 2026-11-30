@@ -364,15 +364,25 @@ private struct CapacityChart: View {
     private var rounds: [Round] {
         let samples = summary.samples.filter { ($0.players?.count ?? 0) > player }
         guard samples.count >= 2 else { return [] }
-        return (1..<samples.count).compactMap { i in
-            guard let now = samples[i].players?[player], let before = samples[i - 1].players?[player] else { return nil }
-            // The last round can be shorter than a full one: capacity only for the time it lasted.
+        let full = max(1, summary.incomeRoundTicks)
+        var rounds: [Round] = []
+        for i in 1..<samples.count {
+            guard let now = samples[i].players?[player], let before = samples[i - 1].players?[player] else { continue }
             let ticks = samples[i].tick - samples[i - 1].tick
-            return Round(minute: minute(samples[i]),
-                         capacity: (before.capacity ?? 0) * ticks / max(1, summary.incomeRoundTicks),
-                         attack: max(0, (now.arrived ?? 0) - (before.arrived ?? 0)),
-                         livesLost: max(0, before.lives - now.lives))
+            let attack = max(0, (now.arrived ?? 0) - (before.arrived ?? 0))
+            let lives = max(0, before.lives - now.lives)
+            // The last round is usually cut short by the end of the game. Shown per full round, so the
+            // capacity does not seem to drop at the end: the attack is scaled up to a full round. A rest of
+            // less than half a round would be guessed too roughly – it is added to the round before.
+            if ticks < full / 2, let last = rounds.popLast() {
+                rounds.append(Round(minute: last.minute, capacity: last.capacity, attack: last.attack + attack,
+                                    livesLost: last.livesLost + lives))
+                continue
+            }
+            rounds.append(Round(minute: minute(samples[i]), capacity: before.capacity ?? 0,
+                                attack: ticks < full ? attack * full / max(1, ticks) : attack, livesLost: lives))
         }
+        return rounds
     }
 
     private var points: [Point] {
