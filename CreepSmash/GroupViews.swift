@@ -171,7 +171,13 @@ struct OpponentChips: View {
             if info.isDead {
                 Text(L("Out")).foregroundStyle(Theme.warning)
             } else {
-                Text(verbatim: "♥\(info.lives)").foregroundStyle(info.lives <= 5 ? Theme.warning : .gray)
+                // SF Symbol instead of the "♥" glyph: VT323 has no heart, and the fallback font puts it
+                // higher than the digits. Same symbol as in the own header.
+                HStack(spacing: Theme.s(1)) {
+                    Image(systemName: "heart.fill").font(.system(size: Theme.s(13))).imageScale(.small)
+                    Text(verbatim: "\(info.lives)")
+                }
+                .foregroundStyle(info.lives <= 5 ? Theme.warning : .gray)
                 if income { Text(verbatim: (plus ? "↗+" : "↗") + Format.compact(info.income)).foregroundStyle(.gray) }
             }
         }

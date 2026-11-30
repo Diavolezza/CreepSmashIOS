@@ -7,3 +7,6 @@ xcuserdata/
 CreepSmashCore/.build/
 DerivedData/
 __pycache__/
+
+# Screenshots that the Claude app puts into the project folder
+Claude outputs/

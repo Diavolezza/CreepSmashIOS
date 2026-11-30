@@ -10,6 +10,9 @@ final class EffectStore {
         let from: CGPoint
         let to: CGPoint
         let splash: [CGPoint]
+        /// Ultimate: fires only every few seconds, so its beam is thicker, gold and stays longer.
+        var heavy = false
+        var start: CFTimeInterval = 0
         let expires: CFTimeInterval
     }
 
@@ -111,9 +114,10 @@ final class EffectStore {
                       let to = position(of: targetId, on: player) else { continue }
                 let c = Board.center(of: tower.cell)
                 turn(player: player, tower: towerId, from: Self.point(c.x, c.y), to: to, now: now)
+                let heavy = tower.kind == .ultimate
                 beams.append(Beam(player: player, from: Self.point(c.x, c.y), to: to,
                                   splash: splashIds.compactMap { position(of: $0, on: player) },
-                                  expires: now + 0.1))
+                                  heavy: heavy, start: now, expires: now + (heavy ? 0.45 : 0.1)))
             case let .rocketLaunched(player, towerId):
                 guard let tower = game.players[player].tower(id: towerId),
                       let targetId = tower.projectiles.last?.targetId,

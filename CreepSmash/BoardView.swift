@@ -218,8 +218,20 @@ struct BoardRenderer {
             var line = Path()
             line.move(to: pt(beam.from))
             line.addLine(to: pt(beam.to))
-            ctx.stroke(line, with: .color(.white), lineWidth: max(1, 3 * scale * 0.7))
-            ctx.stroke(line, with: .color(.blue), lineWidth: max(0.5, 1 * scale * 0.7))
+            if beam.heavy {
+                // Ultimate: a thick gold beam that fades out, plus a flash on the target.
+                let fade = 1 - max(0, min(1, (now - beam.start) / (beam.expires - beam.start)))
+                ctx.stroke(line, with: .color(Theme.gold.opacity(0.35 * fade)), lineWidth: max(3, 9 * scale * 0.7))
+                ctx.stroke(line, with: .color(.white.opacity(fade)), lineWidth: max(1.5, 4 * scale * 0.7))
+                ctx.stroke(line, with: .color(Theme.gold.opacity(fade)), lineWidth: max(1, 2 * scale * 0.7))
+                let hit = pt(beam.to)
+                let r = (4 + 6 * (1 - fade)) * scale
+                ctx.fill(Path(ellipseIn: CGRect(x: hit.x - r, y: hit.y - r, width: 2 * r, height: 2 * r)),
+                         with: .color(.white.opacity(0.8 * fade)))
+            } else {
+                ctx.stroke(line, with: .color(.white), lineWidth: max(1, 3 * scale * 0.7))
+                ctx.stroke(line, with: .color(.blue), lineWidth: max(0.5, 1 * scale * 0.7))
+            }
             if !beam.splash.isEmpty {
                 var splash = Path()
                 for target in beam.splash {
