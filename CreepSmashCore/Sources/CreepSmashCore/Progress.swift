@@ -392,9 +392,9 @@ public struct PlayerRecord: Codable, Equatable, Sendable {
     public var lastGame: GameSummary?
 
     public static let leaderboardSize = 10
-    /// A win in at most this many seconds of play counts as a fast win (8 minutes until income came every
-    /// 15 s; now 10 s, games about a third shorter).
-    public static let fastWinSeconds = 6 * 60
+    /// A win in at most this many seconds of play counts as a fast win (8 minutes while income came every
+    /// 15 s, 6 minutes with 10 s; now 8 s).
+    public static let fastWinSeconds = 5 * 60
     /// A win counts as efficient when the defense stopped at least this much (per mille) of what arrived and
     /// was used at least this much (per mille of its capacity): the service delivered without idle capacity.
     public static let efficientStoppedPermille = 900

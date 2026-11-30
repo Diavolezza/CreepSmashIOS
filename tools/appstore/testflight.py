@@ -23,12 +23,12 @@ DESCRIPTION = {
 }
 WHATS_NEW = {
     "en-US": "Version 1.1 test: Multiplayer → Online – invite friends, random opponents (Game Center looks for "
-             "30 seconds, computers take the free seats) or share a code (iOS 26). After a game: Rematch. "
-             "New players see a short introduction. Afterwards please tap \"Send log\" in the options and email "
+             "30 seconds, computers take the free seats) or share a code (iOS 26). After a game: Rematch, or watch when you are out. "
+             "Income now every 8 seconds (shorter games). New players see a short introduction. Afterwards please tap \"Send log\" in the options and email "
              f"the log to {FEEDBACK}.",
     "de-DE": "Test der Version 1.1: Mehrspieler → Online – Freunde einladen, zufällige Gegner (Game Center sucht "
-             "30 Sekunden, freie Plätze übernehmen Computer) oder Code teilen (iOS 26). Nach dem Spiel: Revanche. "
-             "Neue Spieler sehen eine Kurzanleitung. Bitte danach in den Optionen auf „Protokoll senden“ tippen "
+             "30 Sekunden, freie Plätze übernehmen Computer) oder Code teilen (iOS 26). Nach dem Spiel: Revanche, oder zuschauen, wenn man raus ist. "
+             "Einkommen jetzt alle 8 Sekunden (kürzere Spiele). Neue Spieler sehen eine Kurzanleitung. Bitte danach in den Optionen auf „Protokoll senden“ tippen "
              f"und das Protokoll per Mail an {FEEDBACK} schicken.",
 }
 REVIEW_NOTES = (

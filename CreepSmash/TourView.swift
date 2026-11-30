@@ -37,7 +37,7 @@ struct TourView: View {
                  text: L("Tap a creep on the right to send it to your opponent. Hold it to keep sending until you let go."),
                  picture: AnyView(icons((1...6).map { "creepIcon\($0)" }))),
             Page(title: L("Income"),
-                 text: L("Every creep you send raises your income for good. Every 10 seconds the income is added to your credits – so attacking also pays for your towers."),
+                 text: L("Every creep you send raises your income for good. Every 8 seconds the income is added to your credits – so attacking also pays for your towers."),
                  picture: AnyView(income)),
         ]
     }

@@ -1046,12 +1046,12 @@
         }
       }
     },
-    "Every creep you send raises your income for good. Every 10 seconds the income is added to your credits – so attacking also pays for your towers." : {
+    "Every creep you send raises your income for good. Every 8 seconds the income is added to your credits – so attacking also pays for your towers." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Creep, den du schickst, erhöht dein Einkommen dauerhaft. Alle 10 Sekunden kommt das Einkommen zu deinem Guthaben – Angreifen bezahlt also auch deine Türme."
+            "value" : "Jeder Creep, den du schickst, erhöht dein Einkommen dauerhaft. Alle 8 Sekunden kommt das Einkommen zu deinem Guthaben – Angreifen bezahlt also auch deine Türme."
           }
         }
       }
@@ -1523,6 +1523,7 @@
       }
     },
     "Jigsaw puzzles: where does this piece go?" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3129,6 +3130,7 @@
       }
     },
     "The time in words, for iPhone, iPad and Mac" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3544,12 +3546,12 @@
         }
       }
     },
-    "Win %@ games within 6 minutes" : {
+    "Win %@ games within 5 minutes" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gewinne %@ Spiele in höchstens 6 Minuten"
+            "value" : "Gewinne %@ Spiele in höchstens 5 Minuten"
           }
         }
       }
@@ -3604,12 +3606,12 @@
         }
       }
     },
-    "Win a game within 6 minutes" : {
+    "Win a game within 5 minutes" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gewinne ein Spiel in höchstens 6 Minuten"
+            "value" : "Gewinne ein Spiel in höchstens 5 Minuten"
           }
         }
       }
@@ -3787,12 +3789,12 @@
         }
       }
     },
-    "You start with 500 credits. Every 10 seconds your income is added to your credits (200 at the start)." : {
+    "You start with 500 credits. Every 8 seconds your income is added to your credits (200 at the start)." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du startest mit 500 Credits. Alle 10 Sekunden bekommst du dein Einkommen gutgeschrieben (anfangs 200)."
+            "value" : "Du startest mit 500 Credits. Alle 8 Sekunden bekommst du dein Einkommen gutgeschrieben (anfangs 200)."
           }
         }
       }
