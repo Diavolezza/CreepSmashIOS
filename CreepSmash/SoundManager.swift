@@ -315,6 +315,7 @@ struct OptionsView: View {
             PageHeader(L("Options")) { dismiss() }
                 .padding(.horizontal, Theme.s(20))
                 .padding(.vertical, Theme.s(10))
+            ScrollViewReader { proxy in
             Form {
                 Section(L("Player")) {
                     if let name = GameCenter.shared.playerName {
@@ -366,9 +367,17 @@ struct OptionsView: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
+                OtherAppsSection().id("otherApps")
             }
             .font(Theme.mono(15))
             .scrollContentBackground(.hidden)
+            .onAppear {
+                // Screenshots: "-optionsBottom" scrolls down to the other apps.
+                if ProcessInfo.processInfo.arguments.contains("-optionsBottom") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(OtherApp.available.last?.id ?? "otherApps", anchor: .bottom) }
+                }
+            }
+            }
         }
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)

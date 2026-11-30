@@ -99,6 +99,7 @@ struct MenuView: View {
             if arguments.contains("-credits") { showCredits = true }
             if arguments.contains("-setup") { showSetup = true }
             if arguments.contains("-rules") { showRules = true }
+            if arguments.contains("-options") { showOptions = true }
             // First start: the short introduction ("-tour" shows it again, for screenshots).
             if arguments.contains("-tour")
                 || (!UserDefaults.standard.bool(forKey: TourView.seenKey) && !TourView.suppressedByLaunchArguments) {

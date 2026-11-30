@@ -1522,6 +1522,16 @@
         }
       }
     },
+    "Jigsaw puzzles: where does this piece go?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puzzeln: Wo gehört das Teil hin?"
+          }
+        }
+      }
+    },
     "Join" : {
       "localizations" : {
         "de" : {
@@ -1807,6 +1817,16 @@
         }
       }
     },
+    "More apps by the same developer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Apps vom selben Entwickler"
+          }
+        }
+      }
+    },
     "More players can still join with it." : {
       "localizations" : {
         "de" : {
@@ -2084,6 +2104,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runde eröffnen"
+          }
+        }
+      }
+    },
+    "Opens the App Store" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet den App Store"
           }
         }
       }
@@ -3084,6 +3114,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Runde wurde geschlossen"
+          }
+        }
+      }
+    },
+    "The time in words, for iPhone, iPad and Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Uhrzeit in Worten, für iPhone, iPad und Mac"
           }
         }
       }
