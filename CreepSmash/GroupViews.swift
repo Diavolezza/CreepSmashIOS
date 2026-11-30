@@ -137,18 +137,22 @@ struct OpponentChips: View {
                 let shown = controller.shownOpponent == info.id
                 Button { controller.view(opponent: info.id) } label: {
                     // Name, lives and income where they fit; the target (gold anyway) then drops its
-                    // arrow first, a long name is shortened next, the income only goes last.
+                    // arrow first, a long name is shortened next (down to two letters, the "+" goes too),
+                    // the income only goes last.
                     ViewThatFits(in: .horizontal) {
                         chip(info, arrow: info.isTarget, income: true)
                         chip(info, arrow: false, income: true)
                         chip(info, arrow: false, income: true, nameLength: 6)
                         chip(info, arrow: false, income: true, nameLength: 4)
+                        chip(info, arrow: false, income: true, nameLength: 3, plus: false)
+                        chip(info, arrow: false, income: true, nameLength: 2, plus: false)
                         chip(info, arrow: info.isTarget, income: false)
                     }
                     .font(Theme.mono(12, .semibold))
                     .foregroundStyle(info.isTarget ? Theme.gold : Theme.text)
-                    .padding(.horizontal, Theme.s(2))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(.horizontal, Theme.s(info.isDead ? 8 : 2))
+                    // A player who is out only takes the room of name and "Out"; the others share the rest.
+                    .frame(maxWidth: info.isDead ? nil : .infinity, maxHeight: .infinity)
                     .background(RoundedRectangle(cornerRadius: Theme.s(6)).fill(shown ? Color(white: 0.16) : Color.black))
                     .overlay(RoundedRectangle(cornerRadius: Theme.s(6))
                         .stroke(shown ? Theme.gold : Color.gray.opacity(0.35), lineWidth: shown ? Theme.s(1.5) : 1))
@@ -159,15 +163,16 @@ struct OpponentChips: View {
         }
     }
 
-    private func chip(_ info: GameController.OpponentInfo, arrow: Bool, income: Bool, nameLength: Int? = nil) -> some View {
+    private func chip(_ info: GameController.OpponentInfo, arrow: Bool, income: Bool, nameLength: Int? = nil,
+                      plus: Bool = true) -> some View {
         HStack(spacing: Theme.s(4)) {
             if arrow { Image(systemName: "arrowtriangle.right.fill").imageScale(.small) }
-            Text(verbatim: Self.shortened(info.name, to: nameLength)).lineLimit(1)
+            Text(verbatim: Self.shortened(info.name, to: info.isDead ? 6 : nameLength)).lineLimit(1)
             if info.isDead {
                 Text(L("Out")).foregroundStyle(Theme.warning)
             } else {
                 Text(verbatim: "♥\(info.lives)").foregroundStyle(info.lives <= 5 ? Theme.warning : .gray)
-                if income { Text("↗+" + Format.compact(info.income)).foregroundStyle(.gray) }
+                if income { Text(verbatim: (plus ? "↗+" : "↗") + Format.compact(info.income)).foregroundStyle(.gray) }
             }
         }
         .fixedSize()

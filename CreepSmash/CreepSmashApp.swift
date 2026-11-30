@@ -178,7 +178,13 @@ struct RootView: View {
         if !demo { SavedGameStore.clear() }
         let map = GameMap.named(mapID) ?? .blue
         let count = min(3, max(1, opponents))
-        let names = count == 1 ? ["Computer · " + level.label] : (1...count).map { "CPU\($0)" }
+        var names = count == 1 ? ["Computer · " + level.label] : (1...count).map { "CPU\($0)" }
+        // Screenshots of the opponent chips: "-opponentNames Anna,Bert,Cleo" (demo games only).
+        let arguments = ProcessInfo.processInfo.arguments
+        if demo, let i = arguments.firstIndex(of: "-opponentNames"), i + 1 < arguments.count {
+            let given = arguments[i + 1].split(separator: ",").map(String.init)
+            if given.count == count { names = given }
+        }
         let match = LocalMatch(map: map, playerName: displayName, opponents: Array(repeating: level, count: count),
                                opponentNames: names,
                                seed: UInt64.random(in: 1...UInt64.max))
@@ -189,7 +195,10 @@ struct RootView: View {
             controller.autopilot = Bot(player: match.localPlayer, level: .normal, map: map)
             // "-demoFromStart": no fast-forward, the game starts at tick 0 (energy measurement, comparable to an online game).
             if !ProcessInfo.processInfo.arguments.contains("-demoFromStart") {
-                controller.fastForward(ticks: 3_600)
+                // "-demoTicks N": fast-forward N ticks instead of 3 minutes (later game states for screenshots).
+                let ticks = arguments.firstIndex(of: "-demoTicks").flatMap { i in arguments.dropFirst(i + 1).first }
+                    .flatMap(Int.init).map { min(60_000, max(0, $0)) } ?? 3_600
+                controller.fastForward(ticks: ticks)
             }
             // "-placing": show the build preview of the slow tower over a cell (screenshots).
             if ProcessInfo.processInfo.arguments.contains("-placing") {

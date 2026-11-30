@@ -498,6 +498,14 @@ public final class NetworkMatch: Match {
     public static let pauseLimit: TimeInterval = 120
     /// Countdown before the game goes on after a pause (and after a handover).
     public static let resumeCountdown: TimeInterval = 3
+    /// After a short pause (an app switch of a second or two) the countdown is short too.
+    public static let shortPause: TimeInterval = 5
+    public static let shortCountdown: TimeInterval = 1
+
+    /// Countdown after a pause that began at `since`: 1 s after a short one, otherwise 3 s.
+    private func countdown(after since: Date) -> TimeInterval {
+        clock().timeIntervalSince(since) < Self.shortPause ? Self.shortCountdown : Self.resumeCountdown
+    }
     /// Handover: how long a guest tries to reach a candidate before it tries the next one.
     public static let handoverConnectTimeout: TimeInterval = 6
     /// Handover: how long the new host waits for the others.
@@ -707,7 +715,7 @@ public final class NetworkMatch: Match {
     /// Ends the own pause: after the countdown everyone goes on.
     public func resumeGame() {
         guard status == .running, let current = pause, current.player == localPlayer, current.resumesAt == nil else { return }
-        pause?.resumesAt = clock().addingTimeInterval(Self.resumeCountdown)
+        pause?.resumesAt = clock().addingTimeInterval(countdown(after: current.since))
         broadcast(.pause(player: localPlayer, on: false))
     }
 
@@ -754,6 +762,11 @@ public final class NetworkMatch: Match {
     /// People still in the round (connected, not left) – the players of a rematch besides the computers.
     private var presentHumans: [Int] {
         setup.humans.filter { $0 == localPlayer || (!gone.contains($0) && remoteHumans.contains($0)) }
+    }
+
+    /// People of this round who have left it (they are not in a rematch).
+    public var absentHumans: [Int] {
+        setup.humans.filter { $0 != localPlayer && !presentHumans.contains($0) }
     }
 
     /// A rematch is possible: the game is over for this player (finished, or out while computers play on)
@@ -1047,7 +1060,7 @@ public final class NetworkMatch: Match {
             broadcast(.pause(player: player, on: true), except: player)
         } else {
             guard let current = pause, current.player == player, current.resumesAt == nil else { return }
-            pause?.resumesAt = now.addingTimeInterval(Self.resumeCountdown)
+            pause?.resumesAt = now.addingTimeInterval(countdown(after: current.since))
             broadcast(.pause(player: player, on: false), except: player)
         }
     }
@@ -1061,7 +1074,7 @@ public final class NetworkMatch: Match {
                 pause = Pause(player: player, since: clock())
             }
         } else if let current = pause, current.player == player, current.resumesAt == nil {
-            pause?.resumesAt = clock().addingTimeInterval(Self.resumeCountdown)
+            pause?.resumesAt = clock().addingTimeInterval(countdown(after: current.since))
         }
     }
 

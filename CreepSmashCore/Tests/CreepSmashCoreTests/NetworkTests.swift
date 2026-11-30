@@ -510,6 +510,29 @@ final class NetworkTests: XCTestCase {
         assertSameGame(devices, net: net)
     }
 
+    func testAShortPauseHasAShortCountdown() {
+        let net = FakeNetwork(latency: 2)
+        let (devices, wait) = pausable(net)
+        devices[1].pauseGame()                      // an app switch of two seconds
+        run(net, devices)
+        wait(2)
+        devices[1].resumeGame()
+        run(net, devices)
+        for d in devices {
+            let left = d.pause?.resumesAt.map { $0.timeIntervalSince(d.clock()) } ?? 0
+            XCTAssertEqual(left, NetworkMatch.shortCountdown, accuracy: 0.01)
+        }
+        devices[1].pauseGame()                      // a real pause
+        run(net, devices)
+        wait(30)
+        devices[1].resumeGame()
+        run(net, devices)
+        for d in devices {
+            let left = d.pause?.resumesAt.map { $0.timeIntervalSince(d.clock()) } ?? 0
+            XCTAssertEqual(left, NetworkMatch.resumeCountdown, accuracy: 0.01)
+        }
+    }
+
     func testPausingAtTheSameMomentCountsAsTheHostsPause() {
         let net = FakeNetwork(latency: 2)
         let (devices, _) = pausable(net)

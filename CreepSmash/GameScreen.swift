@@ -31,7 +31,13 @@ struct GameScreen: View {
             if let tip { HoverTipBubble(tip: tip) }
         }
         .overlay { if controller.isPaused, !isFinished, controller.connectionProblem == nil { pauseOverlay } }
-        .overlay { if case let .finished(rank) = controller.hud.phase { finishedOverlay(rank: rank) } }
+        .overlay {
+            // Watching: no result panel until the game is over for everybody.
+            if case let .finished(rank) = controller.hud.phase, !(controller.spectating && !controller.game.isFinished) {
+                finishedOverlay(rank: rank)
+            }
+        }
+        .overlay(alignment: .bottom) { if controller.spectating && !controller.game.isFinished { spectatorBar } }
         .overlay { if let problem = controller.connectionProblem { problemOverlay(problem) } }
         .overlay { if let note = controller.handoverNote, controller.connectionProblem == nil { handoverOverlay(note) } }
         .sheet(isPresented: $showOptions) { OptionsView() }
@@ -459,6 +465,11 @@ struct GameScreen: View {
                 .buttonStyle(MenuButtonStyle(fill: true))
                 .disabled(!rematch.possible || mine)
                 .opacity(rematch.possible && !mine ? 1 : 0.4)
+            if rematch.possible, !rematch.without.isEmpty {
+                // Somebody went back to the menu: the rematch is without them.
+                Text(L("Without \(rematch.without.joined(separator: ", ")) (left)"))
+                    .font(Theme.mono(12)).foregroundStyle(.gray)
+            }
             if !rematch.possible {
                 Text(L("The others have left.")).font(Theme.mono(12)).foregroundStyle(.gray)
             } else if mine {
@@ -467,6 +478,28 @@ struct GameScreen: View {
                 Text(L("\(controller.displayName(other)) wants a rematch")).font(Theme.mono(12)).foregroundStyle(Theme.green)
             }
         }
+    }
+
+    /// While watching: a small bar at the bottom – back to the result, and the rematch.
+    private var spectatorBar: some View {
+        let rematch = controller.rematch
+        let mine = rematch.votes.contains(controller.me)
+        return HStack(spacing: Theme.s(14)) {
+            Label(L("You are watching"), systemImage: "eye").foregroundStyle(Theme.text)
+            Button(L("Result")) { controller.spectating = false }
+                .foregroundStyle(Theme.green)
+            if controller.isOnline && rematch.possible {
+                Button(mine ? L("Waiting for the others …") : L("Rematch")) { controller.requestRematch() }
+                    .foregroundStyle(mine ? Theme.text : Theme.gold)
+                    .disabled(mine)
+            }
+        }
+        .font(Theme.mono(14, .semibold))
+        .buttonStyle(.plain)
+        .padding(.horizontal, Theme.s(16)).padding(.vertical, Theme.s(8))
+        .background(Capsule().fill(Color.black.opacity(0.85)))
+        .overlay(Capsule().stroke(Theme.dimGreen, lineWidth: Theme.s(1)))
+        .padding(.bottom, Theme.s(8))
     }
 
     /// Final result as a panel over the frozen game – both boards remain visible behind it.
@@ -534,6 +567,11 @@ struct GameScreen: View {
                     } else if controller.game.isFinished || controller.game.players[controller.me].isDead {
                         // Also when only computers play on: the rematch starts once every person is out.
                         rematchButton
+                    }
+                    if controller.canWatch {
+                        // The others still play: close the panel and watch (it opens again at the end).
+                        Button(L("Watch")) { controller.spectating = true }
+                            .buttonStyle(MenuButtonStyle(color: Theme.text, fill: true))
                     }
                     if controller.summary != nil {
                         Button(L("Evaluation")) { withoutSliding { showReport = true } }

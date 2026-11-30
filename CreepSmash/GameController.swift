@@ -97,8 +97,15 @@ final class GameController {
     struct Rematch: Equatable {
         var possible = false
         var votes: Set<Int> = []
+        /// People who left the round: the rematch is without them.
+        var without: [String] = []
     }
     private(set) var rematch = Rematch()
+    /// Online, out of the game while others still play: the result panel is closed to watch the game
+    /// (it opens again at the end). "-spectatePreview" shows the bar in any game (screenshots).
+    var spectating = ProcessInfo.processInfo.arguments.contains("-spectatePreview")
+    /// The others still play (online, the own player is out): watching is possible.
+    var canWatch: Bool { isOnline && !game.isFinished && game.players[me].isDead }
     /// The rematch starts: the new game and the Game Center session that carries it.
     @ObservationIgnored var onRematch: ((NetworkMatch, GameCenterSession?) -> Void)?
     /// Game Center round: decides after a lost connection whether this device goes on (see `ConnectionCheck`).
@@ -345,7 +352,8 @@ final class GameController {
 
     private func refreshRematch() {
         guard let network else { return }
-        let now = Rematch(possible: network.canRematch, votes: network.rematchVotes)
+        let now = Rematch(possible: network.canRematch, votes: network.rematchVotes,
+                          without: network.absentHumans.map(displayName))
         if now != rematch { rematch = now }
     }
 
