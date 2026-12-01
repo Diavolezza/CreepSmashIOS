@@ -18,9 +18,10 @@ scenes=(
   "03|four-players|9|-demo -opponents 3 -map wurmloch -botLevel easy"
   "04|tower|9|-demo -opponents 1 -map mahlstrom -selectTower"
   "05|setup|5|-setup -map stromschnellen -opponents 3"
-  "06|multiplayer|5|-multiplayer -sampleRounds"
-  "07|evaluation|12|-sampleProgress -report"
-  "08|achievements|6|-sampleProgress -records -recordsTab achievements"
+  "06|online|5|-multiplayer -online -onlinePreview"
+  "07|nearby|5|-multiplayer -nearby -sampleRounds"
+  "08|evaluation|12|-sampleProgress -report"
+  "09|achievements|6|-sampleProgress -records -recordsTab achievements"
 )
 
 find_sim() {  # newest available simulator whose name contains $1
@@ -61,7 +62,7 @@ for kind in $devices; do
       locale=$([ "$lang" = de ] && echo de_DE || echo en_US)
       # shellcheck disable=SC2086
       xcrun simctl launch "$sim" "$BUNDLE" -musicEnabled NO -soundEnabled NO -language "$lang" -AppleLocale "$locale" \
-        -playerName Anna -hideVersion $args >/dev/null
+        -playerName Anna -hideVersion -noTour $args >/dev/null
       sleep "$wait"
       xcrun simctl io "$sim" screenshot ${display[@]+"${display[@]}"} "$out/$num-$name.png" >/dev/null 2>&1 && echo "  ✓ $lang $num $name"
     done

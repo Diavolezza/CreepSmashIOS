@@ -2210,12 +2210,12 @@
         }
       }
     },
-    "Per income round (%lld s). Capacity: what your towers could shoot away if creeps passed them all the time. The gap to the attack is defense standing idle; red dots show where it was not enough." : {
+    "Per income round (%lld s). Capacity: what your towers could shoot away if creeps passed them all the time – without splash and slowing. Where the attack is higher, those towers did the rest; red dots show where the defense was not enough." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je Einkommensrunde (%lld s). Kapazität: was deine Türme wegschießen könnten, wenn ständig Creeps vorbeikämen. Der Abstand zum Angriff ist Abwehr, die ungenutzt bereitsteht; rote Punkte zeigen, wo sie nicht gereicht hat."
+            "value" : "Je Einkommensrunde (%lld s). Kapazität: was deine Türme wegschießen könnten, wenn ständig Creeps vorbeikämen – ohne Splash und Verlangsamen. Wo der Angriff höher liegt, haben diese Türme den Rest geschafft; rote Punkte zeigen, wo die Abwehr nicht gereicht hat."
           }
         }
       }

@@ -16,9 +16,9 @@ FEEDBACK = "info@wanner-it.de"
 PRIVACY = "https://diavolezza.github.io/creepsmash/privacy.html"
 
 DESCRIPTION = {
-    "en-US": "CreepSmash is a tower defense game for two to four players. This test version is for testing "
+    "en-US": "CreepSmash is a tower defense game for one to four players. This test version is for testing "
              "online play through Game Center.",
-    "de-DE": "CreepSmash ist ein Tower-Defense-Spiel für zwei bis vier Spieler. Diese Testversion dient dem Test "
+    "de-DE": "CreepSmash ist ein Tower-Defense-Spiel für einen bis vier Spieler. Diese Testversion dient dem Test "
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {

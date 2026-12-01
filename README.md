@@ -2,7 +2,7 @@
 
 A remake of the multiplayer tower defense game **CreepSmash** as an iPhone/iPad/Mac app in Swift. The original Java version was written in the summer semester of 2008 by ten computer science students in the course *Informatikprojekt 2* at HFT Stuttgart (University of Applied Sciences), supervised by Prof. Dr.-Ing. Gerhard Wanner.
 
-Two to four players, landscape: your own board and your opponent's board side by side. Spend your credits on towers to defend, or send creeps to your opponent – every creep you send raises your income for good.
+One to four players – alone against up to three computers, or with friends online or nearby – landscape: your own board and your opponent's board side by side. Spend your credits on towers to defend, or send creeps to your opponent – every creep you send raises your income for good.
 
 ## Project layout
 
@@ -13,7 +13,7 @@ Two to four players, landscape: your own board and your opponent's board side by
 | `CreepSmash.xcodeproj` | Xcode project (Xcode 16 or later; files in `CreepSmash/` are picked up automatically) |
 | `Config/Info.plist` | Info.plist keys Xcode cannot generate (local network / Bonjour) |
 | `docs/SPEC.md` | Game rules and values from the original, deliberate deviations |
-| `docs/energy.md` | Energy efficiency: what was measured, what was changed and what it brought (running record, rounds 1–3) |
+| `docs/energy.md` | Energy efficiency: what was measured, what was changed and what it brought (running record, rounds 1–4) |
 | `docs/appstore/` | App Store texts (English, German), privacy policy and support page (`web/`), Game Center identifiers |
 | `tools/` | Python scripts that generate the maps, the tower and creep sprites, the sound effects, the music, the logo and the app icon; App Store and Game Center setup (`appstore/`) |
 | `tools/energy/` | Measurement scripts (Instruments Power Profiler and Time Profiler on the device, report scripts) |
@@ -26,7 +26,9 @@ and the whole iPhone from 5.94 to 5.16 %/h of battery (−13 %) – but in a gam
 is only about 4 % less power for the whole phone, because display, radio and the system's base load
 dominate. Round 3: an online game costs about 13 % more than the same game against the computer; bundling
 the packets would have cut this extra to +9 % or +5 %, but the game stalled now and then – so a bundle is
-still sent every tick: game feel comes first. The game itself rates each player's defense in Green IT
+still sent every tick: game feel comes first. Round 4, the final protocol: with shorter messages (−33 %
+bytes) the extra for an online game came down to about +3 % (single measurement), and the game did not wait
+once. The game itself rates each player's defense in Green IT
 terms after the game (`docs/SPEC.md`, section 7, item 9).
 
 ## Build and run

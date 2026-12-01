@@ -104,3 +104,37 @@ the extra energy) was not worth a game that stalls.
 The round trip includes the simulator on the Mac, which picks up its messages late when it is busy
 (between two simulators on the same Mac: 250–600 ms). Between two iPhones it should be shorter; the real
 test with people decides about the game feel.
+
+## Round 4: the final protocol 8 (version 1.1, a bundle every tick)
+
+Measured like rounds 2 and 3 (`NETLOG=1 bash tools/energy/online.sh final`): iPhone against the simulator over
+the local Wi-Fi, both with the autopilot, Rennbahn, 120 s from tick 0, right after the same game against the
+computer. Single measurement; the absolute values of the whole phone differ from round 2 (other day, other
+battery level), so only the difference between the two scenes counts.
+
+| | Game vs. computer | Online game |
+|---|---:|---:|
+| App CPU | 24.5 % | 25.3 % |
+| Whole iPhone | 6.5 %/h | 6.7 %/h |
+| Networking impact (Instruments) | 0.00 | 0.03 |
+
+From the network log of the iPhone (online game, 122 s):
+
+| | Protocol 7 (round 2) | Protocol 8, final |
+|---|---:|---:|
+| Messages per second, sent | 21 | 20 |
+| Bytes per second, sent (app payload) | about 1,100 | 741 (−33 %) |
+| Round trip iPhone ↔ simulator (median / max) | – | 29 / 74 ms |
+| Input delay (median) | 4 ticks, fixed | 4 ticks = 200 ms, measured |
+| Time the game waited | – | 0 s in 122 s |
+
+The extra for online is now about +0.2 %/h (+3 %) instead of +0.66 %/h (+13 %) with protocol 7. With the
+same number of messages, the shorter messages and the checksums inside the bundles let the Wi-Fi do less;
+how much of the difference is that and how much is measurement noise, a single run cannot tell. The game
+did not wait once. The round trip was much shorter than in round 3 (29 instead of about 220 ms): the
+simulator on the Mac picked up its messages faster this time – the real games over Game Center (60–120 ms)
+are the better reference.
+
+In real games over Game Center (two and three players, Germany, 600 km apart): round trip 60–120 ms on
+average, input delay mostly 4–5 ticks, at most 0.25 s of waiting per device in a 13-minute game, about
+770 bytes per second and direction.

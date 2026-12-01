@@ -474,7 +474,7 @@ private struct CapacityChart: View {
 
     private var caption: String {
         let seconds = summary.incomeRoundTicks * Rules.standard.tickMilliseconds / 1000
-        var text = L("Per income round (\(seconds) s). Capacity: what your towers could shoot away if creeps passed them all the time. The gap to the attack is defense standing idle; red dots show where it was not enough.")
+        var text = L("Per income round (\(seconds) s). Capacity: what your towers could shoot away if creeps passed them all the time – without splash and slowing. Where the attack is higher, those towers did the rest; red dots show where the defense was not enough.")
         if let defense = summary.myDefense, defense.zombieTowers > 0 {
             text += " " + L("Zombie towers at the end: \(defense.zombieTowers), together \(Format.credits(defense.zombieValue)) credits.")
         }

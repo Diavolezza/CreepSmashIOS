@@ -333,6 +333,22 @@ struct RootView: View {
                 _ = ProgressStore.shared.add(summary, playerName: displayName)
             }
         }
+        if args.contains("-simReport") {
+            // Screenshots of the evaluation with a real course: the autopilot plays a whole game against a
+            // hard computer before the app shows anything (takes some seconds).
+            let map = GameMap.named(value(after: "-map") ?? "") ?? .rennbahn
+            let match = LocalMatch(map: map, playerName: displayName, opponents: [.hard], seed: 2)
+            var pilot = Bot(player: 0, level: .hard, map: map, style: Bot.Style.varied(count: 2, seed: 3)[1])
+            var stats = GameStats(me: 0, mode: .computer(.hard))
+            while !match.game.isFinished && match.game.tick < 30 * 60 * 20 {
+                for command in pilot.think(game: match.game) { match.issue(command) }
+                match.advance()
+                stats.observe(match.game)
+            }
+            _ = ProgressStore.shared.add(stats.summary(game: match.game, won: match.game.winner == 0,
+                                                       opponentName: "Computer · " + Bot.Level.hard.label),
+                                         playerName: displayName)
+        }
         if let id = value(after: "-map"), GameMap.named(id) != nil { mapID = id }
         if args.contains("-records") { showRecords = true }
         if args.contains("-report") { showReport = true }

@@ -35,9 +35,9 @@ from the repository Diavolezza/Diavolezza.github.io (folder `creepsmash/`, next 
 
 - Data collection: **"No, we do not collect data from this app."**
 - Reason: no accounts, no server, no analytics, no ads. Records and the saved game stay on the device; in a
-  multiplayer game the player name and the game inputs go directly to the other devices on the local network
-  and are not stored by anyone. Game Center (once enabled) is Apple's service; data Apple processes there is
-  not declared by the developer.
+  multiplayer game the player name and the game inputs go to the other devices – nearby directly over the local
+  network, online through Game Center – and are not stored by anyone. Game Center is Apple's service; data
+  Apple processes there is not declared by the developer.
 - Privacy manifest: `CreepSmash/PrivacyInfo.xcprivacy` (no tracking, no collected data; UserDefaults with
   reason CA92.1).
 - Export compliance: `ITSAppUsesNonExemptEncryption = NO` in `Config/Info.plist` (no own encryption).
@@ -62,25 +62,25 @@ Expected result: 9+ because of the mild fantasy violence. Answering "none" would
 **Subtitle** (max. 30)
 
 ```
-Multiplayer tower defense
+Tower defense for 1–4 players
 ```
 
 **Promotional text** (max. 170, can be changed at any time without a new version)
 
 ```
-Defend or attack? Every creep you send raises your income. Play against up to three computers or with friends on the same network, no account needed.
+Defend or attack? Every creep you send raises your income. Play alone against up to three computers, or with friends online through Game Center or nearby.
 ```
 
 **Keywords** (max. 100, comma-separated, no spaces; words from the name and subtitle count anyway)
 
 ```
-td,strategy,creeps,towers,versus,local,lan,offline,retro,arcade,wifi,friends,pvp,maze,defence,party
+td,strategy,creeps,towers,online,local,offline,retro,arcade,wifi,friends,pvp,maze,defence,party
 ```
 
 **Description** (max. 4000)
 
 ```
-CreepSmash is a tower defense game for two to four players. Every player has a board with the same path. You build towers that shoot down the creeps walking along your path, and you send creeps to the next player. Every creep you send raises your income for good. So every credit is a decision: defense now, or more income later.
+CreepSmash is a tower defense game for one to four players: alone against up to three computers or with friends – online through Game Center or on devices nearby. Every player has a board with the same path. You build towers that shoot down the creeps walking along your path, and you send creeps to the next player. Every creep you send raises your income for good. So every credit is a decision: defense now, or more income later.
 
 HOW IT WORKS
 • Everyone starts with 20 lives. A creep that reaches the end of your path costs you a life and walks on to the next player.
@@ -91,7 +91,9 @@ HOW IT WORKS
 
 HOW TO PLAY
 • Against 1 to 3 computer opponents on three levels. Every computer plays in its own style.
-• Multiplayer for 2 to 4 people on the same Wi-Fi network or nearby: no account, no server, no internet. Free seats can be given to computers. If the host leaves, another player takes over.
+• Online for 2 to 4 people through Game Center: invite friends, find random opponents or share a code. After the game: rematch.
+• Nearby for 2 to 4 people on the same Wi-Fi network or peer-to-peer: no account, no server, no internet.
+• Free seats can be given to computers. If the host leaves, another player takes over.
 • 14 maps, 8 of them with special sections from the original game: fast lanes, portals, laps, dead ends and crossings.
 • Games against the computer are saved and can be continued later.
 
@@ -111,25 +113,25 @@ No ads, no in-app purchases, no tracking. In English and German.
 **Untertitel** (max. 30)
 
 ```
-Tower Defense für 2 bis 4
+Tower Defense für 1–4 Spieler
 ```
 
 **Werbetext** (max. 170)
 
 ```
-Verteidigen oder angreifen? Jeder Creep, den du schickst, erhöht dein Einkommen. Spiel gegen bis zu drei Computer oder mit Freunden im selben Netz, ohne Konto.
+Verteidigen oder angreifen? Jeder Creep, den du schickst, erhöht dein Einkommen. Spiel allein gegen bis zu drei Computer oder mit Freunden online oder in der Nähe.
 ```
 
 **Schlüsselwörter** (max. 100)
 
 ```
-td,strategie,türme,creeps,mehrspieler,lokal,offline,retro,wlan,freunde,duell,verteidigung,arcade
+td,strategie,türme,creeps,mehrspieler,online,lokal,offline,retro,wlan,freunde,duell,verteidigung
 ```
 
 **Beschreibung** (max. 4000)
 
 ```
-CreepSmash ist ein Tower-Defense-Spiel für zwei bis vier Spieler. Jeder hat ein Spielfeld mit demselben Weg. Du baust Türme, die die Creeps auf deinem Weg abschießen, und du schickst Creeps zum nächsten Spieler. Jeder Creep, den du schickst, erhöht dein Einkommen dauerhaft. Jeder Credit ist also eine Entscheidung: jetzt verteidigen oder später mehr verdienen.
+CreepSmash ist ein Tower-Defense-Spiel für einen bis vier Spieler: allein gegen bis zu drei Computer oder mit Freunden – online über Game Center oder auf Geräten in der Nähe. Jeder hat ein Spielfeld mit demselben Weg. Du baust Türme, die die Creeps auf deinem Weg abschießen, und du schickst Creeps zum nächsten Spieler. Jeder Creep, den du schickst, erhöht dein Einkommen dauerhaft. Jeder Credit ist also eine Entscheidung: jetzt verteidigen oder später mehr verdienen.
 
 SO FUNKTIONIERT ES
 • Jeder beginnt mit 20 Leben. Ein Creep, der das Ende deines Wegs erreicht, kostet ein Leben und läuft beim nächsten Spieler weiter.
@@ -140,7 +142,9 @@ SO FUNKTIONIERT ES
 
 SO WIRD GESPIELT
 • Gegen 1 bis 3 Computer in drei Stärken. Jeder Computer hat seinen eigenen Spielstil.
-• Mehrspieler für 2 bis 4 Personen im selben WLAN oder in der Nähe: ohne Konto, ohne Server, ohne Internet. Freie Plätze können Computer übernehmen. Geht der Eröffner, übernimmt ein anderer Spieler.
+• Online für 2 bis 4 Personen über Game Center: Freunde einladen, zufällige Gegner finden oder einen Code teilen. Nach dem Spiel: Revanche.
+• In der Nähe für 2 bis 4 Personen im selben WLAN oder direkt von Gerät zu Gerät: ohne Konto, ohne Server, ohne Internet.
+• Freie Plätze können Computer übernehmen. Geht der Eröffner, übernimmt ein anderer Spieler.
 • 14 Karten, 8 davon mit Besonderheiten aus dem Originalspiel: Schnellbahnen, Portale, Runden, Sackgassen und Kreuzungen.
 • Spiele gegen den Computer werden gespeichert und lassen sich später fortsetzen.
 
@@ -155,30 +159,53 @@ CreepSmash entstand 2008 in Java als Projekt von zehn Informatik-Studierenden an
 Keine Werbung, keine In-App-Käufe, kein Tracking. Auf Deutsch und Englisch.
 ```
 
+## What's new in version 1.1
+
+**What's new** (max. 4000)
+
+```
+Play online: under Multiplayer › Online you invite friends, find random opponents (2 to 4 people, computers take the free seats) or share a code (iOS 26). After the game: rematch. If you are out while the others still play, you can watch.
+
+Shorter games: income now comes every 8 seconds, a game takes about 11 minutes. Lightning win within 5 minutes.
+
+Also new: a short introduction at the first start, a clearly visible shot of the Ultimate tower, white at its last level, and a hint when the connection is slow.
+```
+
+**Neuerungen** (max. 4000)
+
+```
+Online spielen: Unter Mehrspieler › Online lädst du Freunde ein, findest zufällige Gegner (2 bis 4 Leute, freie Plätze übernehmen Computer) oder teilst einen Code (iOS 26). Nach dem Spiel: Revanche. Wer raus ist, während die anderen noch spielen, kann zuschauen.
+
+Kürzere Spiele: Das Einkommen kommt jetzt alle 8 Sekunden, ein Spiel dauert etwa 11 Minuten. Blitzsieg in höchstens 5 Minuten.
+
+Außerdem neu: eine kurze Einführung beim ersten Start, ein gut sichtbarer Schuss des Ultimate-Turms, der in der letzten Stufe weiß wird, und ein Hinweis bei langsamer Verbindung.
+```
+
 ## Notes for App Review
 
 ```
 1. Screen recording
-A screen recording on an iPhone with the latest iOS was attached to the reply for version 1.0 (Guideline 2.1). It starts with launching the app and shows the typical flow: a game against the computer (building and upgrading towers, sending creeps, pausing), the result and the evaluation after the game, the records with best times, statistics and achievements, the options and the multiplayer page. The app has no account registration, no login of its own, no user-generated content and no paid content.
+A screen recording of the typical flow on an iPhone was attached to the reply for version 1.0 (Guideline 2.1). The app has no account registration, no login of its own, no user-generated content and no paid content.
 
 2. Purpose and target audience
-CreepSmash is a free strategy game (tower defense) for two to four players, for everyone who likes short strategic matches, from about 9 years. Each player defends a board with towers and sends "creeps" to the next player; every creep sent raises the player's income, so each decision weighs defense against growth. It can be played alone against one to three computer opponents or with friends on devices nearby. It is a new version of a game that ten computer science students at HFT Stuttgart (University of Applied Sciences) wrote in 2008 under my supervision. After each game an evaluation shows how well and how economically the player defended (with terms from Green IT), which also makes the game useful in teaching.
+CreepSmash is a free strategy game (tower defense) for one to four players, for everyone who likes short strategic matches, from about 9 years. Each player defends a board with towers and sends "creeps" to the next player; every creep sent raises the player's income, so each decision weighs defense against growth. It can be played alone against one to three computer opponents, or with friends online through Game Center or on devices nearby. It is a new version of a game that ten students at HFT Stuttgart wrote in 2008 under my supervision. An evaluation after each game rates the defense in Green IT terms, which makes the game useful in teaching.
 
 3. Setup and main features
 No account, login or sample files are needed. After launching:
 - "Vs. computer": choose a map, 1 to 3 computer opponents and the difficulty, then "Start game". Tap a tower on the left and a free cell to build; tap a built tower to upgrade, sell or change its target; tap a creep on the right to send it. The pause button pauses; a game against the computer can be continued later.
 - Trophy button (top left): records with best times (worldwide and friends from Game Center when the player is signed in, otherwise the records on the device), statistics and achievements; "Evaluate the last game" shows the evaluation.
 - "?" button: how to play; "i" button: credits; gear: options (sound, music, and the name when not signed in to Game Center); flag: language (English or German).
-- "Multiplayer": games for 2 to 4 people on the local network (needs a second device with the app): one device taps "Open a round" > "Open", the other selects the round in the list > "Join", then the first taps "Start". "Quick game for two" pairs two devices that both tap it. The app asks for permission to use the local network the first time.
+- "Multiplayer" > "Online" (new in 1.1; needs Game Center and a second device signed in with another Game Center account): "Invite friends" opens Apple's invitation screen, then the inviter chooses the map and taps "Start" in the waiting room; "Random opponents" finds 2 to 4 people, looks for more for 30 seconds and gives free seats to computers; "Share a code" (iOS 26) creates a Game Center party code that the others enter under "Share a code". After the game, "Rematch" starts the next round with the same people; a player who is out can tap "Watch". Without Game Center the page explains how to sign in.
+- "Multiplayer" > "Nearby": games for 2 to 4 people on the local network (needs a second device with the app): one device taps "Open a round" > "Open", the other selects the round in the list > "Join", then the first taps "Start". "Quick game for two" pairs two devices that both tap it. The app asks for permission to use the local network the first time.
 
 4. External services
-Only Apple's Game Center, for leaderboards and achievements; it is optional and the app works fully without signing in. The app uses no server of its own, no data provider, no other authentication service, no payment processor, no analytics, no advertising and no AI service. Multiplayer games connect the devices directly on the local network (Bonjour and peer-to-peer Wi-Fi through Apple's Network framework). Records, settings and a saved game stay on the device.
+Only Apple's Game Center, for leaderboards, achievements and online games (invitations, matchmaking, party codes and the messages between the devices during an online game); it is optional and everything except online games works without signing in. When the connection to the last opponent of an online game is lost, the app loads Apple's page https://www.apple.com/library/test/success.html once to find out whether its own device is still online. No server of its own, no other authentication, no payments, no analytics, no ads, no AI service. Games nearby connect the devices directly on the local network (Bonjour and peer-to-peer Wi-Fi through Apple's Network framework). Records, settings and a saved game stay on the device.
 
 5. Regional differences
 None. The app works the same in all regions. The interface is in English or German, following the device language, and can be switched in the app.
 
 6. Regulated industry and third-party material
-The app does not operate in a regulated industry and contains no protected third-party material. All graphics, sound effects, music and maps were made for this app; the two fonts (Press Start 2P and VT323) are used under the SIL Open Font License. The game idea comes from the 2008 student project at HFT Stuttgart that I supervised; this version is a complete new implementation.
+No regulated industry, no protected third-party material. All graphics, sounds, music and maps were made for this app; the fonts Press Start 2P and VT323 are used under the SIL Open Font License. The game idea comes from the 2008 student project I supervised; this version is a complete new implementation.
 ```
 
 ## Screenshots
