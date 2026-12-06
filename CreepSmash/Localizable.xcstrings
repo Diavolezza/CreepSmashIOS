@@ -3526,16 +3526,6 @@
         }
       }
     },
-    "Win %@ games stopping at least %lld %% with a utilization of at least %lld %%" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gewinne %@ Spiele mit mindestens %lld %% Abwehrquote und mindestens %lld %% Auslastung"
-          }
-        }
-      }
-    },
     "Win %@ games with a smaller defense share than every opponent" : {
       "localizations" : {
         "de" : {
@@ -3566,6 +3556,16 @@
         }
       }
     },
+    "Win %@ games: defense rate %lld %%+, utilization %lld %%+" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewinne %@ Spiele: Abwehrquote ab %lld %%, Auslastung ab %lld %%"
+          }
+        }
+      }
+    },
     "Win %@ multiplayer games" : {
       "localizations" : {
         "de" : {
@@ -3582,16 +3582,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gewinne ein Spiel"
-          }
-        }
-      }
-    },
-    "Win a game stopping at least %lld %% with a utilization of at least %lld %%" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gewinne ein Spiel mit mindestens %lld %% Abwehrquote und mindestens %lld %% Auslastung"
           }
         }
       }
@@ -3622,6 +3612,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gewinne ein Spiel, ohne ein Leben zu verlieren"
+          }
+        }
+      }
+    },
+    "Win a game: defense rate %lld %%+, utilization %lld %%+" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewinne ein Spiel: Abwehrquote ab %lld %%, Auslastung ab %lld %%"
           }
         }
       }

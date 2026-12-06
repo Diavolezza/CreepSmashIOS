@@ -1,4 +1,6 @@
 import SwiftUI
+import UIKit
+import CoreText
 import CreepSmashCore
 
 /// Colors and fonts in the style of the original: black, green, monospace.
@@ -17,10 +19,25 @@ enum Theme {
         .custom("VT323-Regular", fixedSize: (size * 1.4 * (scaled ? scale : 1)).rounded())
     }
 
-    /// Arcade pixel font (Press Start 2P, as in the logo subtitle) for titles and buttons.
+    /// Arcade pixel font (Press Start 2P, as in the logo subtitle) for titles and buttons. Without ligatures:
+    /// the font squeezes "fi" and "fl" into one cell ("Effizient" looked squashed) and turns "No." into "№".
     static func pixel(_ size: CGFloat) -> Font {
-        .custom("PressStart2P-Regular", fixedSize: (size * scale).rounded())
+        let points = (size * scale).rounded()
+        if let font = pixelFonts[points] { return font }
+        let font: Font
+        if let base = UIFont(name: "PressStart2P-Regular", size: points) {
+            let settings: [[UIFontDescriptor.FeatureKey: Int]] = [
+                [.type: kLigaturesType, .selector: kCommonLigaturesOffSelector],
+            ]
+            font = Font(UIFont(descriptor: base.fontDescriptor.addingAttributes([.featureSettings: settings]), size: points))
+        } else {
+            font = .custom("PressStart2P-Regular", fixedSize: points)
+        }
+        pixelFonts[points] = font
+        return font
     }
+    /// Pixel fonts by point size (built once: the font is asked for in every redraw).
+    nonisolated(unsafe) private static var pixelFonts: [CGFloat: Font] = [:]
 
     /// Size factor for text and controls: 1 on the iPhone, larger on the iPad so that the much bigger
     /// screen is used and everything stays easy to read. Set by `RootView` from the window size.

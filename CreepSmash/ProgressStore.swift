@@ -65,7 +65,7 @@ extension Achievement {
         case "flawless": return L("Win \(n) games without losing a life")
         case "closeCall": return L("Win with only one life left")
         case "fastWin": return L("Win \(n) games within 5 minutes")
-        case "efficient": return L("Win \(n) games stopping at least \(PlayerRecord.efficientStoppedPermille / 10) % with a utilization of at least \(PlayerRecord.efficientUtilizationPermille / 10) %")
+        case "efficient": return L("Win \(n) games: defense rate \(PlayerRecord.efficientStoppedPermille / 10) %+, utilization \(PlayerRecord.efficientUtilizationPermille / 10) %+")
         case "lean": return L("Win \(n) games with a smaller defense share than every opponent")
         case "allMaps": return L("Win on every map")
         case "streak": return L("Win \(n) games in a row")
@@ -88,7 +88,7 @@ extension Achievement {
         case "winsHard": L("Beat the computer on Hard once")
         case "flawless": L("Win a game without losing a life")
         case "fastWin": L("Win a game within 5 minutes")
-        case "efficient": L("Win a game stopping at least \(PlayerRecord.efficientStoppedPermille / 10) % with a utilization of at least \(PlayerRecord.efficientUtilizationPermille / 10) %")
+        case "efficient": L("Win a game: defense rate \(PlayerRecord.efficientStoppedPermille / 10) %+, utilization \(PlayerRecord.efficientUtilizationPermille / 10) %+")
         case "lean": L("Win a game with a smaller defense share than every opponent")
         case "onlineWins": L("Win a multiplayer game")
         default: nil
