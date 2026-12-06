@@ -196,7 +196,7 @@ struct PageHeader<Trailing: View>: View {
                 .foregroundStyle(Theme.text)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ClickButtonStyle())
             .keyboardShortcut(.cancelAction)
             Text(title)
                 .font(Theme.pixel(13))

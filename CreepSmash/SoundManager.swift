@@ -46,6 +46,13 @@ final class SoundManager {
         AudioOutput.shared.play(buffer, volume: volume * gain)
     }
 
+    /// Soft tick for a button in a menu (not in the game itself), as feedback for the tap. With music playing
+    /// it is louder, the more so the louder the music (otherwise the music covers it).
+    func click() {
+        let music = MusicPlayer.shared.enabled && AudioOutput.shared.musicNode.isPlaying
+        play("click", spacing: 0.05, gain: music ? 0.6 + 0.9 * MusicPlayer.shared.level : 0.6)
+    }
+
     /// Maps the events of a tick to sounds (only those that concern the local player).
     func handle(_ events: [GameEvent], game: Game, me: Int) {
         guard enabled else { return }

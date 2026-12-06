@@ -1939,7 +1939,7 @@
         }
       }
     },
-    "New game vs. computer" : {
+    "New game vs computer" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3422,7 +3422,7 @@
         }
       }
     },
-    "Vs. computer" : {
+    "Vs computer" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

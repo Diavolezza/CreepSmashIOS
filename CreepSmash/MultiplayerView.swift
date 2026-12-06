@@ -94,7 +94,7 @@ struct MultiplayerView: View {
             .overlay(Capsule().stroke(selected ? Theme.green : Theme.dimGreen.opacity(0.6), lineWidth: Theme.s(1.5)))
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ClickButtonStyle())
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
@@ -173,7 +173,7 @@ struct MultiplayerView: View {
                 .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Theme.dimGreen, lineWidth: Theme.s(1)))
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ClickButtonStyle())
             .layoutPriority(1)
             Button(L("Join"), action: join)
                 .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
@@ -247,7 +247,7 @@ struct MultiplayerView: View {
                     VStack(spacing: Theme.s(6)) {
                         ForEach(Self.ordered(matchmaker.openGames)) { game in
                             Button { joinListed(game) } label: { openGameRow(game) }
-                                .buttonStyle(.plain)
+                                .buttonStyle(ClickButtonStyle())
                                 .disabled(!game.fits || game.taken >= game.seats)
                         }
                     }
@@ -533,7 +533,7 @@ struct MultiplayerView: View {
                         .background(Capsule().fill(selected ? Theme.green.opacity(0.2) : Color.clear))
                         .overlay(Capsule().stroke(selected ? Theme.green : Theme.dimGreen.opacity(0.6), lineWidth: Theme.s(1)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ClickButtonStyle())
             }
         }
     }

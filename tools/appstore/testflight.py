@@ -34,7 +34,7 @@ WHATS_NEW = {
 REVIEW_NOTES = (
     "This test build is for testing online play through Game Center with a few testers. No account or login of "
     "the app is needed. Online play: sign in to Game Center, then Multiplayer > Online: invite friends, find "
-    "random opponents or share a code (iOS 26). A game against the computer (Vs. computer) needs no second "
+    "random opponents or share a code (iOS 26). A game against the computer (Vs computer) needs no second "
     "device. Test builds record the connection during online games in a local file; the tester can send it on "
     "purpose with \"Send log\" in the options (share sheet). Nothing is sent automatically."
 )

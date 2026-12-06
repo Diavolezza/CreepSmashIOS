@@ -90,7 +90,7 @@ struct OnlinePanels: View {
                 .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Theme.dimGreen, lineWidth: Theme.s(1)))
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ClickButtonStyle())
             .layoutPriority(1)
             Button(L("Create code")) { GameCenter.shared.createPartyCode(mapID: mapID) }
                 .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))

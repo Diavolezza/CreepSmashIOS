@@ -167,7 +167,7 @@ extension MenuView {
 
     /// The two large buttons of the start screen.
     @ViewBuilder private var mainButtons: some View {
-        Button(L("Vs. computer")) { withoutSliding { showSetup = true } }
+        Button(L("Vs computer")) { withoutSliding { showSetup = true } }
             .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
         Button(L("Multiplayer")) { withoutSliding { showMultiplayer = true } }
             .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
@@ -184,7 +184,7 @@ extension MenuView {
                 .background(RoundedRectangle(cornerRadius: Theme.s(6)).fill(Color.black))
                 .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Theme.dimGreen, lineWidth: Theme.s(2)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ClickButtonStyle())
         .accessibilityLabel(label)
     }
 
@@ -225,7 +225,7 @@ struct SetupView: View {
         ZStack {
             Theme.background.ignoresSafeArea()
             VStack(spacing: Theme.s(14)) {
-                PageHeader(L("New game vs. computer"), onBack: onCancel)
+                PageHeader(L("New game vs computer"), onBack: onCancel)
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Theme.s(14)) {

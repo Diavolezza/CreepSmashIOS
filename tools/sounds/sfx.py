@@ -10,6 +10,7 @@ volume balance between shots, explosions and signals stays as tuned in the app.
   shoot4           Rocket tower                          holy            tower upgraded
   shoot5           Speed tower                           won             game won
   shoot6           Ultimate tower                        fin             game lost / player out
+  click            button in a menu (outside the game)
 
 Usage (from the repository root): python3 tools/sounds/sfx.py   → CreepSmash/Sounds/*.wav
 """
@@ -212,6 +213,12 @@ def fin():  # game lost: slow falling minor line
     return sequence(parts, 1.49)
 
 
+def click():  # button in a menu: a very short tick, falling slightly; a little square wave for presence
+    t = timeline(0.03)
+    ph = phase(sweep(t, 1500, 1100))
+    return (0.7 * triangle(ph) + 0.3 * square(ph, 0.25)) * decay(t, 140)
+
+
 # Target loudness (RMS) per sound – the levels the app's gain settings were tuned with.
 SOUNDS = {
     "shoot1": (shoot1, 0.025), "shoot2": (shoot2, 0.10), "laser1": (laser1, 0.25),
@@ -221,6 +228,7 @@ SOUNDS = {
     "dead4": (lambda: dead(4), 0.24), "dead5": (lambda: dead(5), 0.20),
     "warn": (warn, 0.13), "dcloak": (dcloak, 0.10), "holy": (holy, 0.12),
     "won": (won, 0.20), "fin": (fin, 0.10),
+    "click": (click, 0.05),
 }
 
 

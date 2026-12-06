@@ -787,5 +787,19 @@ struct MenuButtonStyle: ButtonStyle {
             // Arcade look: hard shadow offset to the bottom right, pressed = shifted into it.
             .background(RoundedRectangle(cornerRadius: Theme.s(6)).fill(color.opacity(0.35)).offset(x: Theme.s(4), y: Theme.s(4)))
             .offset(x: configuration.isPressed ? Theme.s(3) : 0, y: configuration.isPressed ? Theme.s(3) : 0)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { SoundManager.shared.click() }
+            }
+    }
+}
+
+/// A button without its own look (like `.plain`) that ticks when pressed: for the buttons of the menus.
+struct ClickButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { SoundManager.shared.click() }
+            }
     }
 }
