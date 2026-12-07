@@ -118,6 +118,12 @@ public struct Bot: Sendable {
     /// Tick at which the bot last lost a life.
     private var lastLifeLostTick = Int.min / 2
     private var spentOnDefense = 0
+    /// Plays with the improvements of simulation version 8: it sizes its defense by the player whose creeps
+    /// actually arrive, saves for big waves (hard) and builds nearer the exit (hard). Online games keep the
+    /// earlier bots until the next protocol version, so every device of a game computes the same.
+    let improved: Bool
+    /// Money saved for the next big wave.
+    private var chest = 0
     private var spentOnAttack = 0
     /// Results of `simulatedLeaks` (key: type and count) for the opponent's towers in `leakCacheTowers`.
     private var leakCache: [Int: Int] = [:]
@@ -131,7 +137,8 @@ public struct Bot: Sendable {
     /// Score of each cell: how many path points lie within range (for a range of 50 px).
     private let cellScores: [(cell: GridPoint, score: Int)]
 
-    public init(player: Int, level: Level, map: GameMap, style: Style = .standard) {
+    public init(player: Int, level: Level, map: GameMap, style: Style = .standard, improved: Bool = true) {
+        self.improved = improved
         self.player = player
         self.level = level
         self.style = style
@@ -152,7 +159,10 @@ public struct Bot: Sendable {
                 // Score in hundredths; the style moves it towards the entry or the exit of the path
                 // (at most about two path points either way).
                 let position = covered.reduce(0, +) * 1_000 / covered.count / last   // 0 entry … 1000 exit
-                scores.append((cell, covered.count * 100 + style.pathBias * (position - 500) / 5))
+                // Hard builds nearer the exit: there the towers reach creeps that got through the first ones,
+                // and early waves walk longer before they are shot at.
+                let bias = style.pathBias + (level == .hard && improved ? 2 : 0)
+                scores.append((cell, covered.count * 100 + bias * (position - 500) / 5))
             }
         }
         // Best cells first; on a tie, closer to the end of the path (that is the last chance).
@@ -178,7 +188,15 @@ public struct Bot: Sendable {
         // 1. Defense – only as much as needed. Requirement: the damage our own towers deal to a creep
         //    of medium speed during one pass must cover what is already on the board plus one wave
         //    from one income round of the opponent (roughly 7 health per credit).
-        let opponentIncome = game.opponent(of: player).map { game.players[$0].income } ?? 0
+        var opponentIncome = game.opponent(of: player).map { game.players[$0].income } ?? 0
+        if improved {
+            // The creeps come from the previous player in the ring; creeps that got through elsewhere
+            // walk on, so the strongest other player counts half.
+            let attacker = self.attacker(game: game)
+            let direct = attacker.map { game.players[$0].income } ?? 0
+            let others = game.opponents(of: player).filter { $0 != attacker }.map { game.players[$0].income }.max() ?? 0
+            opponentIncome = max(direct, others / 2)
+        }
         let threat = board.creeps.reduce(0) { $0 + $1.health }
         let damage = Self.damagePerPass(towers: board.towers, map: game.map, speed: 70)
         let wanted = 300 + (opponentIncome * 7 * level.caution / 100 + threat) * 6 / 5
@@ -216,6 +234,12 @@ public struct Bot: Sendable {
             wavesSent += 1
         }
         return commands
+    }
+
+    /// Player whose creeps walk on our board (the previous living player in the ring).
+    private func attacker(game: Game) -> Int? {
+        let n = game.players.count
+        return (1..<max(n, 2)).map { (player - $0 + n) % n }.first { $0 != player && !game.players[$0].isDead }
     }
 
     /// Damage the towers deal to a single creep with `speed` during one pass:
@@ -323,6 +347,34 @@ public struct Bot: Sendable {
             return best.map { ($0.type, $0.count, $0.leaks) }
         }
         guard let plan = bestPlan(fund) else { return nil }
+        if improved, level == .hard, income >= 500 {
+            chest = min(chest, fund)
+            // Big wave: when it gets creeps through and waiting does not get clearly more through per credit,
+            // or when the chest holds two income rounds anyway.
+            var ready = fund >= income * 2
+            if !ready, plan.leaks > 0 {
+                ready = true
+                if fund < income * 2, let later = bestPlan(fund + income), later.leaks > 0 {
+                    let nowPerCredit = plan.leaks * 1_000_000 / max(1, plan.type.stats.price * plan.count)
+                    let laterPerCredit = later.leaks * 1_000_000 / max(1, later.type.stats.price * later.count)
+                    if laterPerCredit > nowPerCredit * 3 / 2 { ready = false }
+                }
+            }
+            if ready {
+                chest = 0
+                return (plan.type, plan.count)
+            }
+            // Saving: part of the fresh money still goes out at once as a small wave of a few strong
+            // creeps, so the income keeps growing; the rest goes into the chest.
+            let fresh = fund - chest
+            guard fresh * 4 >= income else { return nil }
+            let small = fresh * 2 / 5
+            guard let type = CreepType.allCases.reversed().first(where: { $0.stats.price * 2 <= small })
+                    ?? CreepType.allCases.reversed().first(where: { $0.stats.price <= small }) else { return nil }
+            let count = min(6, small / type.stats.price)
+            chest += fresh - type.stats.price * count
+            return (type, count)
+        }
         // Nothing gets through: no point in feeding the opponent single creeps. Save at least one income
         // round and then send something strong – it still raises the income.
         if plan.leaks == 0 && fund < income { return nil }

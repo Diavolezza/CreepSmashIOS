@@ -214,7 +214,8 @@ public enum NetMessage: Codable, Equatable, Sendable {
     public static let protocolVersion = 8
     /// Version of the simulation alone (saved games carry it): increase it, and the protocol version,
     /// when rules or simulation change. Protocol 8 changed only the messages.
-    public static let simulationVersion = 7
+    /// 8: smarter computer opponents in games on one device (online games keep the bots of version 7).
+    public static let simulationVersion = 8
 
     public func encoded() -> Data {
         (try? JSONEncoder().encode(self)) ?? Data()
@@ -640,7 +641,8 @@ public final class NetworkMatch: Match {
         let computers = setup.names.indices.filter { setup.computers[$0] != nil }
         let styles = Bot.Style.varied(count: computers.count, seed: setup.seed)
         bots = computers.enumerated().map { index, player in
-            Bot(player: player, level: setup.computers[player]!, map: map, style: styles[index])
+            // The bots of protocol 8: devices with an older 1.1 compute the same (see `Bot.improved`).
+            Bot(player: player, level: setup.computers[player]!, map: map, style: styles[index], improved: false)
         }
         attach(links)
     }

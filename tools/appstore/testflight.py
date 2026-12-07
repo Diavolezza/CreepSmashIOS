@@ -22,11 +22,13 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "Version 1.1 test: Multiplayer → Online – invite friends, random opponents (Game Center looks for "
+    "en-US": "New in this build: smarter computers on Hard (they save for big waves and build nearer the exit). "
+             "Version 1.1 test: Multiplayer → Online – invite friends, random opponents (Game Center looks for "
              "30 seconds, computers take the free seats) or share a code (iOS 26). After a game: Rematch, or watch when you are out. "
              "Income now every 8 seconds (shorter games). New players see a short introduction. Afterwards please tap \"Send log\" in the options and email "
              f"the log to {FEEDBACK}.",
-    "de-DE": "Test der Version 1.1: Mehrspieler → Online – Freunde einladen, zufällige Gegner (Game Center sucht "
+    "de-DE": "Neu in diesem Build: klügere Computer auf „Schwer“ (sie sparen für große Wellen und bauen näher am Ausgang). "
+             "Test der Version 1.1: Mehrspieler → Online – Freunde einladen, zufällige Gegner (Game Center sucht "
              "30 Sekunden, freie Plätze übernehmen Computer) oder Code teilen (iOS 26). Nach dem Spiel: Revanche, oder zuschauen, wenn man raus ist. "
              "Einkommen jetzt alle 8 Sekunden (kürzere Spiele). Neue Spieler sehen eine Kurzanleitung. Bitte danach in den Optionen auf „Protokoll senden“ tippen "
              f"und das Protokoll per Mail an {FEEDBACK} schicken.",
