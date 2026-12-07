@@ -124,6 +124,10 @@ public struct Bot: Sendable {
     let improved: Bool
     /// Money saved for the next big wave.
     private var chest = 0
+    /// Double wave: type, count and income round of the first half, sent just before the payment.
+    private var volleyType: CreepType?
+    private var volleyCount = 0
+    private var volleyRound = -10
     private var spentOnAttack = 0
     /// Results of `simulatedLeaks` (key: type and count) for the opponent's towers in `leakCacheTowers`.
     private var leakCache: [Int: Int] = [:]
@@ -209,8 +213,13 @@ public struct Bot: Sendable {
            threatLeaks(game: game, opponent: opponent, fund: opponentIncome * level.threatRounds / 2) > 0 {
             defenseNeeded = true
         }
+        // Hard: in the first three minutes lives are cheap. As long as at most five are lost, only creeps
+        // already on the board count, so the money goes into income early.
+        let early = improved && level == .hard && game.tick - game.rules.startTick < 3_600
+            && board.lives > game.rules.startLives - 5
+        if early { defenseNeeded = threat > 0 && damage < threat * 6 / 5 }
         // Under fire (a life lost in the last 20 seconds and creeps on the board): defend first.
-        let underFire = game.tick - lastLifeLostTick < 400 && damage < threat * 2
+        let underFire = !early && game.tick - lastLifeLostTick < 400 && damage < threat * 2
         // Otherwise defense may only take its share of the spending, the rest goes into creeps.
         let share = min(85, max(20, level.economyShare + style.economyShift))
         let defenseInBudget = spentOnDefense * share <= spentOnAttack * (100 - share) + 400 * share
@@ -316,9 +325,10 @@ public struct Bot: Sendable {
                 .filter { $0.count >= 1 }
                 .prefix(5))
         }
-        func bestPlan(_ fund: Int) -> (type: CreepType, count: Int, leaks: Int)? {
+        /// `noMasses`: leave out more than six creeps of a type that costs less than a tenth of the income.
+        func bestPlan(_ fund: Int, noMasses: Bool = false) -> (type: CreepType, count: Int, leaks: Int)? {
             var best: (type: CreepType, count: Int, leaks: Int, health: Int)?
-            for c in candidates(fund) {
+            for c in candidates(fund) where !(noMasses && c.count > 6 && c.type.stats.price * 10 < income) {
                 // Not everything evaluated yet: decide at the next opportunity (results are cached).
                 guard let l = simulatedLeaks(game: game, opponent: opponent, type: c.type, count: c.count) else { return nil }
                 // More creeps through is better. On a tie the wave with the most health: it puts the most
@@ -345,6 +355,27 @@ public struct Bot: Sendable {
                 if better { best = (c.type, c.count, l, health) }
             }
             return best.map { ($0.type, $0.count, $0.leaks) }
+        }
+        if improved, level == .hard, income >= 300, game.alivePlayers.count > 2 {
+            // Hard with more than two players: double wave. Hold the money for one round, send it just before
+            // the payment and the new income right after it, so both waves arrive together.
+            let interval = game.rules.incomeIntervalTicks
+            let round = (game.tick - game.rules.startTick) / interval
+            let untilIncome = game.ticksUntilIncome
+            if let type = volleyType, round == volleyRound + 1 {
+                volleyType = nil
+                // The same wave once more (as far as the money goes).
+                let count = min(volleyCount, fund / type.stats.price)
+                if count >= 1 { return (type, count) }
+            }
+            if round > volleyRound + 1 { volleyType = nil }
+            guard untilIncome <= 30, round != volleyRound, fund * 2 >= income else { return nil }
+            // The second wave doubles the load anyway; masses of weak creeps would only feed a splash tower.
+            guard let plan = bestPlan(fund, noMasses: true) else { return nil }
+            volleyType = plan.type
+            volleyCount = plan.count
+            volleyRound = round
+            return (plan.type, plan.count)
         }
         guard let plan = bestPlan(fund) else { return nil }
         if improved, level == .hard, income >= 500 {
