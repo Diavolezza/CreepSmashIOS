@@ -216,7 +216,8 @@ public enum NetMessage: Codable, Equatable, Sendable {
     /// when rules or simulation change. Protocol 8 changed only the messages.
     /// 8: smarter computer opponents in games on one device (online games keep the bots of version 7).
     /// 9: "hard" risks lives early and sends double waves with more than two players.
-    public static let simulationVersion = 9
+    /// 10: "hard" attacks with everything against a victim with little defense.
+    public static let simulationVersion = 10
 
     public func encoded() -> Data {
         (try? JSONEncoder().encode(self)) ?? Data()

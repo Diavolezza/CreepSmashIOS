@@ -138,6 +138,8 @@ public struct Bot: Sendable {
     private var threatCache: [Int: Int] = [:]
     private var threatCacheTowers = 0
     private var threatBudget = 0
+    /// Hard: the victim has little defense, so the bot attacks with everything (see `think`).
+    private var allOut = false
     /// Score of each cell: how many path points lie within range (for a range of 50 px).
     private let cellScores: [(cell: GridPoint, score: Int)]
 
@@ -183,6 +185,15 @@ public struct Bot: Sendable {
         nextThinkTick = game.tick + level.thinkInterval + jitter
         let board = game.players[player]
         guard !board.isDead else { return [] }
+        // Hard: against a victim with little defense (towers worth less than two and a half income rounds,
+        // from the second minute on) every credit goes out at once, without saving and without holding
+        // back under fire. Such a player grows fastest and is caught only by pressure.
+        allOut = false
+        if improved, level == .hard, let v = game.opponent(of: player), game.tick - game.rules.startTick >= 1_200 {
+            let victim = game.players[v]
+            let value = victim.towers.reduce(0) { sum, t in sum + (1...t.level).reduce(0) { $0 + t.kind.stats(level: $1).price } }
+            allOut = victim.income >= 400 && value * 10 < victim.income * 25
+        }
 
         let budget = board.credits - game.reservedCredits(player: player)
         var commands: [Command] = []
@@ -224,7 +235,7 @@ public struct Bot: Sendable {
         let share = min(85, max(20, level.economyShare + style.economyShift))
         let defenseInBudget = spentOnDefense * share <= spentOnAttack * (100 - share) + 400 * share
         var money = budget
-        if defenseNeeded && (underFire || defenseInBudget),
+        if defenseNeeded && ((underFire && !(allOut && board.lives > 8)) || defenseInBudget),
            let command = defenseCommand(board: board, budget: money, game: game) {
             commands.append(command)
             let price = cost(of: command, board: board)
@@ -236,7 +247,8 @@ public struct Bot: Sendable {
         //    down is an investment. The type is chosen by which one gets the most creeps through the
         //    opponent's defense. While under fire only part of the rest is used.
         // "Easy" holds back half of its money, so it attacks less and leaves the player room to grow.
-        let attackMoney = underFire ? money / 3 : (level == .easy ? money / 2 : money)
+        let cut = underFire && !(allOut && board.lives > 8)
+        let attackMoney = cut ? money / 3 : (level == .easy ? money / 2 : money)
         if let plan = attackPlan(game: game, fund: attackMoney, saveForBreakthrough: !defenseInBudget || !defenseNeeded) {
             commands.append(.sendCreeps(type: plan.type, count: plan.count))
             spentOnAttack += plan.type.stats.price * plan.count
@@ -356,7 +368,7 @@ public struct Bot: Sendable {
             }
             return best.map { ($0.type, $0.count, $0.leaks) }
         }
-        if improved, level == .hard, income >= 300, game.alivePlayers.count > 2 {
+        if improved, level == .hard, income >= 300, !allOut, game.alivePlayers.count > 2 {
             // Hard with more than two players: double wave. Hold the money for one round, send it just before
             // the payment and the new income right after it, so both waves arrive together.
             let interval = game.rules.incomeIntervalTicks
@@ -378,6 +390,7 @@ public struct Bot: Sendable {
             return (plan.type, plan.count)
         }
         guard let plan = bestPlan(fund) else { return nil }
+        if allOut { return (plan.type, plan.count) }
         if improved, level == .hard, income >= 500 {
             chest = min(chest, fund)
             // Big wave: when it gets creeps through and waiting does not get clearly more through per credit,
