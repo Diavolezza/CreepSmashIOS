@@ -2410,12 +2410,12 @@
         }
       }
     },
-    "Records the connection during online games. Please send it after a test round." : {
+    "Records the connection during online games and your moves in games against the computer. Please send it after a test round." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeichnet die Verbindung bei Online-Spielen auf. Bitte nach einer Testrunde senden."
+            "value" : "Zeichnet die Verbindung bei Online-Spielen und deine Züge in Spielen gegen den Computer auf. Bitte nach einer Testrunde senden."
           }
         }
       }

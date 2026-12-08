@@ -261,6 +261,7 @@ final class GameController {
         guard !recorded, let stats else { return }
         recorded = true
         SavedGameStore.clear()
+        logRecord(won: won)
         let opponentName = isGroup ? game.players.indices.filter { $0 != me }.map(displayName).joined(separator: ", ")
                                    : hud.opponentName
         let summary = stats.summary(game: game, won: won, opponentName: opponentName,
@@ -268,6 +269,15 @@ final class GameController {
         self.summary = summary
         outcome = ProgressStore.shared.add(summary, playerName: playerName)
         GameCenter.shared.report(summary, record: ProgressStore.shared.record)
+    }
+
+    /// Test builds: a finished game against the computer goes into the log as one line (setup and the
+    /// player's inputs, as for "Continue later"), so it can be replayed exactly in a simulation.
+    private func logRecord(won: Bool) {
+        guard NetLog.enabled, let local = match as? LocalMatch,
+              let data = try? JSONEncoder().encode(local.saved) else { return }
+        NetLog.log("game record: \(won ? "won" : "lost") at tick \(game.tick), lives \(game.players[me].lives) "
+                   + String(decoding: data, as: UTF8.self))
     }
 
     /// Leave the game. Online this means giving up; the others go on (if the host leaves, another

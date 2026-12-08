@@ -370,7 +370,7 @@ struct OptionsView: View {
                                   message: Text(L("Network log of CreepSmash"))) {
                             Label(L("Send log"), systemImage: "square.and.arrow.up")
                         }
-                        Text(L("Records the connection during online games. Please send it after a test round."))
+                        Text(L("Records the connection during online games and your moves in games against the computer. Please send it after a test round."))
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
