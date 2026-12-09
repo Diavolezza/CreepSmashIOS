@@ -65,7 +65,8 @@ struct GameScreen: View {
 
     /// Header row: the player's header, in the middle the income timer (it ticks for both players) and the
     /// pause button – centered above the gap between the boards – then the opponent's header.
-    private func headerRow(leftWidth: CGFloat, rightWidth: CGFloat) -> some View {
+    /// `chips`: with more than two players one chip per opponent instead of the opponent's header (iPhone).
+    private func headerRow(leftWidth: CGFloat, rightWidth: CGFloat, chips: Bool = true) -> some View {
         HStack(spacing: spacing) {
             PlayerHeader(controller: controller, isMe: true)
                 .frame(width: leftWidth, height: headerHeight)
@@ -75,7 +76,7 @@ struct GameScreen: View {
                 .zIndex(1)
             pauseButton
                 .frame(width: pauseWidth, height: headerHeight)
-            if controller.isGroup {
+            if controller.isGroup && chips {
                 // More than two players (iPhone): one chip per opponent instead of the opponent's header.
                 OpponentChips(controller: controller)
                     .frame(width: rightWidth, height: headerHeight)
@@ -216,50 +217,52 @@ struct GameScreen: View {
 
     private var smallLabelHeight: CGFloat { Theme.s(18) }
 
-    /// iPad landscape, more than two players: the own board large on the left with the towers below it;
-    /// on the right the opponents' boards small, one below the other, and next to them the creeps.
+    /// iPad landscape, more than two players: the own board and the shown opponent's board (at first the
+    /// next one in the ring) side by side and the same size, as with two players. Below the own board the
+    /// towers; below the opponent's board the other opponents small (a tap shows that board large) and
+    /// the send mode. The creeps in one narrow row of fixed height across the whole width at the bottom –
+    /// they do not grow with the screen, the room goes to the boards.
     private func groupTallLayout(_ size: CGSize) -> some View {
-        let towersShare: CGFloat = 0.2
-        let side = min(size.height - headerHeight - 3 * spacing - Theme.s(8), size.width * 0.52) / (1 + towersShare)
-        let towersHeight = side * towersShare
-        let rightWidth = size.width - side - 2 * spacing
-        let columnHeight = headerHeight + side + towersHeight + 2 * spacing
-        let count = CGFloat(max(1, controller.hud.opponents.count))
-        let small = min((columnHeight - (count - 1) * spacing) / count - smallLabelHeight, rightWidth * 0.42)
-        let creepWidth = rightWidth - small - spacing
-        return HStack(alignment: .top, spacing: spacing) {
-            VStack(spacing: spacing) {
-                HStack(spacing: spacing) {
-                    PlayerHeader(controller: controller, isMe: true)
-                    IncomeTimer(seconds: controller.hud.secondsToIncome, fraction: controller.hud.incomeFraction,
-                                running: !isFinished && !controller.isPaused)
-                        .frame(width: headerHeight, height: headerHeight)
-                        .zIndex(1)
-                    pauseButton
-                        .frame(width: pauseWidth, height: headerHeight)
-                }
-                .frame(width: side, height: headerHeight)
+        let creepsHeight = Theme.s(40)
+        let smallShare: CGFloat = 0.28
+        let side = min((size.width - spacing) / 2,
+                       (size.height - headerHeight - smallLabelHeight - creepsHeight - 4 * spacing) / (1 + smallShare))
+        let small = side * smallShare
+        let lowerHeight = smallLabelHeight + small
+        let headerWidth = side - (headerHeight + pauseWidth) / 2 - spacing
+        let others = controller.hud.opponents.filter { $0.id != controller.shownOpponent }
+        return VStack(spacing: spacing) {
+            Spacer(minLength: 0)
+            headerRow(leftWidth: headerWidth, rightWidth: headerWidth, chips: false)
                 .zIndex(1)
+            HStack(alignment: .top, spacing: spacing) {
                 ownBoard
                     .frame(width: side, height: side)
-                TowerColumn(controller: controller, height: towersHeight, horizontal: true)
-                    .frame(width: side, height: towersHeight)
+                opponentBoard
+                    .frame(width: side, height: side)
             }
-            VStack(spacing: spacing) {
-                ForEach(controller.hud.opponents) { info in
-                    SmallBoard(controller: controller, info: info, side: small, labelHeight: smallLabelHeight)
+            HStack(alignment: .top, spacing: spacing) {
+                TowerColumn(controller: controller, height: min(lowerHeight, Theme.s(70)), horizontal: true)
+                    .frame(width: side, height: lowerHeight, alignment: .top)
+                HStack(alignment: .top, spacing: spacing) {
+                    ForEach(others) { info in
+                        Button { controller.view(opponent: info.id) } label: {
+                            SmallBoard(controller: controller, info: info, side: small, labelHeight: smallLabelHeight)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(L("Shows this board large"))
+                    }
+                    SendModePicker(controller: controller, compact: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: lowerHeight)
                 }
+                .frame(width: side, height: lowerHeight, alignment: .top)
             }
-            .frame(width: small)
-            VStack(spacing: spacing) {
-                SendModePicker(controller: controller, compact: false)
-                    .frame(height: headerHeight)
-                CreepGrid(controller: controller, columns: 4)
-                    .frame(height: columnHeight - headerHeight - spacing)
-            }
-            .frame(width: creepWidth)
+            CreepGrid(controller: controller, columns: CreepType.allCases.count)
+                .frame(width: 2 * side + spacing, height: creepsHeight)
+            Spacer(minLength: 0)
         }
-        .frame(height: columnHeight)
         .frame(width: size.width, height: size.height)
     }
 

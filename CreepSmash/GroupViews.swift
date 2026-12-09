@@ -8,6 +8,8 @@ struct SendModePicker: View {
     let controller: GameController
     /// iPhone: one button with a menu instead of three segments.
     let compact: Bool
+    /// iPad landscape: the three modes one below the other.
+    var vertical = false
 
     var body: some View {
         let current = controller.hud.sendMode
@@ -31,7 +33,8 @@ struct SendModePicker: View {
             }
             .accessibilityLabel(L("Send creeps to: \(current.label)"))
         } else {
-            HStack(spacing: Theme.s(3)) {
+            let layout = vertical ? AnyLayout(VStackLayout(spacing: Theme.s(3))) : AnyLayout(HStackLayout(spacing: Theme.s(3)))
+            layout {
                 ForEach(SendMode.allCases, id: \.self) { mode in
                     Button { controller.setSendMode(mode) } label: {
                         HStack(spacing: Theme.s(4)) {
@@ -82,11 +85,12 @@ struct SmallBoard: View {
 
     var body: some View {
         VStack(spacing: Theme.s(2)) {
-            // Full numbers if they fit, otherwise shorter ones (1,4k); the name is cut last.
+            // Full numbers if they fit, otherwise shorter ones (1,4k), then without the income; the name is cut last.
             ViewThatFits(in: .horizontal) {
                 label(format: Format.credits, cutName: false)
                 label(format: Format.compact, cutName: false)
-                label(format: Format.compact, cutName: true)
+                label(format: Format.compact, cutName: false, income: false)
+                label(format: Format.compact, cutName: true, income: false)
             }
             .labelStyle(CompactLabelStyle())
             .font(Theme.mono(11, .semibold))
@@ -109,7 +113,8 @@ struct SmallBoard: View {
         .accessibilityLabel(L("\(info.name), \(info.lives) lives") + (info.isTarget ? ", " + L("receives your creeps") : ""))
     }
 
-    private func label(format: (Int) -> String, cutName: Bool) -> some View {
+    /// `income: false`: name and lives only (the small boards below the large one on the iPad).
+    private func label(format: (Int) -> String, cutName: Bool, income: Bool = true) -> some View {
         HStack(spacing: Theme.s(6)) {
             Text(info.name)
                 .foregroundStyle(info.isTarget ? Theme.gold : Theme.text)
@@ -119,9 +124,11 @@ struct SmallBoard: View {
             Label("\(info.lives)", systemImage: "heart.fill")
                 .foregroundStyle(info.lives <= 5 ? Theme.warning : .gray)
                 .fixedSize()
-            Label("+" + format(info.income), systemImage: "arrow.up.right")
-                .foregroundStyle(.gray)
-                .fixedSize()
+            if income {
+                Label("+" + format(info.income), systemImage: "arrow.up.right")
+                    .foregroundStyle(.gray)
+                    .fixedSize()
+            }
         }
     }
 }

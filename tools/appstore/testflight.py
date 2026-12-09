@@ -22,15 +22,17 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "New in this build: computers on Hard attack with everything against a player with little defense. "
-             "Before: smarter computers on Hard (they risk a few lives early for more income, send double waves against several players and build nearer the exit). "
+    "en-US": "New in this build: iPad landscape with three or four players – the opponent you send to is as large as your own board, "
+             "the others small below it (tap one to see it large), the creeps in one narrow row at the bottom. "
+             "Before: computers on Hard attack with everything against a player with little defense; smarter computers on Hard (they risk a few lives early for more income, send double waves against several players and build nearer the exit). "
              "\"Send log\" now also contains your moves in games against the computer, so they can be replayed exactly. "
              "Version 1.1 test: Multiplayer → Online – invite friends, random opponents (Game Center looks for "
              "30 seconds, computers take the free seats) or share a code (iOS 26). After a game: Rematch, or watch when you are out. "
              "Income now every 8 seconds (shorter games). New players see a short introduction. Afterwards please tap \"Send log\" in the options and email "
              f"the log to {FEEDBACK}.",
-    "de-DE": "Neu in diesem Build: Computer auf „Schwer“ greifen mit allem an, wenn ihr Gegner kaum Abwehr hat. "
-             "Zuvor: klügere Computer auf „Schwer“ (sie riskieren früh ein paar Leben für mehr Einkommen, schicken gegen mehrere Spieler Doppelwellen und bauen näher am Ausgang). "
+    "de-DE": "Neu in diesem Build: iPad quer mit drei oder vier Spielern – der Gegner, an den du schickst, ist so groß wie dein eigenes Spielfeld, "
+             "die anderen klein darunter (antippen zeigt sie groß), die Creeps in einer schmalen Reihe unten. "
+             "Zuvor: Computer auf „Schwer“ greifen mit allem an, wenn ihr Gegner kaum Abwehr hat; klügere Computer auf „Schwer“ (sie riskieren früh ein paar Leben für mehr Einkommen, schicken gegen mehrere Spieler Doppelwellen und bauen näher am Ausgang). "
              "„Protokoll senden“ enthält jetzt auch deine Züge in Spielen gegen den Computer, damit sie sich genau nachspielen lassen. "
              "Test der Version 1.1: Mehrspieler → Online – Freunde einladen, zufällige Gegner (Game Center sucht "
              "30 Sekunden, freie Plätze übernehmen Computer) oder Code teilen (iOS 26). Nach dem Spiel: Revanche, oder zuschauen, wenn man raus ist. "
