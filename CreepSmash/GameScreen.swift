@@ -254,8 +254,9 @@ struct GameScreen: View {
                         .accessibilityHint(L("Shows this board large"))
                     }
                     SendModePicker(controller: controller, compact: false, vertical: true)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: lowerHeight)
+                        .frame(maxWidth: Theme.s(110))
+                        .padding(.top, smallLabelHeight)
+                    Spacer(minLength: 0)
                 }
                 .frame(width: side, height: lowerHeight, alignment: .top)
             }

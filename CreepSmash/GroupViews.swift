@@ -8,7 +8,7 @@ struct SendModePicker: View {
     let controller: GameController
     /// iPhone: one button with a menu instead of three segments.
     let compact: Bool
-    /// iPad landscape: the three modes one below the other.
+    /// iPad landscape: the three modes small, one below the other.
     var vertical = false
 
     var body: some View {
@@ -32,9 +32,37 @@ struct SendModePicker: View {
                 .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Theme.gold.opacity(0.6), lineWidth: 1))
             }
             .accessibilityLabel(L("Send creeps to: \(current.label)"))
+        } else if vertical {
+            // Small and quiet next to the opponents: a caption, then one line per mode; the chosen one
+            // only in gold letters with a thin gold frame.
+            VStack(alignment: .leading, spacing: Theme.s(4)) {
+                Text(L("Creeps go to"))
+                    .font(Theme.mono(11, .semibold))
+                    .foregroundStyle(.gray)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                ForEach(SendMode.allCases, id: \.self) { mode in
+                    Button { controller.setSendMode(mode) } label: {
+                        HStack(spacing: Theme.s(5)) {
+                            Image(systemName: mode.symbol).frame(width: Theme.s(16))
+                            Text(mode.label).lineLimit(1).minimumScaleFactor(0.6)
+                            Spacer(minLength: 0)
+                        }
+                        .font(Theme.mono(11, .semibold))
+                        .foregroundStyle(mode == current ? Theme.gold : Color.gray)
+                        .padding(.horizontal, Theme.s(6))
+                        .frame(height: Theme.s(22))
+                        .background(RoundedRectangle(cornerRadius: Theme.s(4)).fill(Color.black))
+                        .overlay(RoundedRectangle(cornerRadius: Theme.s(4))
+                            .stroke(mode == current ? Theme.gold.opacity(0.7) : Color.gray.opacity(0.25), lineWidth: 1))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .accessibilityElement(children: .contain)
         } else {
-            let layout = vertical ? AnyLayout(VStackLayout(spacing: Theme.s(3))) : AnyLayout(HStackLayout(spacing: Theme.s(3)))
-            layout {
+            HStack(spacing: Theme.s(3)) {
                 ForEach(SendMode.allCases, id: \.self) { mode in
                     Button { controller.setSendMode(mode) } label: {
                         HStack(spacing: Theme.s(4)) {
