@@ -6,7 +6,7 @@ import ImageIO
 /// Pictures of own maps.
 final class MapRendererTests: XCTestCase {
     func testSameMapGivesTheSamePicture() throws {
-        let map = CustomMap(copying: .wurmloch, theme: .neon)
+        let map = CustomMap(copying: .wurmloch, world: .space)
         let a = try XCTUnwrap(MapRenderer.render(map, size: 240))
         let b = try XCTUnwrap(MapRenderer.render(map, size: 240))
         XCTAssertEqual(a.width, 240)
@@ -21,10 +21,10 @@ final class MapRendererTests: XCTestCase {
         XCTAssertNil(MapRenderer.render(CustomMapTests.sampleMap(), size: 100_000))
         XCTAssertNotNil(MapRenderer.render(CustomMap(name: "", path: []), size: 64))
         XCTAssertNotNil(MapRenderer.render(CustomMap(name: "x", path: [GridPoint(x: -999, y: 999), GridPoint(x: 999, y: -999)],
-                                                     decorations: [GridPoint(x: 500, y: 2): .tree]), size: 64))
+                                                     decorations: [GridPoint(x: 500, y: 2): 2]), size: 64))
     }
 
-    /// Comparison pictures: every built-in map in every theme, next to the original background.
+    /// Comparison pictures: every built-in map in every world, next to the original background.
     /// Only with CREEPSMASH_MAP_PREVIEWS=<folder> (writes about 60 pictures).
     func testWriteComparisonPictures() throws {
         guard let folder = ProcessInfo.processInfo.environment["CREEPSMASH_MAP_PREVIEWS"], !folder.isEmpty else {
@@ -34,9 +34,9 @@ final class MapRendererTests: XCTestCase {
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         let assets = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("CreepSmash/Assets.xcassets/Maps")
-        let cell = 240, themes = CustomMap.Theme.allCases
+        let cell = 240, worlds = CustomMap.World.allCases
         let space = CGColorSpace(name: CGColorSpace.sRGB)!
-        let sheet = CGContext(data: nil, width: cell * (themes.count + 1), height: cell * GameMap.all.count, bitsPerComponent: 8,
+        let sheet = CGContext(data: nil, width: cell * (worlds.count + 1), height: cell * GameMap.all.count, bitsPerComponent: 8,
                               bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
         for (row, builtIn) in GameMap.all.enumerated() {
             let y = cell * (GameMap.all.count - 1 - row)
@@ -45,18 +45,34 @@ final class MapRendererTests: XCTestCase {
                let image = CGImageSourceCreateImageAtIndex(source, 0, nil) {
                 sheet.draw(image, in: CGRect(x: 0, y: y, width: cell, height: cell))
             }
-            for (column, theme) in themes.enumerated() {
-                var map = CustomMap(copying: builtIn, theme: theme)
+            for (column, world) in worlds.enumerated() {
+                var map = CustomMap(copying: builtIn, world: world)
                 // a few decorations on free cells, so every kind shows up
                 let free = (0..<256).map { GridPoint(x: $0 % 16, y: $0 / 16) }.filter { (try? map.gameMap())?.isBuildable($0) ?? false }
-                for (i, kind) in CustomMap.Decoration.allCases.enumerated() where free.count > 40 {
-                    map.decorations[free[(i * 37 + 11) % free.count]] = kind
+                for slot in CustomMap.slots where free.count > 40 {
+                    map.decorations[free[(slot * 37 + 11) % free.count]] = slot
                 }
                 let image = try XCTUnwrap(MapRenderer.render(map))
-                try XCTUnwrap(MapRenderer.jpegData(image)).write(to: out.appendingPathComponent("\(builtIn.id)-\(theme.rawValue).jpg"))
+                try XCTUnwrap(MapRenderer.jpegData(image)).write(to: out.appendingPathComponent("\(builtIn.id)-\(world.rawValue).jpg"))
                 sheet.draw(image, in: CGRect(x: cell * (column + 1), y: y, width: cell, height: cell))
             }
         }
         try XCTUnwrap(MapRenderer.jpegData(sheet.makeImage()!, quality: 0.85)).write(to: out.appendingPathComponent("overview.jpg"))
+
+        // All obstacles large: one row per world, slot 1…4 from left to right (each on a 4 × 4 cell cut-out).
+        let tile = 360
+        let obstacles = CGContext(data: nil, width: tile * 4, height: tile * worlds.count, bitsPerComponent: 8, bytesPerRow: 0,
+                                  space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        for (row, world) in worlds.enumerated() {
+            for slot in CustomMap.slots {
+                // a short path along the top, the obstacle in the middle of the 4 × 4 corner
+                var map = CustomMap(name: "x", world: world, path: (0...15).map { GridPoint(x: $0, y: 0) })
+                map.decorations[GridPoint(x: 1, y: 2)] = slot
+                let image = try XCTUnwrap(MapRenderer.render(map, size: 960))
+                let crop = try XCTUnwrap(image.cropping(to: CGRect(x: 0, y: 60, width: 180, height: 180)))
+                obstacles.draw(crop, in: CGRect(x: tile * (slot - 1), y: tile * (worlds.count - 1 - row), width: tile, height: tile))
+            }
+        }
+        try XCTUnwrap(MapRenderer.jpegData(obstacles.makeImage()!, quality: 0.9)).write(to: out.appendingPathComponent("obstacles.jpg"))
     }
 }

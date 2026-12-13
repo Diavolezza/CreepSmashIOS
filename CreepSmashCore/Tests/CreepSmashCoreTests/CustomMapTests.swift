@@ -15,8 +15,8 @@ final class CustomMapTests: XCTestCase {
             }
             path += xs.map { GridPoint(x: $0, y: y) }
         }
-        return CustomMap(name: name, theme: .neon, path: path, blocked: [GridPoint(x: 15, y: 15), GridPoint(x: 14, y: 0)],
-                         decorations: [GridPoint(x: 5, y: 2): .tree, GridPoint(x: 9, y: 5): .stone])
+        return CustomMap(name: name, world: .space, path: path, blocked: [GridPoint(x: 15, y: 15), GridPoint(x: 14, y: 0)],
+                         decorations: [GridPoint(x: 5, y: 2): 1, GridPoint(x: 9, y: 5): 3])
     }
 
     func result(_ map: CustomMap, _ rule: CustomMap.Rule) -> CustomMap.RuleResult {
@@ -49,11 +49,11 @@ final class CustomMapTests: XCTestCase {
         XCTAssertEqual(read.canonicalText, text)
         XCTAssertEqual(read.id, map.id)
         XCTAssertEqual(read.name, map.name)
-        XCTAssertEqual(read.theme, .neon)
+        XCTAssertEqual(read.world, .space)
         XCTAssertEqual(read.path, map.path)
         XCTAssertEqual(read.decorations, map.decorations)
         XCTAssertEqual(read.blocked, map.blocked)
-        XCTAssertTrue(text.hasPrefix("#!creepsmash-map 1\n#!name Annas Wiese\n#!theme neon\n"))
+        XCTAssertTrue(text.hasPrefix("#!creepsmash-map 1\n#!name Annas Wiese\n#!world space\n"))
     }
 
     func testOldParserReadsTheSameCells() throws {
@@ -67,9 +67,9 @@ final class CustomMapTests: XCTestCase {
         let a = """
         #!creepsmash-map 1
         # a comment
-        #!theme NEON
+        #!world SPACE
         3;4
-        #!deco bush 1;1
+        #!deco planet 1;1
         1;1
         #!name  Test\t
         0,0
@@ -78,10 +78,10 @@ final class CustomMapTests: XCTestCase {
         let b = """
         #!name Test
         0,0
-        #!deco bush 1;1
+        #!deco planet 1;1
         1,0
         #!creepsmash-map 1
-        #!theme neon
+        #!world space
         1;1
         3;4
         """
@@ -95,9 +95,9 @@ final class CustomMapTests: XCTestCase {
         XCTAssertEqual(id.count, 18)
         XCTAssertTrue(id.dropFirst(2).allSatisfy { "0123456789abcdef".contains($0) })
         // A fixed value: the id must be the same on every device and in every app version.
-        XCTAssertEqual(CustomMap(name: "A", path: [GridPoint(x: 0, y: 0), GridPoint(x: 1, y: 0)]).id, "u:64f28c9967bfc92e")
+        XCTAssertEqual(CustomMap(name: "A", path: [GridPoint(x: 0, y: 0), GridPoint(x: 1, y: 0)]).id, "u:31b904417df57ea0")
         var other = Self.sampleMap()
-        other.theme = .vulkan
+        other.world = .volcano
         XCTAssertNotEqual(other.id, id)
     }
 
@@ -110,12 +110,14 @@ final class CustomMapTests: XCTestCase {
         XCTAssertEqual(result(composed, .name).actual, 6)
     }
 
-    func testUnknownThemeLinesAndDecorationsAreTolerated() throws {
+    func testUnknownWorldLinesAndObstaclesAreTolerated() throws {
         let text = """
         #!creepsmash-map 1
-        #!theme lava-deluxe
+        #!world lava-deluxe
         #!future something new
         #!deco palmtree 2;2
+        #!deco igloo 3;3
+        #!deco pond 4;4
         2;2
         map_blue.jpg
         SET_ALPHA_BACKGROUND_COLOR:OFF
@@ -123,10 +125,40 @@ final class CustomMapTests: XCTestCase {
         1,0
         """
         let map = try CustomMap.parse(text)
-        XCTAssertEqual(map.theme, .default)
-        XCTAssertEqual(map.decorations, [:])
-        XCTAssertEqual(map.blocked, [GridPoint(x: 2, y: 2)])   // unknown decoration: still a blocked cell
+        XCTAssertEqual(map.world, .meadow)
+        // unknown and other worlds' obstacles become slot 1 of the map's world; known ones keep theirs
+        XCTAssertEqual(map.decorations, [GridPoint(x: 2, y: 2): 1, GridPoint(x: 3, y: 3): 1, GridPoint(x: 4, y: 4): 4])
+        XCTAssertEqual(map.blocked, [])
+        XCTAssertEqual(map.allBlocked, [GridPoint(x: 2, y: 2), GridPoint(x: 3, y: 3), GridPoint(x: 4, y: 4)])
+        XCTAssertTrue(map.canonicalText.contains("#!deco tree 2;2\n#!deco tree 3;3\n#!deco pond 4;4\n"))
         XCTAssertEqual(map.path.count, 2)
+    }
+
+    func testObstacleNamesPerWorld() throws {
+        // world given after the obstacles: names are resolved in the map's world
+        let map = try CustomMap.parse("#!creepsmash-map 1\n#!deco rock 1;1\n#!deco smokestack 2;2\n#!world volcano\n")
+        XCTAssertEqual(map.decorations, [GridPoint(x: 1, y: 1): 3, GridPoint(x: 2, y: 2): 4])
+        for world in CustomMap.World.allCases {
+            XCTAssertEqual(world.objects.count, 4)
+            XCTAssertEqual(Set(world.objects).count, 4)
+            XCTAssertEqual(world.slot(of: world.objects[2].uppercased()), 3)
+        }
+        var m = CustomMap(name: "x", path: [], decorations: [GridPoint(x: 0, y: 0): 7, GridPoint(x: 1, y: 0): 2])
+        XCTAssertEqual(m.decorations[GridPoint(x: 0, y: 0)], 1)   // slots outside 1…4 become 1
+        m.decorations[GridPoint(x: 2, y: 0)] = -3
+        XCTAssertEqual(m.decorations[GridPoint(x: 2, y: 0)], 1)
+    }
+
+    func testSwitchingTheWorldKeepsTheSlots() throws {
+        var map = Self.sampleMap()
+        XCTAssertEqual(map.object(at: GridPoint(x: 5, y: 2)), "asteroid")
+        XCTAssertEqual(map.object(at: GridPoint(x: 9, y: 5)), "planet")
+        map.switchWorld(to: .ocean)
+        XCTAssertEqual(map.object(at: GridPoint(x: 5, y: 2)), "reef")
+        XCTAssertEqual(map.object(at: GridPoint(x: 9, y: 5)), "buoy")
+        XCTAssertEqual(try CustomMap.parse(map.canonicalText).decorations, map.decorations)
+        XCTAssertNil(map.object(at: GridPoint(x: 15, y: 15)))   // plain blocked cell
+        XCTAssertTrue(map.isValid)
     }
 
     func testNewerFormatIsRefusedWithItsOwnError() {
@@ -161,11 +193,11 @@ final class CustomMapTests: XCTestCase {
     func testDuplicateLines() throws {
         let map = Self.sampleMap()
         var text = map.canonicalText
-        text += "#!name Other\n#!theme polar\n15;15\n15;15\n#!deco crater 5;2\n#!creepsmash-map 1\n"
+        text += "#!name Other\n#!world polar\n15;15\n15;15\n#!deco wreck 5;2\n#!creepsmash-map 1\n"
         let read = try CustomMap.parse(text)
         XCTAssertEqual(read.name, map.name)           // first one counts
-        XCTAssertEqual(read.theme, .neon)
-        XCTAssertEqual(read.decorations[GridPoint(x: 5, y: 2)], .tree)
+        XCTAssertEqual(read.world, .space)
+        XCTAssertEqual(read.decorations[GridPoint(x: 5, y: 2)], 1)
         XCTAssertEqual(read.allBlocked, map.allBlocked)
         XCTAssertEqual(read.id, map.id)
     }
@@ -194,7 +226,7 @@ final class CustomMapTests: XCTestCase {
     func testCoordinateRule() {
         var map = Self.sampleMap()
         map.blocked.insert(GridPoint(x: 16, y: 3))
-        map.decorations[GridPoint(x: -1, y: 3)] = .bush
+        map.decorations[GridPoint(x: -1, y: 3)] = 2
         XCTAssertEqual(failed(map), [.coordinates])
         XCTAssertEqual(result(map, .coordinates).actual, 2)
         XCTAssertThrowsError(try map.gameMap()) { XCTAssertEqual($0 as? CustomMapError, .invalid([.coordinates])) }
@@ -255,7 +287,7 @@ final class CustomMapTests: XCTestCase {
         map.path.insert(GridPoint(x: 4, y: 1), at: 0)       // a fast lane (4,1)→(0,1)… covers (1…3,1)
         map.path.insert(GridPoint(x: 0, y: 1), at: 0)
         map.path.remove(at: 1)
-        map.decorations[GridPoint(x: 2, y: 1)] = .crater
+        map.decorations[GridPoint(x: 2, y: 1)] = 4
         XCTAssertTrue(failed(map).contains(.blockedOffPath))
         map = Self.sampleMap()
         // Rows 14 and 15 and the right column are off the sample path.

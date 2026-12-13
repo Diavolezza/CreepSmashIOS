@@ -284,7 +284,7 @@ struct RootView: View {
     /// -records (records page), -sampleProgress (adds made-up games to the records),
     /// -landscape (turns an iPad simulator to landscape), -report (evaluation of the last game), -map ID (map of the game),
     /// -play (normal game against the computer), -resume (continue the saved game),
-    /// -customMapTheme THEME (debug builds: the game map as an own map in that theme, with -demo or -play).
+    /// -customMapWorld WORLD (debug builds: the game map as an own map in that world, with -demo or -play).
     private func handleLaunchArguments() {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-landscape") {

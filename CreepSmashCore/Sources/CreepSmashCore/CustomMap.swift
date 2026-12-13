@@ -8,17 +8,17 @@ import Foundation
 ///
 ///     #!creepsmash-map 1          format version, required
 ///     #!name Annas Wiese          map name (rest of the line)
-///     #!theme neon                colour theme; unknown → default theme
+///     #!world space               world: ground, track, obstacles; unknown → meadow
 ///     0,3                         path point, in walking order (as in GameMap)
 ///     5;5                         blocked cell (as in GameMap)
-///     #!deco tree 7;2             decoration on a cell; the cell is blocked
+///     #!deco asteroid 7;2         obstacle of the world on a cell; the cell is blocked
 ///     # …                         comment
 ///
 /// Metadata lines start with `#!`, so older parsers skip them. A decoration is also written as a plain
 /// `x;y` line in the canonical text, so `GameMap.parse` blocks the same cells. Unknown lines and unknown
-/// `#!` keys are ignored; a decoration of an unknown kind leaves its cell a plain blocked cell (if it has
-/// an `x;y` line). Wrong values in known lines (path points, blocked cells, version) reject the whole text.
-/// Of repeated `#!name`, `#!theme` or `#!deco` lines for the same cell, the first one counts.
+/// `#!` keys are ignored; an obstacle of another world or an unknown one becomes the world's first
+/// obstacle (slot 1). Wrong values in known lines (path points, blocked cells, version) reject the whole text.
+/// Of repeated `#!name`, `#!world` or `#!deco` lines for the same cell, the first one counts.
 public struct CustomMap: Equatable, Sendable {
     /// The format version this app writes and reads.
     public static let formatVersion = 1
@@ -28,40 +28,75 @@ public struct CustomMap: Equatable, Sendable {
     /// First line of every map file (followed by the format version).
     static let header = "#!creepsmash-map"
 
-    public enum Theme: String, CaseIterable, Sendable {
-        case wiese, neon, vulkan, polar
-        public static let `default` = Theme.wiese
+    /// The world of a map: ground, look of the track, small details and its own four obstacles.
+    public enum World: String, CaseIterable, Sendable {
+        case meadow, space, ocean, volcano, polar, circuit
+        public static let `default` = World.meadow
+
+        /// The world's obstacles (decorations), in slot order 1…4. Slot 1 is also the look of plain blocked
+        /// cells and of obstacles from another world or unknown ones.
+        public var objects: [String] {
+            switch self {
+            case .meadow: ["tree", "bush", "rock", "pond"]
+            case .space: ["asteroid", "satellite", "planet", "wreck"]
+            case .ocean: ["reef", "coral", "buoy", "shipwreck"]
+            case .volcano: ["lavapool", "crater", "rock", "smokestack"]
+            case .polar: ["iceberg", "igloo", "snowpile", "penguin"]
+            case .circuit: ["chip", "capacitor", "resistor", "solderpad"]
+            }
+        }
+
+        /// Slot (1…4) of an obstacle name in this world; nil if the world has no such obstacle.
+        public func slot(of object: String) -> Int? {
+            objects.firstIndex(of: object.lowercased()).map { $0 + 1 }
+        }
     }
 
-    /// Fixed set of decoration objects. A decoration cell is a blocked cell with a look.
-    public enum Decoration: String, CaseIterable, Sendable {
-        case tree, stone, crater, bush
-    }
+    /// Obstacle slots per world.
+    public static let slots = 1...4
 
     public var name: String
-    public var theme: Theme
+    /// Setting the world keeps the slots of the obstacles (see `switchWorld(to:)`).
+    public var world: World
     /// Path points in walking order (as `GameMap.path`).
     public var path: [GridPoint]
     /// Blocked cells without a decoration.
     public var blocked: Set<GridPoint>
-    /// Decorated cells (blocked as well).
-    public var decorations: [GridPoint: Decoration]
+    /// Decorated cells (blocked as well): the obstacle's slot 1…4 in the map's world (other values become 1).
+    public var decorations: [GridPoint: Int] {
+        didSet { decorations = Self.clamped(decorations) }
+    }
     /// Size of the text this map was read from (0 if built in code); see validation rule `size`.
     public var sourceByteCount: Int
 
-    public init(name: String, theme: Theme = .default, path: [GridPoint], blocked: Set<GridPoint> = [],
-                decorations: [GridPoint: Decoration] = [:]) {
+    public init(name: String, world: World = .default, path: [GridPoint], blocked: Set<GridPoint> = [],
+                decorations: [GridPoint: Int] = [:]) {
         self.name = CustomMap.normalizedName(name)
-        self.theme = theme
+        self.world = world
         self.path = path
-        self.decorations = decorations
+        self.decorations = Self.clamped(decorations)
         self.blocked = blocked.subtracting(decorations.keys)
         self.sourceByteCount = 0
     }
 
     /// A copy of a built-in map as the start of an own one (the editor's "copy of a built-in map").
-    public init(copying map: GameMap, name: String? = nil, theme: Theme = .default) {
-        self.init(name: name ?? map.name, theme: theme, path: map.path, blocked: map.blocked)
+    public init(copying map: GameMap, name: String? = nil, world: World = .default) {
+        self.init(name: name ?? map.name, world: world, path: map.path, blocked: map.blocked)
+    }
+
+    private static func clamped(_ decorations: [GridPoint: Int]) -> [GridPoint: Int] {
+        decorations.allSatisfy { slots.contains($0.value) } ? decorations : decorations.mapValues { slots.contains($0) ? $0 : 1 }
+    }
+
+    /// Changes the world (for the editor); every obstacle keeps its slot, so the meadow's tree becomes the
+    /// asteroid in space.
+    public mutating func switchWorld(to world: World) {
+        self.world = world
+    }
+
+    /// Name of the obstacle on a cell (in the map's world), nil if the cell has none.
+    public func object(at cell: GridPoint) -> String? {
+        decorations[cell].map { world.objects[$0 - 1] }
     }
 
     /// All cells nobody can build on apart from the path: plain blocked cells and decorations.
@@ -77,10 +112,10 @@ public struct CustomMap: Equatable, Sendable {
         guard size <= maxReadBytes else { throw CustomMapError.tooLarge(size) }
         var version: Int?
         var name: String?
-        var theme: Theme?
+        var world: World?
         var path: [GridPoint] = []
         var blocked: Set<GridPoint> = []
-        var decorations: [GridPoint: Decoration] = [:]
+        var objects: [GridPoint: String] = [:]
         // Swift splits "\r\n" as one character, so split on both kinds of line end.
         let lines = text.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" || $0 == "\r" }
         for (index, raw) in lines.enumerated() {
@@ -98,16 +133,14 @@ public struct CustomMap: Equatable, Sendable {
                     version = v
                 case "name":
                     if name == nil { name = value }
-                case "theme":
-                    if theme == nil { theme = Theme(rawValue: value.lowercased()) ?? .default }
+                case "world":
+                    if world == nil { world = World(rawValue: value.lowercased()) ?? .default }
                 case "deco":
                     let parts = value.split(whereSeparator: { $0 == " " || $0 == "\t" })
                     guard parts.count == 2 else { throw CustomMapError.invalidLine(number, excerpt(line)) }
                     let cell = try point(String(parts[1]), separator: ";", lineNumber: number, line: line)
-                    // Unknown kind (from a newer app): the cell stays a plain blocked cell if it has an x;y line.
-                    if let kind = Decoration(rawValue: parts[0].lowercased()), decorations[cell] == nil {
-                        decorations[cell] = kind
-                    }
+                    // Resolved below, when the world is known (the #!world line may come later).
+                    if objects[cell] == nil { objects[cell] = String(parts[0]) }
                 default:
                     continue   // unknown key: from a newer format revision, or a comment like "#!!!"
                 }
@@ -117,7 +150,7 @@ public struct CustomMap: Equatable, Sendable {
             let lower = line.lowercased()
             // The same decisions as GameMap.parse, so both read the same cells.
             if lower.hasSuffix(".jpg") || lower.hasSuffix(".png") || lower.hasSuffix(".bmp") {
-                continue   // background image of the original format; own maps use a theme
+                continue   // background image of the original format; own maps use a world
             } else if line.contains(",") {
                 path.append(try point(line, separator: ",", lineNumber: number, line: line))
             } else if line.contains(";") {
@@ -125,8 +158,10 @@ public struct CustomMap: Equatable, Sendable {
             }
         }
         guard version != nil else { throw CustomMapError.missingHeader }
-        var map = CustomMap(name: name ?? "", theme: theme ?? .default, path: path, blocked: blocked,
-                            decorations: decorations)
+        let mapWorld = world ?? .default
+        // An obstacle of another world or an unknown one (from a newer app) becomes slot 1 of this world.
+        let decorations = objects.mapValues { mapWorld.slot(of: $0) ?? 1 }
+        var map = CustomMap(name: name ?? "", world: mapWorld, path: path, blocked: blocked, decorations: decorations)
         map.sourceByteCount = size
         return map
     }
@@ -172,7 +207,7 @@ public struct CustomMap: Equatable, Sendable {
         var line = String.UnicodeScalarView()
         line.append(contentsOf: name.unicodeScalars.filter { !Self.breaksLine($0) })
         out += "#!name \(String(line))\n"
-        out += "#!theme \(theme.rawValue)\n"
+        out += "#!world \(world.rawValue)\n"
         out += "# path\n"
         for p in path { out += "\(p.x),\(p.y)\n" }
         let cells = Self.sorted(allBlocked)
@@ -183,7 +218,7 @@ public struct CustomMap: Equatable, Sendable {
         let decorated = Self.sorted(Set(decorations.keys))
         if !decorated.isEmpty {
             out += "# decorations\n"
-            for c in decorated { out += "#!deco \(decorations[c]!.rawValue) \(c.x);\(c.y)\n" }
+            for c in decorated { out += "#!deco \(object(at: c)!) \(c.x);\(c.y)\n" }
         }
         return out
     }

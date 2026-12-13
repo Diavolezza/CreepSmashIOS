@@ -4,14 +4,14 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Draws the background of an own map: theme, track, special sections, decorations – in the look of the
+/// Draws the background of an own map: world, track, special sections, obstacles – in the look of the
 /// built-in maps (`tools/maps/generate.py`). The app draws a map once into an image and caches it, so
 /// playing costs no more than on a built-in map.
 ///
 /// The same map always gives the same picture (the random details are seeded from the map id).
 public enum MapRenderer {
     /// Raise when the look changes, so cached pictures are drawn again.
-    public static let version = 1
+    public static let version = 2
     /// Size of the built-in backgrounds.
     public static let fullSize = 960
     /// Size of the small pictures on the map cards (`_small` assets).
@@ -58,20 +58,16 @@ public enum MapRenderer {
     }
 }
 
-/// Colours of a theme.
-private struct Palette {
-    var trackFill: CGColor
+/// Look of a world's track.
+private struct TrackStyle {
+    var fill: CGColor
     var rim: CGColor
     var rimGlow: CGColor?
     var rimWidth: CGFloat
-    var crown: CGColor, crownLight: CGColor
-    var stone: CGColor, stoneLight: CGColor
-    var craterRim: CGColor, craterInner: CGColor
-    var bush: CGColor, berry: CGColor
-    /// Glowing outlines instead of shaded objects (neon).
-    var outlined = false
-    /// The inside of a crater glows (lava).
-    var hotCraters = false
+    /// Track width in cells.
+    var width: CGFloat = 0.86
+    /// Texture inside the track: colour painted where a fine noise is bright.
+    var texture: CGColor?
 }
 
 private func rgb(_ r: Int, _ g: Int, _ b: Int, _ a: CGFloat = 1) -> CGColor {
@@ -89,35 +85,35 @@ private struct Painter {
     static let fastColor = rgb(255, 205, 40)
     static let jumpColor = rgb(235, 90, 255)
 
-    var palette: Palette {
-        switch map.theme {
-        case .wiese:
-            Palette(trackFill: rgb(150, 112, 70), rim: rgb(190, 168, 116), rimGlow: nil, rimWidth: 7,
-                    crown: rgb(38, 112, 44), crownLight: rgb(92, 170, 70), stone: rgb(126, 124, 118), stoneLight: rgb(180, 178, 170),
-                    craterRim: rgb(120, 96, 64), craterInner: rgb(64, 48, 32), bush: rgb(30, 92, 38), berry: rgb(230, 70, 80))
-        case .neon:
-            Palette(trackFill: rgb(10, 0, 22), rim: rgb(255, 120, 240), rimGlow: rgb(255, 40, 220), rimWidth: 4,
-                    crown: rgb(60, 255, 170), crownLight: rgb(180, 255, 230), stone: rgb(90, 200, 255), stoneLight: rgb(200, 240, 255),
-                    craterRim: rgb(255, 150, 60), craterInner: rgb(30, 0, 50), bush: rgb(120, 255, 90), berry: rgb(255, 80, 200),
-                    outlined: true)
-        case .vulkan:
-            Palette(trackFill: rgb(14, 10, 12), rim: rgb(255, 120, 20), rimGlow: rgb(255, 70, 0), rimWidth: 3,
-                    crown: rgb(46, 40, 38), crownLight: rgb(84, 72, 66), stone: rgb(72, 64, 62), stoneLight: rgb(116, 104, 98),
-                    craterRim: rgb(90, 70, 60), craterInner: rgb(255, 150, 30), bush: rgb(58, 50, 44), berry: rgb(255, 110, 20),
-                    hotCraters: true)
-        case .polar:
-            Palette(trackFill: rgb(12, 30, 50), rim: rgb(210, 250, 255), rimGlow: rgb(150, 230, 255), rimWidth: 3,
-                    crown: rgb(24, 70, 58), crownLight: rgb(235, 245, 255), stone: rgb(110, 130, 150), stoneLight: rgb(220, 235, 250),
-                    craterRim: rgb(200, 225, 245), craterInner: rgb(40, 80, 120), bush: rgb(40, 84, 76), berry: rgb(235, 245, 255))
+    var style: TrackStyle {
+        switch map.world {
+        case .meadow:   // dirt path
+            TrackStyle(fill: rgb(150, 112, 70), rim: rgb(190, 168, 116), rimGlow: nil, rimWidth: 7, width: 0.9,
+                       texture: rgb(120, 88, 52))
+        case .space:    // space lane (asteroiden, wurmloch)
+            TrackStyle(fill: rgb(8, 8, 16), rim: rgb(120, 255, 210), rimGlow: rgb(60, 255, 190), rimWidth: 3, width: 0.8)
+        case .ocean:    // water channel with a sandy bank
+            TrackStyle(fill: rgb(30, 120, 175), rim: rgb(196, 178, 128), rimGlow: nil, rimWidth: 6, width: 0.88,
+                       texture: rgb(120, 210, 235))
+        case .volcano:  // ash road with glowing edges
+            TrackStyle(fill: rgb(52, 48, 48), rim: rgb(255, 120, 20), rimGlow: rgb(255, 70, 0), rimWidth: 3,
+                       texture: rgb(28, 24, 24))
+        case .polar:    // ice track
+            TrackStyle(fill: rgb(40, 84, 120), rim: rgb(220, 250, 255), rimGlow: rgb(150, 230, 255), rimWidth: 3,
+                       texture: rgb(110, 170, 210))
+        case .circuit:  // copper trace (platine)
+            TrackStyle(fill: rgb(16, 12, 6), rim: rgb(205, 135, 60), rimGlow: nil, rimWidth: 5, width: 0.84)
         }
     }
 
     mutating func draw() {
-        switch map.theme {
-        case .wiese: meadow()
-        case .neon: neon()
-        case .vulkan: volcano()
+        switch map.world {
+        case .meadow: meadow()
+        case .space: space()
+        case .ocean: ocean()
+        case .volcano: volcano()
         case .polar: polar()
+        case .circuit: circuit()
         }
         track()
         objects()
@@ -251,7 +247,7 @@ private struct Painter {
         return p
     }
 
-    // MARK: Themes
+    // MARK: Worlds
 
     mutating func meadow() {
         fill(rgb(44, 104, 40))
@@ -266,20 +262,25 @@ private struct Painter {
         dots(count: 60, radius: 1.5...2.5, color: rgb(250, 250, 250), alpha: 0.5...0.9)
     }
 
-    mutating func neon() {
-        gradient(rgb(20, 0, 38), rgb(52, 0, 70))
-        ctx.setStrokeColor(rgb(255, 60, 200, 0.18))
+    mutating func space() {
+        fill(rgb(6, 6, 13))
+        noiseTint(cells: 5, rgb(150, 55, 30), alpha: 0.45)
+        noiseTint(cells: 7, rgb(40, 50, 160), alpha: 0.4)
+        noiseTint(cells: 4, rgb(6, 6, 13), alpha: 0.6)
+        dots(count: 500, radius: 0.6...1.8, color: rgb(255, 255, 255), alpha: 0.4...1)
+        dots(count: 25, radius: 2...3, color: rgb(255, 240, 210), alpha: 0.7...1)
+    }
+
+    mutating func ocean() {
+        gradient(rgb(10, 60, 112), rgb(3, 20, 54))
+        noiseTint(cells: 6, rgb(20, 90, 140), alpha: 0.35)
+        noiseTint(cells: 30, rgb(120, 200, 230), alpha: 0.12)
+        // bubbles
         ctx.setLineWidth(2)
-        for i in 0...16 {
-            let v = CGFloat(i) * Self.px
-            ctx.strokeLineSegments(between: [CGPoint(x: v, y: 0), CGPoint(x: v, y: Self.size),
-                                             CGPoint(x: 0, y: v), CGPoint(x: Self.size, y: v)])
-        }
-        // a low sun, at a place that depends on the map
-        let sun = CGPoint(x: Self.size * random(0.2...0.8), y: Self.size * random(0.15...0.35))
-        if let g = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
-                              colors: [rgb(255, 120, 40, 0.35), rgb(255, 120, 40, 0)] as CFArray, locations: [0, 1]) {
-            ctx.drawRadialGradient(g, startCenter: sun, startRadius: 0, endCenter: sun, endRadius: Self.size * 0.3, options: [])
+        for _ in 0..<110 {
+            let p = CGPoint(x: random(0...Self.size), y: random(0...Self.size)), r = [3, 4, 6, 8][randomInt(4)] as CGFloat
+            ctx.setStrokeColor(rgb(150, 220, 255, random(0.2...0.45)))
+            ctx.strokeEllipse(in: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r))
         }
     }
 
@@ -329,69 +330,100 @@ private struct Painter {
         }
         dots(count: 300, radius: 0.8...1.8, color: rgb(255, 255, 255), alpha: 0.4...1,
              area: CGRect(x: 0, y: 0, width: Self.size, height: Self.size * 0.6))
-        // drifts of snow
-        noiseTint(cells: 24, rgb(40, 66, 90), alpha: 0.4)
+        noiseTint(cells: 24, rgb(40, 66, 90), alpha: 0.4)   // drifts of snow
+    }
+
+    mutating func circuit() {
+        fill(rgb(10, 58, 30))
+        noiseTint(cells: 6, rgb(16, 80, 40), alpha: 0.4)
+        // conductor traces with vias, as on the platine map
+        let traces = CGMutablePath(), vias = CGMutablePath()
+        for _ in 0..<90 {
+            var p = CGPoint(x: CGFloat(randomInt(16)) * Self.px + Self.px / 2, y: CGFloat(randomInt(16)) * Self.px + Self.px / 2)
+            traces.move(to: p)
+            for _ in 0..<(2 + randomInt(3)) {
+                let d = CGFloat((randomInt(2) == 0 ? -1 : 1) * (1 + randomInt(3))) * Self.px / 2
+                p = randomInt(2) == 0 ? CGPoint(x: p.x + d, y: p.y) : CGPoint(x: p.x, y: p.y + d)
+                traces.addLine(to: p)
+            }
+            vias.addPath(circle(p, 7))
+        }
+        ctx.setLineCap(.butt)
+        ctx.setLineJoin(.miter)
+        ctx.addPath(traces)
+        ctx.setStrokeColor(rgb(60, 160, 90, 0.45))
+        ctx.setLineWidth(4)
+        ctx.strokePath()
+        ctx.addPath(vias)
+        ctx.setLineWidth(3)
+        ctx.strokePath()
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
     }
 
     // MARK: Track
 
-    func track() {
-        let p = palette
+    mutating func track() {
+        let s = style
         let path = trackPath
-        let width = Self.px * (map.theme == .wiese ? 0.9 : 0.86)
-        // rim (with glow), then the track on top
-        withGlow(p.rimGlow, blur: 10) {
+        let width = Self.px * s.width
+        if map.world == .circuit {   // square corners like a printed trace
+            ctx.setLineJoin(.miter)
+        }
+        withGlow(s.rimGlow, blur: 10) {
             ctx.addPath(path)
-            ctx.setStrokeColor(p.rim)
-            ctx.setLineWidth(width + 2 * p.rimWidth)
+            ctx.setStrokeColor(s.rim)
+            ctx.setLineWidth(width + 2 * s.rimWidth)
             ctx.strokePath()
         }
         ctx.addPath(path)
-        ctx.setStrokeColor(p.trackFill)
+        ctx.setStrokeColor(s.fill)
         ctx.setLineWidth(width)
         ctx.strokePath()
+        if let texture = s.texture {
+            let inner = path.copy(strokingWithWidth: width, lineCap: .round, lineJoin: map.world == .circuit ? .miter : .round,
+                                  miterLimit: 10)
+            noiseTint(cells: 40, texture, alpha: 0.35, clipTo: inner)
+        }
+        ctx.setLineJoin(.round)
     }
 
-    // MARK: Decorations
+    // MARK: Obstacles
 
     mutating func objects() {
-        // Plain blocked cells look like stones; sorted, so the random details do not depend on set order.
+        // Plain blocked cells get the look of slot 1; sorted, so the random details do not depend on set order.
         let cells = map.allBlocked.filter(map.isInsideBoard).sorted { ($0.y, $0.x) < ($1.y, $1.x) }
         for cell in cells {
-            let c = center(cell)
-            switch map.decorations[cell] ?? .stone {
-            case .tree: tree(c)
-            case .stone: stone(c)
-            case .crater: crater(c)
-            case .bush: bush(c)
-            }
+            drawObject(slot: map.decorations[cell] ?? 1, at: center(cell))
         }
     }
 
-    func shadow(_ c: CGPoint, _ r: CGFloat) {
-        guard !palette.outlined else { return }
-        withGlow(rgb(0, 0, 0, 0.6), blur: 8) {
-            ctx.setFillColor(rgb(0, 0, 0, 0.35))
-            ctx.fillEllipse(in: CGRect(x: c.x - r + 4, y: c.y - r + 6, width: 2 * r, height: 2 * r))
-        }
-    }
-
-    /// Fills a shape, or strokes it with a glow for the neon theme.
-    func paint(_ path: CGPath, _ color: CGColor) {
-        if palette.outlined {
-            withGlow(color, blur: 8) {
-                ctx.addPath(path)
-                ctx.setFillColor(color.copy(alpha: 0.18) ?? color)
-                ctx.fillPath()
-                ctx.addPath(path)
-                ctx.setStrokeColor(color)
-                ctx.setLineWidth(3)
-                ctx.strokePath()
-            }
-        } else {
-            ctx.addPath(path)
-            ctx.setFillColor(color)
-            ctx.fillPath()
+    mutating func drawObject(slot: Int, at c: CGPoint) {
+        switch (map.world, slot) {
+        case (.meadow, 1): tree(c)
+        case (.meadow, 2): bush(c)
+        case (.meadow, 3): rock(c, rgb(126, 124, 118), rgb(180, 178, 170))
+        case (.meadow, _): pond(c)
+        case (.space, 1): asteroid(c)
+        case (.space, 2): satellite(c)
+        case (.space, 3): planet(c)
+        case (.space, _): wreck(c)
+        case (.ocean, 1): reef(c)
+        case (.ocean, 2): coral(c)
+        case (.ocean, 3): buoy(c)
+        case (.ocean, _): shipwreck(c)
+        case (.volcano, 1): lavaPool(c)
+        case (.volcano, 2): crater(c)
+        case (.volcano, 3): rock(c, rgb(64, 56, 54), rgb(104, 94, 90))
+        case (.volcano, _): smokestack(c)
+        case (.polar, 1): iceberg(c)
+        case (.polar, 2): igloo(c)
+        case (.polar, 3): snowPile(c)
+        case (.polar, _): penguin(c)
+        case (.circuit, 1): chip(c)
+        case (.circuit, 2): capacitor(c)
+        case (.circuit, 3): resistor(c)
+        case (.circuit, _): solderPad(c)
         }
     }
 
@@ -399,104 +431,361 @@ private struct Painter {
         CGPath(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r), transform: nil)
     }
 
-    mutating func tree(_ c: CGPoint) {
-        let p = palette, r = Self.px * 0.42
-        shadow(c, r)
-        if map.theme == .polar {
-            // a fir seen from above: a star of branches, snow on the tips
-            let star = CGMutablePath()
-            let n = 8
-            for i in 0..<(2 * n) {
-                let a = CGFloat(i) * .pi / CGFloat(n) + random(-0.08...0.08)
-                let d = i % 2 == 0 ? r : r * 0.5
-                let q = CGPoint(x: c.x + cos(a) * d, y: c.y + sin(a) * d)
-                if i == 0 { star.move(to: q) } else { star.addLine(to: q) }
-            }
-            star.closeSubpath()
-            paint(star, p.crown)
-            paint(circle(c, r * 0.35), p.crownLight)
-            return
+    func ellipse(_ c: CGPoint, _ rx: CGFloat, _ ry: CGFloat) -> CGPath {
+        CGPath(ellipseIn: CGRect(x: c.x - rx, y: c.y - ry, width: 2 * rx, height: 2 * ry), transform: nil)
+    }
+
+    func fill(_ path: CGPath, _ color: CGColor, glow: CGColor? = nil, blur: CGFloat = 8) {
+        withGlow(glow, blur: blur) {
+            ctx.addPath(path)
+            ctx.setFillColor(color)
+            ctx.fillPath()
         }
+    }
+
+    func stroke(_ path: CGPath, _ color: CGColor, width: CGFloat, glow: CGColor? = nil, blur: CGFloat = 8) {
+        withGlow(glow, blur: blur) {
+            ctx.addPath(path)
+            ctx.setStrokeColor(color)
+            ctx.setLineWidth(width)
+            ctx.strokePath()
+        }
+    }
+
+    /// Soft dark shadow below an object.
+    func shadow(_ c: CGPoint, _ r: CGFloat, alpha: CGFloat = 0.35) {
+        fill(circle(CGPoint(x: c.x + 4, y: c.y + 6), r), rgb(0, 0, 0, alpha), glow: rgb(0, 0, 0, 0.6))
+    }
+
+    /// An irregular polygon around c.
+    mutating func blob(_ c: CGPoint, corners: Int, radius: ClosedRange<CGFloat>) -> [CGPoint] {
+        (0..<corners).map { i in
+            let a = CGFloat(i) / CGFloat(corners) * 2 * .pi
+            let d = Self.px * random(radius)
+            return CGPoint(x: c.x + cos(a) * d, y: c.y + sin(a) * d)
+        }
+    }
+
+    func polygon(_ points: [CGPoint]) -> CGPath {
+        let p = CGMutablePath()
+        p.addLines(between: points)
+        p.closeSubpath()
+        return p
+    }
+
+    /// The same polygon shrunk towards c and moved up left: the lit top of a rock.
+    func top(_ points: [CGPoint], _ c: CGPoint, _ k: CGFloat = 0.45) -> CGPath {
+        polygon(points.map { CGPoint(x: $0.x - ($0.x - c.x) * k - 6, y: $0.y - ($0.y - c.y) * k - 8) })
+    }
+
+    // meadow
+
+    mutating func tree(_ c: CGPoint) {
+        let r = Self.px * 0.42
+        shadow(c, r)
         let crown = CGMutablePath()
         for i in 0..<4 {
             let a = CGFloat(i) * .pi / 2 + random(0...0.6)
             crown.addPath(circle(CGPoint(x: c.x + cos(a) * r * 0.32, y: c.y + sin(a) * r * 0.32), r * random(0.55...0.68)))
         }
-        paint(crown, p.crown)
-        paint(circle(CGPoint(x: c.x - r * 0.22, y: c.y - r * 0.22), r * 0.32), p.crownLight)
-        if map.theme == .vulkan {   // embers in the burnt crown
-            for _ in 0..<3 {
-                let q = CGPoint(x: c.x + random(-r * 0.5...r * 0.5), y: c.y + random(-r * 0.5...r * 0.5))
-                withGlow(rgb(255, 90, 0), blur: 6) { paint(circle(q, 2.5), rgb(255, 150, 40)) }
-            }
-        }
-    }
-
-    mutating func stone(_ c: CGPoint) {
-        let p = palette
-        let rock = CGMutablePath()
-        var points: [CGPoint] = []
-        for i in 0..<9 {
-            let a = CGFloat(i) / 9 * 2 * .pi
-            let d = Self.px * random(0.34...0.46)
-            points.append(CGPoint(x: c.x + cos(a) * d, y: c.y + sin(a) * d))
-        }
-        rock.addLines(between: points)
-        rock.closeSubpath()
-        shadow(c, Self.px * 0.4)
-        paint(rock, p.stone)
-        // light top left side
-        let top = CGMutablePath()
-        top.addLines(between: points.map { CGPoint(x: $0.x - ($0.x - c.x) * 0.45 - 6, y: $0.y - ($0.y - c.y) * 0.45 - 8) })
-        top.closeSubpath()
-        if !p.outlined {
-            ctx.saveGState()
-            ctx.setAlpha(0.7)
-            paint(top, p.stoneLight)
-            ctx.restoreGState()
-        }
-        if map.theme == .polar {   // snow cap
-            ctx.saveGState()
-            ctx.setAlpha(0.9)
-            paint(circle(CGPoint(x: c.x - 4, y: c.y - 6), Self.px * 0.16), rgb(245, 250, 255))
-            ctx.restoreGState()
-        }
-    }
-
-    mutating func crater(_ c: CGPoint) {
-        let p = palette, r = Self.px * 0.42
-        if !p.outlined {
-            withGlow(rgb(0, 0, 0, 0.5), blur: 6) { paint(circle(c, r), p.craterRim) }
-        } else {
-            paint(circle(c, r), p.craterRim)
-        }
-        let inner = CGPath(ellipseIn: CGRect(x: c.x - r * 0.7, y: c.y - r * 0.62, width: r * 1.4, height: r * 1.3), transform: nil)
-        if p.hotCraters {
-            withGlow(rgb(255, 80, 0), blur: 14) { paint(inner, p.craterInner) }
-            paint(circle(CGPoint(x: c.x - 3, y: c.y - 3), r * 0.25), rgb(255, 220, 120))
-        } else {
-            paint(inner, p.craterInner)
-            if !p.outlined {   // light on the lower right inner wall
-                ctx.saveGState()
-                ctx.setAlpha(0.35)
-                paint(circle(CGPoint(x: c.x + r * 0.2, y: c.y + r * 0.2), r * 0.3), p.craterRim)
-                ctx.restoreGState()
-            }
-        }
+        fill(crown, rgb(38, 112, 44))
+        fill(circle(CGPoint(x: c.x - r * 0.22, y: c.y - r * 0.22), r * 0.32), rgb(92, 170, 70))
     }
 
     mutating func bush(_ c: CGPoint) {
-        let p = palette, r = Self.px * 0.34
+        let r = Self.px * 0.34
         shadow(c, r)
         let leaves = CGMutablePath()
         for _ in 0..<7 {
-            let q = CGPoint(x: c.x + random(-r * 0.55...r * 0.55), y: c.y + random(-r * 0.55...r * 0.55))
-            leaves.addPath(circle(q, Self.px * random(0.12...0.19)))
+            leaves.addPath(circle(CGPoint(x: c.x + random(-r * 0.55...r * 0.55), y: c.y + random(-r * 0.55...r * 0.55)),
+                                  Self.px * random(0.12...0.19)))
         }
-        paint(leaves, p.bush)
-        for _ in 0..<4 {
-            let q = CGPoint(x: c.x + random(-r * 0.6...r * 0.6), y: c.y + random(-r * 0.6...r * 0.6))
-            paint(circle(q, 3), p.berry)
+        fill(leaves, rgb(30, 92, 38))
+        for _ in 0..<5 {
+            fill(circle(CGPoint(x: c.x + random(-r * 0.6...r * 0.6), y: c.y + random(-r * 0.6...r * 0.6)), 3), rgb(230, 70, 80))
+        }
+    }
+
+    mutating func rock(_ c: CGPoint, _ color: CGColor, _ light: CGColor) {
+        let points = blob(c, corners: 9, radius: 0.34...0.46)
+        shadow(c, Self.px * 0.4)
+        fill(polygon(points), color)
+        ctx.saveGState()
+        ctx.setAlpha(0.7)
+        fill(top(points, c), light)
+        ctx.restoreGState()
+    }
+
+    func pond(_ c: CGPoint) {
+        fill(ellipse(c, Self.px * 0.46, Self.px * 0.38), rgb(120, 104, 70))
+        fill(ellipse(c, Self.px * 0.4, Self.px * 0.32), rgb(40, 110, 170))
+        fill(ellipse(CGPoint(x: c.x - 6, y: c.y - 6), Self.px * 0.18, Self.px * 0.08), rgb(170, 220, 245, 0.6))
+        // a water lily leaf
+        let leaf = CGMutablePath()
+        let l = CGPoint(x: c.x + 8, y: c.y + 6)
+        leaf.move(to: l)
+        leaf.addArc(center: l, radius: 8, startAngle: 0.5, endAngle: 2 * .pi, clockwise: false)
+        leaf.closeSubpath()
+        fill(leaf, rgb(60, 150, 60))
+    }
+
+    // space
+
+    mutating func asteroid(_ c: CGPoint) {
+        let points = blob(c, corners: 10, radius: 0.34...0.47)
+        fill(polygon(points), rgb(105, 96, 92))
+        stroke(polygon(points), rgb(150, 142, 136), width: 2)
+        for _ in 0..<3 {
+            let q = CGPoint(x: c.x + random(-11...11), y: c.y + random(-11...11))
+            stroke(circle(q, random(3...6)), rgb(60, 54, 52), width: 3)
+        }
+    }
+
+    func satellite(_ c: CGPoint) {
+        let panel = CGSize(width: 17, height: 13)
+        for side in [-1, 1] as [CGFloat] {
+            let r = CGRect(x: c.x + side * 13 - (side < 0 ? panel.width : 0), y: c.y - panel.height / 2,
+                           width: panel.width, height: panel.height)
+            stroke(CGPath(rect: CGRect(x: min(c.x, r.midX), y: c.y - 1, width: abs(r.midX - c.x), height: 2), transform: nil),
+                   rgb(180, 180, 190), width: 2)
+            fill(CGPath(rect: r, transform: nil), rgb(40, 70, 160))
+            let grid = CGMutablePath()
+            for k in 1..<3 { grid.move(to: CGPoint(x: r.minX + r.width * CGFloat(k) / 3, y: r.minY))
+                grid.addLine(to: CGPoint(x: r.minX + r.width * CGFloat(k) / 3, y: r.maxY)) }
+            grid.move(to: CGPoint(x: r.minX, y: r.midY))
+            grid.addLine(to: CGPoint(x: r.maxX, y: r.midY))
+            stroke(grid, rgb(120, 170, 255), width: 1)
+        }
+        fill(CGPath(roundedRect: CGRect(x: c.x - 10, y: c.y - 10, width: 20, height: 20), cornerWidth: 3, cornerHeight: 3,
+                    transform: nil), rgb(214, 170, 60))
+        stroke(CGPath(rect: CGRect(x: c.x - 10, y: c.y - 10, width: 20, height: 20), transform: nil), rgb(250, 220, 120), width: 1.5)
+        let antenna = CGMutablePath()
+        antenna.move(to: c)
+        antenna.addLine(to: CGPoint(x: c.x + 4, y: c.y - 20))
+        stroke(antenna, rgb(220, 220, 230), width: 2)
+        fill(circle(CGPoint(x: c.x + 4, y: c.y - 21), 3), rgb(255, 80, 80), glow: rgb(255, 60, 60))
+    }
+
+    mutating func planet(_ c: CGPoint) {
+        let r = Self.px * 0.3
+        let colors = [(rgb(220, 140, 70), rgb(250, 200, 130)), (rgb(70, 120, 210), rgb(150, 200, 255)),
+                      (rgb(170, 90, 200), rgb(230, 170, 250))][randomInt(3)]
+        let ring = ellipse(c, r * 1.6, r * 0.45)
+        ctx.saveGState()   // back half of the ring
+        ctx.clip(to: CGRect(x: c.x - 2 * r, y: c.y - r, width: 4 * r, height: r))
+        stroke(ring, rgb(230, 210, 170, 0.8), width: 3)
+        ctx.restoreGState()
+        fill(circle(c, r), colors.0, glow: colors.0.copy(alpha: 0.6), blur: 10)
+        fill(circle(CGPoint(x: c.x - r * 0.3, y: c.y - r * 0.3), r * 0.45), colors.1.copy(alpha: 0.6) ?? colors.1)
+        ctx.saveGState()   // front half
+        ctx.clip(to: CGRect(x: c.x - 2 * r, y: c.y, width: 4 * r, height: r))
+        stroke(ring, rgb(230, 210, 170, 0.9), width: 3)
+        ctx.restoreGState()
+    }
+
+    mutating func wreck(_ c: CGPoint) {
+        for k in 0..<3 {
+            let q = CGPoint(x: c.x + random(-12...12), y: c.y + random(-12...12))
+            let points = blob(q, corners: 4 + k, radius: 0.12...0.24)
+            fill(polygon(points), rgb(70 + 15 * k, 74 + 15 * k, 84 + 15 * k))
+            stroke(polygon(points), rgb(150, 156, 170), width: 1.5)
+        }
+        for _ in 0..<3 {
+            fill(circle(CGPoint(x: c.x + random(-14...14), y: c.y + random(-14...14)), 2.5), rgb(255, 160, 60),
+                 glow: rgb(255, 110, 20), blur: 6)
+        }
+    }
+
+    // ocean
+
+    mutating func reef(_ c: CGPoint) {
+        let points = blob(c, corners: 8, radius: 0.3...0.42)
+        fill(polygon(points), rgb(70, 60, 70))
+        let spheres = CGMutablePath()
+        for _ in 0..<7 {
+            spheres.addPath(circle(CGPoint(x: c.x + random(-14...14), y: c.y + random(-14...14)), Self.px * random(0.08...0.14)))
+        }
+        fill(spheres, rgb(255, 110, 170), glow: rgb(255, 60, 140), blur: 6)
+    }
+
+    mutating func coral(_ c: CGPoint) {
+        let branches = CGMutablePath()
+        for i in 0..<5 {
+            var a = CGFloat(i) / 5 * 2 * .pi + random(-0.3...0.3)
+            var p = c
+            branches.move(to: p)
+            for _ in 0..<3 {
+                a += random(-0.5...0.5)
+                p = CGPoint(x: p.x + cos(a) * 8, y: p.y + sin(a) * 8)
+                branches.addLine(to: p)
+            }
+        }
+        stroke(branches, rgb(255, 120, 60), width: 5, glow: rgb(255, 90, 40, 0.7), blur: 6)
+        stroke(branches, rgb(255, 190, 120), width: 2)
+    }
+
+    func buoy(_ c: CGPoint) {
+        stroke(circle(c, 22), rgb(200, 240, 255, 0.35), width: 2)   // ripple
+        fill(circle(c, 15), rgb(220, 40, 40))
+        stroke(circle(c, 10), rgb(245, 245, 245), width: 5)
+        fill(circle(c, 4), rgb(255, 240, 150), glow: rgb(255, 230, 100), blur: 8)
+    }
+
+    mutating func shipwreck(_ c: CGPoint) {
+        let a = random(-0.8...0.8)
+        ctx.saveGState()
+        ctx.translateBy(x: c.x, y: c.y)
+        ctx.rotate(by: a)
+        let hull = CGMutablePath()
+        hull.move(to: CGPoint(x: -24, y: -8))
+        hull.addLine(to: CGPoint(x: 16, y: -9))
+        hull.addQuadCurve(to: CGPoint(x: 16, y: 9), control: CGPoint(x: 30, y: 0))
+        hull.addLine(to: CGPoint(x: -24, y: 8))
+        hull.closeSubpath()
+        fill(hull, rgb(96, 64, 36))
+        let planks = CGMutablePath()
+        for y in [-3, 3] as [CGFloat] { planks.move(to: CGPoint(x: -22, y: y)); planks.addLine(to: CGPoint(x: 18, y: y)) }
+        stroke(planks, rgb(60, 38, 20), width: 1.5)
+        stroke(hull, rgb(150, 110, 70), width: 1.5)
+        fill(circle(CGPoint(x: -4, y: 0), 3.5), rgb(60, 40, 24))   // broken mast
+        ctx.restoreGState()
+    }
+
+    // volcano
+
+    func lavaPool(_ c: CGPoint) {
+        fill(ellipse(c, Self.px * 0.44, Self.px * 0.38), rgb(70, 40, 30))
+        fill(ellipse(c, Self.px * 0.36, Self.px * 0.3), rgb(255, 140, 30), glow: rgb(255, 80, 0), blur: 16)
+        fill(ellipse(CGPoint(x: c.x - 4, y: c.y - 3), Self.px * 0.16, Self.px * 0.12), rgb(255, 225, 130))
+    }
+
+    func crater(_ c: CGPoint) {
+        let r = Self.px * 0.42
+        fill(circle(c, r), rgb(90, 70, 60), glow: rgb(0, 0, 0, 0.5), blur: 6)
+        fill(ellipse(CGPoint(x: c.x + 2, y: c.y + 2), r * 0.7, r * 0.64), rgb(24, 18, 18))
+        fill(circle(CGPoint(x: c.x + 3, y: c.y + 4), r * 0.22), rgb(255, 120, 20), glow: rgb(255, 70, 0), blur: 10)
+    }
+
+    mutating func smokestack(_ c: CGPoint) {
+        fill(circle(c, Self.px * 0.3), rgb(54, 46, 44))
+        fill(circle(c, Self.px * 0.16), rgb(20, 14, 14))
+        fill(circle(c, Self.px * 0.08), rgb(255, 120, 20), glow: rgb(255, 70, 0), blur: 8)
+        // smoke drifting up and to the side
+        var p = c
+        for k in 0..<4 {
+            p = CGPoint(x: p.x + random(2...7), y: p.y - random(7...11))
+            fill(circle(p, 6 + CGFloat(k) * 2.5), rgb(160, 150, 150, 0.45 - CGFloat(k) * 0.08))
+        }
+    }
+
+    // polar
+
+    mutating func iceberg(_ c: CGPoint) {
+        let points = blob(c, corners: 7, radius: 0.34...0.46)
+        fill(polygon(points), rgb(150, 200, 230), glow: rgb(150, 220, 255, 0.6), blur: 6)
+        fill(top(points, c, 0.35), rgb(235, 248, 255))
+        stroke(polygon(points), rgb(210, 240, 255), width: 1.5)
+    }
+
+    func igloo(_ c: CGPoint) {
+        let r = Self.px * 0.38
+        shadow(c, r, alpha: 0.3)
+        fill(circle(c, r), rgb(235, 244, 252))
+        let blocks = CGMutablePath()
+        for k in 1...2 { blocks.addPath(circle(c, r * CGFloat(k) / 3)) }
+        for i in 0..<8 {
+            let a = CGFloat(i) * .pi / 4
+            blocks.move(to: CGPoint(x: c.x + cos(a) * r / 3, y: c.y + sin(a) * r / 3))
+            blocks.addLine(to: CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r))
+        }
+        stroke(blocks, rgb(170, 195, 220), width: 1.5)
+        // entrance tunnel, facing down
+        fill(CGPath(roundedRect: CGRect(x: c.x - 7, y: c.y + r - 6, width: 14, height: 12), cornerWidth: 5, cornerHeight: 5,
+                    transform: nil), rgb(225, 236, 248))
+        fill(ellipse(CGPoint(x: c.x, y: c.y + r + 3), 4.5, 3), rgb(30, 40, 60))
+    }
+
+    mutating func snowPile(_ c: CGPoint) {
+        shadow(c, Self.px * 0.34, alpha: 0.25)
+        let snow = CGMutablePath()
+        for _ in 0..<6 {
+            snow.addPath(circle(CGPoint(x: c.x + random(-11...11), y: c.y + random(-9...9)), Self.px * random(0.14...0.22)))
+        }
+        fill(snow, rgb(232, 242, 252))
+        fill(circle(CGPoint(x: c.x - 5, y: c.y - 6), Self.px * 0.12), rgb(255, 255, 255))
+    }
+
+    func penguin(_ c: CGPoint) {
+        shadow(c, Self.px * 0.26, alpha: 0.3)
+        fill(ellipse(c, Self.px * 0.24, Self.px * 0.32), rgb(24, 26, 34))
+        fill(ellipse(CGPoint(x: c.x, y: c.y + 3), Self.px * 0.15, Self.px * 0.22), rgb(245, 245, 248))
+        fill(circle(CGPoint(x: c.x, y: c.y - Self.px * 0.24), Self.px * 0.13), rgb(24, 26, 34))
+        let beak = CGMutablePath()
+        let b = CGPoint(x: c.x, y: c.y - Self.px * 0.33)
+        beak.addLines(between: [CGPoint(x: b.x - 3, y: b.y + 3), CGPoint(x: b.x, y: b.y - 4), CGPoint(x: b.x + 3, y: b.y + 3)])
+        beak.closeSubpath()
+        fill(beak, rgb(255, 160, 40))
+        for side in [-1, 1] as [CGFloat] {   // feet
+            fill(ellipse(CGPoint(x: c.x + side * 6, y: c.y + Self.px * 0.31), 4, 2.5), rgb(255, 160, 40))
+        }
+    }
+
+    // circuit
+
+    func chip(_ c: CGPoint) {
+        let r = CGRect(x: c.x - 24, y: c.y - 24, width: 48, height: 48)
+        let pins = CGMutablePath()
+        for k in 0..<3 {
+            let x = r.minX + 9 + CGFloat(k) * 15
+            pins.addRect(CGRect(x: x - 3, y: r.minY - 6, width: 6, height: 6))
+            pins.addRect(CGRect(x: x - 3, y: r.maxY, width: 6, height: 6))
+        }
+        fill(pins, rgb(200, 200, 200))
+        fill(CGPath(rect: r, transform: nil), rgb(20, 20, 22))
+        fill(circle(CGPoint(x: r.minX + 7, y: r.minY + 7), 2.5), rgb(70, 70, 76))
+    }
+
+    func capacitor(_ c: CGPoint) {
+        shadow(c, 18, alpha: 0.3)
+        fill(circle(c, 18), rgb(30, 60, 140))
+        fill(circle(c, 14), rgb(190, 196, 206))
+        let cross = CGMutablePath()
+        cross.move(to: CGPoint(x: c.x - 8, y: c.y)); cross.addLine(to: CGPoint(x: c.x + 8, y: c.y))
+        cross.move(to: CGPoint(x: c.x, y: c.y - 8)); cross.addLine(to: CGPoint(x: c.x, y: c.y + 8))
+        stroke(cross, rgb(130, 136, 146), width: 2)
+        // minus stripe on the side
+        ctx.saveGState()
+        ctx.addPath(circle(c, 18))
+        ctx.clip()
+        ctx.setFillColor(rgb(200, 210, 230))
+        ctx.fill(CGRect(x: c.x + 12, y: c.y - 18, width: 6, height: 36))
+        ctx.restoreGState()
+    }
+
+    mutating func resistor(_ c: CGPoint) {
+        let vertical = randomInt(2) == 0
+        ctx.saveGState()
+        ctx.translateBy(x: c.x, y: c.y)
+        if vertical { ctx.rotate(by: .pi / 2) }
+        let leads = CGMutablePath()
+        leads.move(to: CGPoint(x: -28, y: 0)); leads.addLine(to: CGPoint(x: 28, y: 0))
+        stroke(leads, rgb(190, 190, 195), width: 3)
+        fill(CGPath(roundedRect: CGRect(x: -17, y: -7, width: 34, height: 14), cornerWidth: 6, cornerHeight: 6, transform: nil),
+             rgb(215, 190, 140))
+        for (k, color) in [rgb(140, 70, 30), rgb(20, 20, 20), rgb(220, 40, 40), rgb(200, 160, 40)].enumerated() {
+            ctx.setFillColor(color)
+            ctx.fill(CGRect(x: -11 + CGFloat(k) * 6 + (k == 3 ? 3 : 0), y: -7, width: 3, height: 14))
+        }
+        ctx.restoreGState()
+    }
+
+    func solderPad(_ c: CGPoint) {
+        for dx in [-11, 11] as [CGFloat] {
+            for dy in [-11, 11] as [CGFloat] {
+                let p = CGPoint(x: c.x + dx, y: c.y + dy)
+                fill(circle(p, 8), rgb(210, 212, 216), glow: rgb(255, 255, 255, 0.3), blur: 3)
+                fill(circle(p, 3), rgb(20, 30, 20))
+            }
         }
     }
 

@@ -33,7 +33,7 @@ enum CustomMapLibrary {
     }
 
     /// The own map for a game map with an own-map id; a map not in the store (should not happen) is drawn
-    /// as it is, in the default theme.
+    /// as it is, in the default world.
     static func customMap(for map: GameMap) -> CustomMap {
         store.map(id: map.id) ?? CustomMap(copying: map)
     }
@@ -62,16 +62,16 @@ enum CustomMapLibrary {
     }
 
     #if DEBUG
-    /// "-customMapTheme THEME" (debug builds, with -demo or -play): the chosen built-in map as an own map in
-    /// that theme, with one decoration of each kind, saved in the own maps – to see own maps in the game.
+    /// "-customMapWorld WORLD" (debug builds, with -demo or -play): the chosen built-in map as an own map in
+    /// that world, with one obstacle of each slot, saved in the own maps – to see own maps in the game.
     static func debugMap(copying builtIn: GameMap, arguments: [String]) -> GameMap? {
-        guard Features.customMaps, let i = arguments.firstIndex(of: "-customMapTheme"), i + 1 < arguments.count,
-              let theme = CustomMap.Theme(rawValue: arguments[i + 1]) else { return nil }
-        var map = CustomMap(copying: builtIn, name: builtIn.name + " (" + theme.rawValue + ")", theme: theme)
+        guard Features.customMaps, let i = arguments.firstIndex(of: "-customMapWorld"), i + 1 < arguments.count,
+              let world = CustomMap.World(rawValue: arguments[i + 1]) else { return nil }
+        var map = CustomMap(copying: builtIn, name: builtIn.name + " (" + world.rawValue + ")", world: world)
         let free = (0..<(Board.cells * Board.cells)).map { GridPoint(x: $0 % Board.cells, y: $0 / Board.cells) }
             .filter(builtIn.isBuildable)
-        for (k, kind) in CustomMap.Decoration.allCases.enumerated() where free.count > 40 {
-            map.decorations[free[(k * 37 + 11) % free.count]] = kind
+        for slot in CustomMap.slots where free.count > 40 {
+            map.decorations[free[(slot * 37 + 11) % free.count]] = slot
         }
         guard (try? store.save(map, to: .own)) != nil else { return nil }
         return try? map.gameMap()
