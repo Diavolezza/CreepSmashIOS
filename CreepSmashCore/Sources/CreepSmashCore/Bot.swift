@@ -149,6 +149,11 @@ public struct Bot: Sendable {
         self.level = level
         self.style = style
         self.rng = SplitMix(seed: style.seed)
+        cellScores = Bot.cellScores(map: map, level: level, style: style, improved: improved)
+    }
+
+    /// The buildable cells in the order the bot builds on them, with their score (also used by `MapTempo`).
+    static func cellScores(map: GameMap, level: Level, style: Style, improved: Bool) -> [(cell: GridPoint, score: Int)] {
         var scores: [(GridPoint, Int)] = []
         let range = 50 * Board.milli
         let last = max(1, map.path.count - 1)
@@ -169,9 +174,9 @@ public struct Bot: Sendable {
             }
         }
         // Best cells first; on a tie, closer to the end of the path (that is the last chance).
-        cellScores = scores.sorted { a, b in
+        return scores.sorted { a, b in
             a.1 != b.1 ? a.1 > b.1 : (a.0.y, a.0.x) < (b.0.y, b.0.x)
-        }
+        }.map { (cell: $0.0, score: $0.1) }
     }
 
     /// Returns the commands the bot wants to issue now.
