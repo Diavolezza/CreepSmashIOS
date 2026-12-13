@@ -608,11 +608,8 @@ struct GameScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: Theme.s(14)) {
                     // "Play with friends" comes with multiplayer on own maps (a later step).
-                    Button(L("Share as file")) {}
+                    Button(L("Share as file")) { if let map = controller.testMap { MapSharing.share(map) } }
                         .buttonStyle(MenuButtonStyle(color: Theme.gold, minWidth: Theme.s(200), shrinks: false))
-                        .disabled(true)
-                        .opacity(0.45)
-                        .accessibilityHint(L("Sharing comes in a later version"))
                     Button(L("Keep editing")) { exit() }
                         .buttonStyle(MenuButtonStyle(minWidth: Theme.s(200), shrinks: false))
                 }
@@ -621,7 +618,6 @@ struct GameScreen: View {
                     exit()
                 }
                 .buttonStyle(MenuButtonStyle(color: Theme.text, minWidth: Theme.s(200), shrinks: false))
-                Text(L("Sharing comes in a later version")).font(Theme.mono(11)).foregroundStyle(.gray)
             }
             .padding(Theme.s(24))
             .background(RoundedRectangle(cornerRadius: Theme.s(12)).fill(Color.black.opacity(0.85)))

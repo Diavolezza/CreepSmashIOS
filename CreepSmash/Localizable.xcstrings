@@ -694,6 +694,16 @@
         }
       }
     },
+    "Checked: it keeps all the rules" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geprüft, passt zu allen Regeln"
+          }
+        }
+      }
+    },
     "Chip" : {
       "localizations" : {
         "de" : {
@@ -2174,6 +2184,16 @@
         }
       }
     },
+    "Map received" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karte empfangen"
+          }
+        }
+      }
+    },
     "Map workshop" : {
       "localizations" : {
         "de" : {
@@ -2579,6 +2599,16 @@
         }
       }
     },
+    "Not a usable map" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine brauchbare Karte"
+          }
+        }
+      }
+    },
     "Not enough credits" : {
       "localizations" : {
         "de" : {
@@ -2635,6 +2665,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ozean"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -3116,6 +3156,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Riff"
+          }
+        }
+      }
+    },
+    "Refuse" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablehnen"
           }
         }
       }
@@ -3759,6 +3809,26 @@
         }
       }
     },
+    "Take it over and you find it in the map workshop under “From friends”, to play against the computer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernommene Karten findest du in der Kartenwerkstatt unter „Von Freunden“ und kannst sie gegen den Computer spielen."
+          }
+        }
+      }
+    },
+    "Take over" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernehmen"
+          }
+        }
+      }
+    },
     "Tap a creep on the right to send it to your opponent. Hold it to keep sending until you let go." : {
       "localizations" : {
         "de" : {
@@ -3939,6 +4009,26 @@
         }
       }
     },
+    "The file could not be read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ließ sich nicht lesen."
+          }
+        }
+      }
+    },
+    "The file is too large for a CreepSmash map." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist zu groß für eine CreepSmash-Karte."
+          }
+        }
+      }
+    },
     "The game goes on …" : {
       "localizations" : {
         "de" : {
@@ -4005,6 +4095,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Karte konnte nicht gespeichert werden."
+          }
+        }
+      }
+    },
+    "The map is damaged or breaks the rules, so it cannot be played." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karte ist beschädigt oder verletzt die Regeln und lässt sich nicht spielen."
           }
         }
       }
@@ -4100,12 +4200,32 @@
         }
       }
     },
+    "This file is not a CreepSmash map." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei ist keine CreepSmash-Karte."
+          }
+        }
+      }
+    },
     "This leaderboard is not available in Game Center yet. Your best times on this device:" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Bestenliste gibt es bei Game Center noch nicht. Deine Bestzeiten auf diesem Gerät:"
+          }
+        }
+      }
+    },
+    "This map was made with a newer version of CreepSmash. Update the app to open it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Karte stammt aus einer neueren CreepSmash-Version. Aktualisiere die App, um sie zu öffnen."
           }
         }
       }
@@ -4785,6 +4905,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du wählst die Karte; vor dem Start kannst du freie Plätze an Computer geben."
+          }
+        }
+      }
+    },
+    "You have this map already, under “From friends”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Karte hast du schon, unter „Von Freunden“."
+          }
+        }
+      }
+    },
+    "You have this map already, under “My maps”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Karte hast du schon, unter „Meine Karten“."
           }
         }
       }

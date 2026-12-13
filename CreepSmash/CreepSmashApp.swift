@@ -113,6 +113,11 @@ struct RootView: View {
             }
         }
         .environment(\.locale, AppLanguage.current.locale)
+        // Map files (own maps): checked at once, shown when no game is running.
+        .onOpenURL { url in MapInbox.shared.open(url) }
+        // An opened file goes to the window that is there (iPad): no second window with a new menu.
+        .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+        .onChange(of: controller == nil, initial: true) { _, menu in MapInbox.shared.gameRunning = !menu }
         .fullScreenCover(isPresented: $showRecords) { HallOfFameView() }
         .fullScreenCover(isPresented: $showReport) {
             if let last = ProgressStore.shared.record.lastGame { GameReportView(summary: last, myName: displayName) }
@@ -326,6 +331,10 @@ struct RootView: View {
             guard let i = args.firstIndex(of: flag), i + 1 < args.count else { return nil }
             return args[i + 1]
         }
+        #if DEBUG
+        // A map file as if opened from Files or AirDrop (path in the app's container or on the Mac).
+        if let path = value(after: "-openMapFile") { MapInbox.shared.open(URL(fileURLWithPath: path)) }
+        #endif
         if args.contains("-sampleProgress") {
             // Screenshots of the records page: a few made-up games (simulator only).
             // The course of the last made-up game: income grows, lives drop towards the end.

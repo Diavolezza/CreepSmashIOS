@@ -65,6 +65,11 @@ struct MapWorkshopView: View {
             }
             #endif
         }
+        // A map taken over from a file: show the list of friends' maps.
+        .onChange(of: MapInbox.shared.taken) {
+            reload()
+            list = .friends
+        }
         .fullScreenCover(item: $editing, onDismiss: reload) { target in
             MapEditorView(id: target.mapID, map: target.map) { map in
                 withoutSliding { editing = nil }
@@ -178,7 +183,7 @@ struct MapWorkshopView: View {
                         small(L("Test game"), "play.fill", labels: true, enabled: game != nil) { onTestGame(entry.map) }
                     }
                     GridRow {
-                        small(L("Share"), "square.and.arrow.up", labels: true, enabled: false) {}
+                        small(L("Share"), "square.and.arrow.up", labels: true, enabled: played) { MapSharing.share(entry.map) }
                         small(L("Delete"), "trash", labels: true) { deleting = entry }.foregroundStyle(Theme.warning)
                     }
                 } else {
@@ -194,9 +199,9 @@ struct MapWorkshopView: View {
             if list == .own {
                 small(L("Edit"), "pencil", labels: labels) { edit(entry.id, entry.map) }
                 small(L("Test game"), "play.fill", labels: labels, enabled: game != nil) { onTestGame(entry.map) }
-                // Sharing comes with the next step; until then the button only explains itself.
-                small(L("Share"), "square.and.arrow.up", labels: labels, enabled: false) {}
-                    .accessibilityHint(played ? L("Sharing comes in a later version") : L("Play a test game first"))
+                // Only a map with a finished test game can be shared.
+                small(L("Share"), "square.and.arrow.up", labels: labels, enabled: played) { MapSharing.share(entry.map) }
+                    .accessibilityHint(played ? "" : L("Play a test game first"))
             }
             small(L("Delete"), "trash", labels: labels) { deleting = entry }
                 .foregroundStyle(Theme.warning)
