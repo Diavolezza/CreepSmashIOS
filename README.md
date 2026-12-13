@@ -4,6 +4,8 @@ A remake of the multiplayer tower defense game **CreepSmash** as an iPhone/iPad/
 
 One to four players – alone against up to three computers, or with friends online or nearby – landscape: your own board and your opponent's board side by side. Spend your credits on towers to defend, or send creeps to your opponent – every creep you send raises your income for good.
 
+Blog post on how this remake was built with AI and where the limits were: [Rebuilding an old student project with AI](https://diavolezza.github.io/blog/2026/rebuilding-a-student-project-with-ai/) (also [in German](https://diavolezza.github.io/blog/2026/studierendenprojekt-mit-ki-neu-gebaut/)).
+
 ## Project layout
 
 | Folder | Contents |
