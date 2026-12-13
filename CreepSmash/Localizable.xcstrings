@@ -2459,6 +2459,16 @@
         }
       }
     },
+    "No maps yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Karten."
+          }
+        }
+      }
+    },
     "No maps yet. Draw a new one, or start from a copy of a built-in map." : {
       "localizations" : {
         "de" : {
@@ -2840,12 +2850,12 @@
         }
       }
     },
-    "Pick a map: your copy keeps its path and gets your name and world." : {
+    "Pick a map: your copy keeps its path, world and obstacles; the name is yours to change." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle eine Karte: Deine Kopie übernimmt ihre Bahn, Name und Welt bestimmst du."
+            "value" : "Wähle eine Karte: Deine Kopie übernimmt Bahn, Welt und Hindernisse, den Namen kannst du ändern."
           }
         }
       }
@@ -4127,6 +4137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spielzeit"
+          }
+        }
+      }
+    },
+    "To the map workshop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Kartenwerkstatt"
           }
         }
       }

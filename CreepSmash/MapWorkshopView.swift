@@ -13,6 +13,7 @@ struct MapWorkshopView: View {
     @State private var friends: [CustomMapStore.Entry] = []
     @State private var editing: EditorTarget?
     @State private var choosingCopy = false
+    @State private var copySource: SetupView.MapSource = .builtIn
     @State private var deleting: CustomMapStore.Entry?
 
     var body: some View {
@@ -224,20 +225,35 @@ struct MapWorkshopView: View {
     private var copyChooser: some View {
         VStack(spacing: Theme.s(12)) {
             PageHeader(L("Copy of a map"), onBack: { choosingCopy = false })
-            Text(L("Pick a map: your copy keeps its path and gets your name and world."))
+            Picker(L("Maps"), selection: $copySource) {
+                Text(L("Built-in")).tag(SetupView.MapSource.builtIn)
+                Text(L("Own")).tag(SetupView.MapSource.own)
+                Text(L("From friends")).tag(SetupView.MapSource.friends)
+            }
+            .pickerStyle(.segmented)
+            .frame(maxWidth: Theme.s(420))
+            Text(L("Pick a map: your copy keeps its path, world and obstacles; the name is yours to change."))
                 .font(Theme.mono(13)).foregroundStyle(.gray)
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: Theme.s(140)), spacing: Theme.s(12))], spacing: Theme.s(12)) {
-                    ForEach(GameMap.all, id: \.id) { map in
-                        MapCard(map: map, selected: false, size: Theme.s(130))
-                            .onTapGesture {
-                                choosingCopy = false
-                                let name = String(L("Copy of \(L(key: map.name))").prefix(MatchSetup.maxNameLength))
-                                // After the sheet has closed: a page cannot open while another one is closing.
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                                    edit(nil, CustomMap(copying: map, name: name))
+                    switch copySource {
+                    case .builtIn:
+                        ForEach(GameMap.all, id: \.id) { map in
+                            MapCard(map: map, selected: false, size: Theme.s(130))
+                                .onTapGesture {
+                                    copy(CustomMap(copying: map, name: copyName(L(key: map.name)), world: .matching(map)))
                                 }
-                            }
+                        }
+                    case .own, .friends:
+                        let entries = copySource == .own ? own : friends
+                        if entries.isEmpty {
+                            Text(copySource == .own ? L("No maps yet.") : L("No maps from friends yet."))
+                                .font(Theme.mono(14)).foregroundStyle(.gray)
+                        }
+                        ForEach(entries, id: \.id) { entry in
+                            copyCard(entry)
+                                .onTapGesture { copy(entry.map.copy(named: copyName(entry.map.name))) }
+                        }
                     }
                 }
             }
@@ -246,6 +262,41 @@ struct MapWorkshopView: View {
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .pageSizedSheet()
+    }
+
+    /// "Copy of NAME", at most 24 characters.
+    private func copyName(_ name: String) -> String {
+        String(L("Copy of \(name)").prefix(MatchSetup.maxNameLength))
+    }
+
+    /// Opens the editor with an unsaved copy (after the sheet has closed: a page cannot open while another
+    /// one is closing).
+    private func copy(_ map: CustomMap) {
+        choosingCopy = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { edit(nil, map) }
+    }
+
+    private func copyCard(_ entry: CustomMapStore.Entry) -> some View {
+        let size = Theme.s(130)
+        return VStack(spacing: Theme.s(4)) {
+            Group {
+                if let game = try? entry.map.gameMap() {
+                    Image(uiImage: MapThumbnails.image(for: game)).resizable()
+                } else if let draft = CustomMapLibrary.draftImage(entry.map, size: MapRenderer.thumbnailSize / 2) {
+                    Image(uiImage: draft).resizable()
+                } else {
+                    Color.gray.opacity(0.2)
+                }
+            }
+            .aspectRatio(1, contentMode: .fit)
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: Theme.s(6)))
+            .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Color.gray.opacity(0.4), lineWidth: 1))
+            Text(verbatim: entry.map.name.isEmpty ? L("(no name)") : entry.map.name)
+                .font(Theme.mono(13, .bold)).foregroundStyle(Theme.text).lineLimit(1)
+            Text(verbatim: entry.map.world.label).font(Theme.mono(10)).foregroundStyle(.gray)
+        }
+        .contentShape(Rectangle())
     }
 }
 

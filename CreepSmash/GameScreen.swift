@@ -616,6 +616,11 @@ struct GameScreen: View {
                     Button(L("Keep editing")) { exit() }
                         .buttonStyle(MenuButtonStyle(minWidth: Theme.s(200), shrinks: false))
                 }
+                Button(L("To the map workshop")) {
+                    WorkshopRoute.shared.toListAfterTest = true
+                    exit()
+                }
+                .buttonStyle(MenuButtonStyle(color: Theme.text, minWidth: Theme.s(200), shrinks: false))
                 Text(L("Sharing comes in a later version")).font(Theme.mono(11)).foregroundStyle(.gray)
             }
             .padding(Theme.s(24))

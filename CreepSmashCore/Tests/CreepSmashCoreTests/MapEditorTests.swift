@@ -228,4 +228,33 @@ final class MapEditorTests: XCTestCase {
         // Built-in maps keep no text.
         XCTAssertNil(LocalMatch(map: .blue, playerName: "P", mapText: "x").saved.mapText)
     }
+
+    // MARK: Copies
+
+    func testCopiesOfBuiltInMapsStartInTheMatchingWorld() {
+        XCTAssertEqual(CustomMap.World.matching(.asteroiden), .space)
+        XCTAssertEqual(CustomMap.World.matching(.polarlicht), .polar)
+        XCTAssertEqual(CustomMap.World.matching(.vulkan), .volcano)
+        XCTAssertEqual(CustomMap.World.matching(.platine), .circuit)
+        XCTAssertEqual(CustomMap.World.matching(.stromschnellen), .ocean)
+        for map in GameMap.all where !["asteroiden", "polarlicht", "vulkan", "platine", "stromschnellen"].contains(map.id) {
+            XCTAssertEqual(CustomMap.World.matching(map), .meadow, map.id)
+        }
+    }
+
+    func testCopyOfAnOwnMapKeepsWorldAndObstaclesButNotThePlayedMark() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = CustomMapStore(directory: folder)
+        var original = CustomMap(copying: .rennbahn, name: "Eisrunde", world: .polar)
+        original.decorations[GridPoint(x: 0, y: 0)] = 4
+        let id = try store.save(original, to: .own)
+        store.markPlayed(id)
+        let copy = original.copy(named: "Kopie von Eisrunde")
+        XCTAssertEqual(copy.world, .polar)
+        XCTAssertEqual(copy.decorations, original.decorations)
+        XCTAssertEqual(copy.path, original.path)
+        XCTAssertNotEqual(copy.id, id)
+        XCTAssertFalse(store.isPlayed(copy.id))
+    }
 }

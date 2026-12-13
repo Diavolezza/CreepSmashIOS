@@ -9,6 +9,8 @@ final class WorkshopRoute {
 
     /// When the workshop opens next, open the editor for this map id in it (back from a test game).
     var reopenWithMap: String?
+    /// After a test game: back to the workshop list instead of the editor ("To the map workshop").
+    var toListAfterTest = false
 }
 
 extension MapTempo {

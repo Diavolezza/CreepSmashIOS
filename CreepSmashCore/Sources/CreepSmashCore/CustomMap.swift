@@ -84,6 +84,15 @@ public struct CustomMap: Equatable, Sendable {
         self.init(name: name ?? map.name, world: world, path: map.path, blocked: map.blocked)
     }
 
+    /// A copy under another name (for the workshop's "copy of a map"): same path, world and obstacles,
+    /// a new content id.
+    public func copy(named name: String) -> CustomMap {
+        var copy = self
+        copy.name = name
+        copy.sourceByteCount = 0
+        return copy
+    }
+
     private static func clamped(_ decorations: [GridPoint: Int]) -> [GridPoint: Int] {
         decorations.allSatisfy { slots.contains($0.value) } ? decorations : decorations.mapValues { slots.contains($0) ? $0 : 1 }
     }
@@ -381,5 +390,20 @@ extension GameMap {
     static func isInRange(_ cell: GridPoint, of point: GridPoint, range: Int) -> Bool {
         let c = Board.center(of: cell), q = Board.center(of: point)
         return distanceSquared(c.x, c.y, q.x, q.y) < range * range
+    }
+}
+
+extension CustomMap.World {
+    /// The world that fits a built-in map, for a copy of it: Asteroiden in space, Polarlicht polar,
+    /// Vulkan volcano, Platine hardware, Stromschnellen ocean; the others on the meadow.
+    public static func matching(_ map: GameMap) -> CustomMap.World {
+        switch map.id {
+        case "asteroiden": .space
+        case "polarlicht": .polar
+        case "vulkan": .volcano
+        case "platine": .circuit
+        case "stromschnellen": .ocean
+        default: .meadow
+        }
     }
 }

@@ -96,7 +96,9 @@ struct RootView: View {
                            onExit: {
                                // From a test game back to the editor of that map.
                                if let map = controller.testMap {
-                                   WorkshopRoute.shared.reopenWithMap = map.id
+                                   let route = WorkshopRoute.shared
+                                   route.reopenWithMap = route.toListAfterTest ? nil : map.id
+                                   route.toListAfterTest = false
                                    // A page cannot open while the menu is still taking the game's place.
                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { withoutSliding { showWorkshop = true } }
                                }
