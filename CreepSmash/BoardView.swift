@@ -82,8 +82,7 @@ struct BoardRenderer {
         func pt(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x * scale, y: p.y * scale) }
 
         // Background
-        let mapImage = String(map.imageName.split(separator: ".").first ?? "")
-        ctx.draw(image(mapImage, ctx), in: CGRect(origin: .zero, size: size))
+        ctx.draw(background(map, ctx), in: CGRect(origin: .zero, size: size))
 
         // Buildable cells while placing
         if detailed, case .placing = controller.selection {
@@ -272,6 +271,15 @@ struct BoardRenderer {
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.black.opacity(0.55)))
         }
         _ = date
+    }
+
+    /// The map background: the picture from the asset catalog, or the drawn picture of an own map.
+    private mutating func background(_ map: GameMap, _ ctx: GraphicsContext) -> GraphicsContext.ResolvedImage {
+        guard map.isCustom else { return image(String(map.imageName.split(separator: ".").first ?? ""), ctx) }
+        if let cached = images[map.id] { return cached }
+        let resolved = ctx.resolve(Image(uiImage: CustomMapLibrary.image(for: map, size: MapRenderer.fullSize)))
+        images[map.id] = resolved
+        return resolved
     }
 
     /// Image from the asset catalog, resolved once per draw pass. `smooth` for the tower and creep

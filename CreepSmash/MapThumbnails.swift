@@ -25,6 +25,7 @@ enum MapThumbnails {
     }
 
     static func image(for map: GameMap) -> UIImage {
+        if map.isCustom { return CustomMapLibrary.image(for: map, size: MapRenderer.thumbnailSize) }
         let name = assetName(map)
         if let image = cache[name] { return image }
         let image = UIImage(named: name)?.preparingForDisplay() ?? UIImage()

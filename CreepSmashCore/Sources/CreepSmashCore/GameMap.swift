@@ -49,6 +49,9 @@ public struct GameMap: Sendable {
         self.pathCells = GameMap.pathCells(of: path)
     }
 
+    /// An own map (`CustomMap`): its id is the content address "u:…", the background is drawn by the app.
+    public var isCustom: Bool { id.hasPrefix("u:") }
+
     /// Length of the path in cells.
     public var pathLength: Int { pathCells.count }
 

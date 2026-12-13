@@ -20,6 +20,7 @@ struct CreepSmashApp: App {
         }
         SoundManager.shared.prepareSession()
         MapThumbnails.preload()
+        CustomMapLibrary.prepare()
         NetLog.log("app start")
     }
 
@@ -176,7 +177,10 @@ struct RootView: View {
         controller?.stop()
         // A new game against the computer replaces an interrupted one.
         if !demo { SavedGameStore.clear() }
-        let map = GameMap.named(mapID) ?? .blue
+        var map = GameMap.named(mapID) ?? .blue
+        #if DEBUG
+        if let custom = CustomMapLibrary.debugMap(copying: map, arguments: ProcessInfo.processInfo.arguments) { map = custom }
+        #endif
         let count = min(3, max(1, opponents))
         var names = count == 1 ? ["Computer · " + level.label] : (1...count).map { "CPU\($0)" }
         // Screenshots of the opponent chips: "-opponentNames Anna,Bert,Cleo" (demo games only).
@@ -279,7 +283,8 @@ struct RootView: View {
     /// -startWhen N (the host starts its round as soon as N people are in it), -cpu LEVEL (the host's free seats get computers),
     /// -records (records page), -sampleProgress (adds made-up games to the records),
     /// -landscape (turns an iPad simulator to landscape), -report (evaluation of the last game), -map ID (map of the game),
-    /// -play (normal game against the computer), -resume (continue the saved game).
+    /// -play (normal game against the computer), -resume (continue the saved game),
+    /// -customMapTheme THEME (debug builds: the game map as an own map in that theme, with -demo or -play).
     private func handleLaunchArguments() {
         let args = ProcessInfo.processInfo.arguments
         if args.contains("-landscape") {
