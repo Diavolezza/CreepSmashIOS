@@ -22,22 +22,16 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "New in this build: iPad landscape with three or four players – the opponent you send to is as large as your own board, "
-             "the others small below it (tap one to see it large), the creeps in one narrow row at the bottom. "
-             "Before: computers on Hard attack with everything against a player with little defense; smarter computers on Hard (they risk a few lives early for more income, send double waves against several players and build nearer the exit). "
-             "\"Send log\" now also contains your moves in games against the computer, so they can be replayed exactly. "
-             "Version 1.1 test: Multiplayer → Online – invite friends, random opponents (Game Center looks for "
-             "30 seconds, computers take the free seats) or share a code (iOS 26). After a game: Rematch, or watch when you are out. "
-             "Income now every 8 seconds (shorter games). New players see a short introduction. Afterwards please tap \"Send log\" in the options and email "
-             f"the log to {FEEDBACK}.",
-    "de-DE": "Neu in diesem Build: iPad quer mit drei oder vier Spielern – der Gegner, an den du schickst, ist so groß wie dein eigenes Spielfeld, "
-             "die anderen klein darunter (antippen zeigt sie groß), die Creeps in einer schmalen Reihe unten. "
-             "Zuvor: Computer auf „Schwer“ greifen mit allem an, wenn ihr Gegner kaum Abwehr hat; klügere Computer auf „Schwer“ (sie riskieren früh ein paar Leben für mehr Einkommen, schicken gegen mehrere Spieler Doppelwellen und bauen näher am Ausgang). "
-             "„Protokoll senden“ enthält jetzt auch deine Züge in Spielen gegen den Computer, damit sie sich genau nachspielen lassen. "
-             "Test der Version 1.1: Mehrspieler → Online – Freunde einladen, zufällige Gegner (Game Center sucht "
-             "30 Sekunden, freie Plätze übernehmen Computer) oder Code teilen (iOS 26). Nach dem Spiel: Revanche, oder zuschauen, wenn man raus ist. "
-             "Einkommen jetzt alle 8 Sekunden (kürzere Spiele). Neue Spieler sehen eine Kurzanleitung. Bitte danach in den Optionen auf „Protokoll senden“ tippen "
-             f"und das Protokoll per Mail an {FEEDBACK} schicken.",
+    "en-US": "New in this build: the map workshop (fourth button at the top of the start screen). Draw your own maps, "
+             "try them in a test game against the computer and share them as a file via AirDrop, Messages or Mail. "
+             "Maps you receive appear under \u201cFrom friends\u201d and can be played against the computer. "
+             "Games on own maps don't count for records, leaderboards or achievements. "
+             f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
+    "de-DE": "Neu in diesem Build: die Kartenwerkstatt (vierter Knopf oben auf dem Startbildschirm). Zeichne eigene Karten, "
+             "probiere sie in einem Probespiel gegen den Computer aus und teile sie als Datei per AirDrop, Nachrichten oder Mail. "
+             "Empfangene Karten stehen unter \u201eVon Freunden\u201c und lassen sich gegen den Computer spielen. "
+             "Spiele auf eigenen Karten zählen nicht für Rekorde, Bestenlisten und Erfolge. "
+             f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
     "This test build is for testing online play through Game Center with a few testers. No account or login of "
