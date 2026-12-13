@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 /// The same map always gives the same picture (the random details are seeded from the map id).
 public enum MapRenderer {
     /// Raise when the look changes, so cached pictures are drawn again.
-    public static let version = 2
+    public static let version = 3
     /// Size of the built-in backgrounds.
     public static let fullSize = 960
     /// Size of the small pictures on the map cards (`_small` assets).
@@ -492,17 +492,35 @@ private struct Painter {
         fill(circle(CGPoint(x: c.x - r * 0.22, y: c.y - r * 0.22), r * 0.32), rgb(92, 170, 70))
     }
 
+    /// A low, round clump of leaves with flowers: lobes around a centre, dark outline, light tops.
     mutating func bush(_ c: CGPoint) {
-        let r = Self.px * 0.34
-        shadow(c, r)
-        let leaves = CGMutablePath()
-        for _ in 0..<7 {
-            leaves.addPath(circle(CGPoint(x: c.x + random(-r * 0.55...r * 0.55), y: c.y + random(-r * 0.55...r * 0.55)),
-                                  Self.px * random(0.12...0.19)))
+        let r = Self.px * 0.4
+        shadow(c, r * 0.95)
+        var lobes: [(center: CGPoint, radius: CGFloat)] = []
+        let turn = random(0...1)
+        for i in 0..<7 {
+            let a = (CGFloat(i) + turn) / 7 * 2 * .pi
+            lobes.append((CGPoint(x: c.x + cos(a) * r * 0.58, y: c.y + sin(a) * r * 0.58), r * random(0.36...0.44)))
         }
-        fill(leaves, rgb(30, 92, 38))
-        for _ in 0..<5 {
-            fill(circle(CGPoint(x: c.x + random(-r * 0.6...r * 0.6), y: c.y + random(-r * 0.6...r * 0.6)), 3), rgb(230, 70, 80))
+        lobes.append((c, r * 0.5))
+        let clump = CGMutablePath()
+        for lobe in lobes { clump.addPath(circle(lobe.center, lobe.radius)) }
+        stroke(clump, rgb(16, 56, 22), width: 4)
+        fill(clump, rgb(46, 118, 48))
+        // light on the lobes facing the top left
+        for lobe in lobes where (lobe.center.x - c.x) + (lobe.center.y - c.y) <= 2 {
+            fill(circle(CGPoint(x: lobe.center.x - lobe.radius * 0.25, y: lobe.center.y - lobe.radius * 0.3), lobe.radius * 0.5),
+                 rgb(88, 164, 72))
+        }
+        for _ in 0..<4 {   // small white flowers
+            let p = CGPoint(x: c.x + random(-r * 0.6...r * 0.6), y: c.y + random(-r * 0.6...r * 0.6))
+            let petals = CGMutablePath()
+            for k in 0..<4 {
+                let a = CGFloat(k) * .pi / 2 + 0.4
+                petals.addPath(circle(CGPoint(x: p.x + cos(a) * 2.2, y: p.y + sin(a) * 2.2), 1.8))
+            }
+            fill(petals, rgb(250, 248, 240))
+            fill(circle(p, 1.3), rgb(250, 200, 60))
         }
     }
 
@@ -631,27 +649,62 @@ private struct Painter {
         fill(circle(c, 4), rgb(255, 240, 150), glow: rgb(255, 230, 100), blur: 8)
     }
 
+    /// A wooden hull lying at an angle, its stern sunk in the sand and water, the mast broken off beside it.
     mutating func shipwreck(_ c: CGPoint) {
-        let a = random(-0.8...0.8)
+        let angle = random(-0.5...0.5) - 0.35
         ctx.saveGState()
         ctx.translateBy(x: c.x, y: c.y)
-        ctx.rotate(by: a)
-        let hull = CGMutablePath()
-        hull.move(to: CGPoint(x: -24, y: -8))
-        hull.addLine(to: CGPoint(x: 16, y: -9))
-        hull.addQuadCurve(to: CGPoint(x: 16, y: 9), control: CGPoint(x: 30, y: 0))
-        hull.addLine(to: CGPoint(x: -24, y: 8))
+        ctx.rotate(by: angle)
+        let hull = CGMutablePath()   // bow to the right
+        hull.move(to: CGPoint(x: -22, y: -9))
+        hull.addLine(to: CGPoint(x: 8, y: -10))
+        hull.addQuadCurve(to: CGPoint(x: 27, y: 0), control: CGPoint(x: 22, y: -9))
+        hull.addQuadCurve(to: CGPoint(x: 8, y: 10), control: CGPoint(x: 22, y: 9))
+        hull.addLine(to: CGPoint(x: -22, y: 9))
+        hull.addQuadCurve(to: CGPoint(x: -22, y: -9), control: CGPoint(x: -28, y: 0))
         hull.closeSubpath()
-        fill(hull, rgb(96, 64, 36))
+        fill(ellipse(CGPoint(x: 2, y: 3), 30, 15), rgb(196, 178, 128, 0.35), glow: rgb(196, 178, 128, 0.4), blur: 6)  // sand
+        fill(hull, rgb(84, 52, 26))
+        // deck with planks, inside the hull
+        var deckTransform = CGAffineTransform(scaleX: 0.82, y: 0.62)
+        let deck = hull.copy(using: &deckTransform) ?? hull
+        fill(deck, rgb(132, 92, 52))
         let planks = CGMutablePath()
-        for y in [-3, 3] as [CGFloat] { planks.move(to: CGPoint(x: -22, y: y)); planks.addLine(to: CGPoint(x: 18, y: y)) }
-        stroke(planks, rgb(60, 38, 20), width: 1.5)
-        stroke(hull, rgb(150, 110, 70), width: 1.5)
-        fill(circle(CGPoint(x: -4, y: 0), 3.5), rgb(60, 40, 24))   // broken mast
+        for y in [-3, 0, 3] as [CGFloat] { planks.move(to: CGPoint(x: -19, y: y)); planks.addLine(to: CGPoint(x: 17, y: y)) }
+        ctx.saveGState()
+        ctx.addPath(deck)
+        ctx.clip()
+        stroke(planks, rgb(92, 60, 30), width: 1.2)
+        ctx.restoreGState()
+        // a hole broken into the deck
+        fill(polygon([CGPoint(x: 0, y: -5), CGPoint(x: 5, y: -2), CGPoint(x: 3, y: 1), CGPoint(x: 7, y: 4),
+                      CGPoint(x: 1, y: 5), CGPoint(x: -3, y: 2), CGPoint(x: -2, y: -2)]), rgb(26, 20, 16))
+        stroke(hull, rgb(160, 118, 72), width: 1.5)
+        // the mast, broken off: a stump on deck, the rest lying across the side
+        fill(circle(CGPoint(x: 10, y: 0), 2.8), rgb(70, 44, 22))
+        let mast = CGMutablePath()
+        mast.move(to: CGPoint(x: 12, y: 3))
+        mast.addLine(to: CGPoint(x: 20, y: 22))
+        mast.move(to: CGPoint(x: 13, y: 15))
+        mast.addLine(to: CGPoint(x: 22, y: 12))
+        stroke(mast, rgb(176, 136, 84), width: 3)
+        // the stern under water
+        ctx.saveGState()
+        ctx.addPath(hull)
+        ctx.clip()
+        if let water = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
+                                  colors: [rgb(20, 90, 140, 0.85), rgb(20, 90, 140, 0)] as CFArray, locations: [0, 1]) {
+            ctx.drawLinearGradient(water, start: CGPoint(x: -24, y: 0), end: CGPoint(x: -4, y: 0), options: [])
+        }
+        ctx.restoreGState()
+        let ripple = CGMutablePath()
+        ripple.move(to: CGPoint(x: -9, y: -12))
+        ripple.addQuadCurve(to: CGPoint(x: -9, y: 12), control: CGPoint(x: -4, y: 0))
+        stroke(ripple, rgb(190, 235, 255, 0.6), width: 1.5)
         ctx.restoreGState()
     }
 
-    // volcano
+        // volcano
 
     func lavaPool(_ c: CGPoint) {
         fill(ellipse(c, Self.px * 0.44, Self.px * 0.38), rgb(70, 40, 30))
@@ -715,22 +768,38 @@ private struct Painter {
         fill(circle(CGPoint(x: c.x - 5, y: c.y - 6), Self.px * 0.12), rgb(255, 255, 255))
     }
 
+    /// An upright penguin seen from the front: black back and head, white belly and face, orange beak and feet.
     func penguin(_ c: CGPoint) {
-        shadow(c, Self.px * 0.26, alpha: 0.3)
-        fill(ellipse(c, Self.px * 0.24, Self.px * 0.32), rgb(24, 26, 34))
-        fill(ellipse(CGPoint(x: c.x, y: c.y + 3), Self.px * 0.15, Self.px * 0.22), rgb(245, 245, 248))
-        fill(circle(CGPoint(x: c.x, y: c.y - Self.px * 0.24), Self.px * 0.13), rgb(24, 26, 34))
-        let beak = CGMutablePath()
-        let b = CGPoint(x: c.x, y: c.y - Self.px * 0.33)
-        beak.addLines(between: [CGPoint(x: b.x - 3, y: b.y + 3), CGPoint(x: b.x, y: b.y - 4), CGPoint(x: b.x + 3, y: b.y + 3)])
-        beak.closeSubpath()
-        fill(beak, rgb(255, 160, 40))
+        let black = rgb(22, 24, 32)
+        fill(ellipse(CGPoint(x: c.x + 2, y: c.y + 23), 15, 4), rgb(0, 0, 0, 0.35))   // shadow on the snow
         for side in [-1, 1] as [CGFloat] {   // feet
-            fill(ellipse(CGPoint(x: c.x + side * 6, y: c.y + Self.px * 0.31), 4, 2.5), rgb(255, 160, 40))
+            fill(ellipse(CGPoint(x: c.x + side * 6, y: c.y + 22), 5.5, 2.6), rgb(255, 150, 30))
         }
+        for side in [-1, 1] as [CGFloat] {   // flippers, a little away from the body
+            ctx.saveGState()
+            ctx.translateBy(x: c.x + side * 13, y: c.y + 4)
+            ctx.rotate(by: side * 0.35)
+            fill(ellipse(.zero, 4, 11), black, glow: rgb(190, 225, 255, 0.5), blur: 5)
+            ctx.restoreGState()
+        }
+        // body and head with a light rim, so the black stands out against the night sky
+        let body = CGMutablePath()
+        body.addPath(ellipse(CGPoint(x: c.x, y: c.y + 5), 13, 18))
+        body.addPath(circle(CGPoint(x: c.x, y: c.y - 13), 10))
+        fill(body, black, glow: rgb(190, 225, 255, 0.6), blur: 6)
+        fill(ellipse(CGPoint(x: c.x, y: c.y + 8), 9, 13.5), rgb(246, 246, 250))   // belly
+        let face = CGMutablePath()
+        face.addPath(circle(CGPoint(x: c.x - 4, y: c.y - 12), 4.2))
+        face.addPath(circle(CGPoint(x: c.x + 4, y: c.y - 12), 4.2))
+        fill(face, rgb(246, 246, 250))
+        for side in [-1, 1] as [CGFloat] {   // eyes
+            fill(circle(CGPoint(x: c.x + side * 4, y: c.y - 13), 1.7), black)
+        }
+        fill(polygon([CGPoint(x: c.x - 3.5, y: c.y - 10), CGPoint(x: c.x + 3.5, y: c.y - 10), CGPoint(x: c.x, y: c.y - 4.5)]),
+             rgb(255, 150, 30))   // beak
     }
 
-    // circuit
+        // circuit
 
     func chip(_ c: CGPoint) {
         let r = CGRect(x: c.x - 24, y: c.y - 24, width: 48, height: 48)
