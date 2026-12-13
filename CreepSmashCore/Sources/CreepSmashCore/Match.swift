@@ -17,8 +17,11 @@ public final class LocalMatch: Match {
     /// Setup and inputs of the player, for saving the game (see `SavedGame`).
     private(set) var record: SavedGame
 
+    /// - Parameter mapText: an own map's canonical text (`CustomMap.canonicalText`), kept in the saved game
+    ///   so it can be continued even if the map is deleted meanwhile.
     public init(map: GameMap, rules: Rules = .standard, playerName: String,
-                opponents: [Bot.Level] = [.normal], opponentNames: [String]? = nil, seed: UInt64? = nil) {
+                opponents: [Bot.Level] = [.normal], opponentNames: [String]? = nil, seed: UInt64? = nil,
+                mapText: String? = nil) {
         let names = [playerName] + (opponentNames ?? opponents.indices.map { "Computer \($0 + 1)" })
         game = Game(map: map, playerNames: names, rules: rules)
         // With a seed every computer opponent gets its own playing style; without one (tests) all play
@@ -30,7 +33,8 @@ public final class LocalMatch: Match {
         }
         sequences = Array(repeating: 0, count: names.count)
         record = SavedGame(version: NetMessage.simulationVersion, mapID: map.id, rules: rules, playerName: playerName,
-                           opponents: opponents, opponentNames: opponentNames, seed: seed)
+                           opponents: opponents, opponentNames: opponentNames, seed: seed,
+                           mapText: map.isCustom ? mapText : nil)
     }
 
     public func issue(_ command: Command) {

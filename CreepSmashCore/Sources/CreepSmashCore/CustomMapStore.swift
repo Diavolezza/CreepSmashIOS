@@ -68,6 +68,35 @@ public final class CustomMapStore {
 
     public func entries(_ list: List) -> [Entry] { list == .own ? own : friends }
 
+    // MARK: Test games
+
+    /// Ids of the maps with a finished test game. The id is the content address, so any change to a map
+    /// gives it a new id without this mark: an edited map has to be played again before it can be shared.
+    public private(set) var played: Set<String> = []
+    private var playedFile: URL { directory.appendingPathComponent("played.txt") }
+
+    public func isPlayed(_ id: String) -> Bool { played.contains(id) }
+
+    /// Marks a map as played to the end (win or loss) in a test game.
+    public func markPlayed(_ id: String) {
+        guard id.hasPrefix("u:"), !played.contains(id) else { return }
+        played.insert(id)
+        writePlayed()
+    }
+
+    private func writePlayed() {
+        let text = played.sorted().joined(separator: "\n")
+        try? fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+        try? Data(text.utf8).write(to: playedFile, options: .atomic)
+    }
+
+    /// Reads the marks: one id per line; anything that is not an id is skipped.
+    private func loadPlayed() {
+        guard let data = try? Data(contentsOf: playedFile), data.count <= 256 * 1024 else { return }
+        played = Set(String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init)
+            .filter { $0.hasPrefix("u:") && $0.count == 18 })
+    }
+
     /// A map by id, own maps first.
     public func map(id: String) -> CustomMap? {
         (own.first { $0.id == id } ?? friends.first { $0.id == id })?.map
@@ -84,6 +113,7 @@ public final class CustomMapStore {
 
     /// Reads both folders again.
     public func load() {
+        loadPlayed()
         own = read(.own)
         friends = read(.friends)
     }
@@ -167,11 +197,21 @@ public final class CustomMapStore {
     /// Deletes a map from a list; deleting an own map deletes it on the other devices too.
     public func delete(id: String, from list: List) {
         try? fileManager.removeItem(at: file(id, list))
+        if list == .own, played.remove(id) != nil { writePlayed() }
         set(entries(list).filter { $0.id != id }, list)
         if list == .own, let cloud {
             cloud.removeObject(forKey: Self.mapKeyPrefix + id)
             cloud.set(now().timeIntervalSince1970, forKey: Self.deletionKeyPrefix + id)
         }
+    }
+
+    /// Saves an edited own map in place of its earlier version (a new id unless nothing changed) and
+    /// returns the new id. The earlier version is deleted, also on the other devices.
+    @discardableResult
+    public func replace(_ oldID: String?, with map: CustomMap) throws -> String {
+        let id = try save(map, to: .own)
+        if let oldID, oldID != id { delete(id: oldID, from: .own) }
+        return id
     }
 
     private func set(_ entries: [Entry], _ list: List) {

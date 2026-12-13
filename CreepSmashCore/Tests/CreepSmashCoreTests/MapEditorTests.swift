@@ -1,0 +1,231 @@
+import XCTest
+@testable import CreepSmashCore
+
+final class MapEditorTests: XCTestCase {
+    private func p(_ x: Int, _ y: Int) -> GridPoint { GridPoint(x: x, y: y) }
+
+    private func empty() -> MapEditor { MapEditor(map: CustomMap(name: "Test", path: [])) }
+
+    /// Draws a stroke through the given cells as one gesture.
+    private func stroke(_ e: inout MapEditor, _ cells: [GridPoint]) {
+        e.beginStroke()
+        for c in cells { e.drawPath(to: c) }
+        e.endStroke()
+    }
+
+    func testStartMustBeOnTheEdge() {
+        var e = empty()
+        XCTAssertFalse(e.drawPath(to: p(5, 5)))
+        XCTAssertTrue(e.drawPath(to: p(0, 5)))
+        XCTAssertEqual(e.map.path, [p(0, 5)])
+    }
+
+    func testAppendFillsStraightGapsAndIgnoresOthers() {
+        var e = empty()
+        stroke(&e, [p(0, 3), p(4, 3)])
+        XCTAssertEqual(e.map.path, (0...4).map { p($0, 3) })
+        stroke(&e, [p(6, 4)])   // not on a line: ignored
+        XCTAssertEqual(e.map.path.last, p(4, 3))
+        stroke(&e, [p(6, 5)])   // diagonal
+        XCTAssertEqual(e.map.path.suffix(2), [p(5, 4), p(6, 5)])
+    }
+
+    func testDraggingBackRemovesTheLastStep() {
+        var e = empty()
+        stroke(&e, [p(0, 0), p(3, 0), p(2, 0), p(1, 0)])
+        XCTAssertEqual(e.map.path, [p(0, 0), p(1, 0)])
+    }
+
+    func testUndoRedoPerStroke() {
+        var e = empty()
+        stroke(&e, [p(0, 2), p(3, 2)])
+        stroke(&e, [p(3, 5)])
+        XCTAssertEqual(e.map.path.count, 7)
+        e.undo()
+        XCTAssertEqual(e.map.path.count, 4)
+        e.undo()
+        XCTAssertEqual(e.map.path, [])
+        XCTAssertFalse(e.canUndo)
+        e.redo()
+        XCTAssertEqual(e.map.path.count, 4)
+        stroke(&e, [p(4, 2)])   // a new change drops the redo steps
+        XCTAssertFalse(e.canRedo)
+        // A gesture without a change is no undo step.
+        let before = e.canUndo
+        stroke(&e, [p(9, 9)])
+        e.undo()
+        XCTAssertEqual(e.map.path.count, 4)
+        XCTAssertTrue(before)
+    }
+
+    func testCrossingOnlyStraightAcross() {
+        var e = empty()
+        // Down column 5, then from row 4 across to the left and up into column 5 again.
+        stroke(&e, [p(5, 0), p(5, 6), p(8, 6), p(8, 3), p(6, 3)])
+        // Onto the own path at (5,3), going left: allowed …
+        XCTAssertTrue(e.drawPath(to: p(5, 3)))
+        // … but turning there is not.
+        XCTAssertFalse(e.drawPath(to: p(5, 2)))
+        XCTAssertFalse(e.drawPath(to: p(4, 4)))
+        // Straight on is.
+        XCTAssertTrue(e.drawPath(to: p(4, 3)))
+        XCTAssertTrue(e.map.isValid == false)   // too short, but the shape is there
+        XCTAssertTrue(GameMap(unchecked: e.map.path).features.contains(.loops))
+    }
+
+    func testNoTurningOntoThePath() {
+        var e = empty()
+        stroke(&e, [p(0, 5), p(6, 5), p(6, 7), p(3, 7), p(3, 6)])
+        // From (3,6) up onto (3,5): the last step went up, so going up onto the path is straight on – allowed.
+        XCTAssertTrue(e.drawPath(to: p(3, 5)))
+        var f = empty()
+        stroke(&f, [p(0, 5), p(6, 5), p(6, 6), p(4, 6)])
+        // Last step went left; stepping up onto (4,5) would turn onto the path.
+        XCTAssertFalse(f.drawPath(to: p(4, 5)))
+    }
+
+    func testDrawingOverAnObstacleRemovesIt() {
+        var e = empty()
+        e.toggleObstacle(at: p(2, 0), slot: 3)
+        XCTAssertEqual(e.map.decorations[p(2, 0)], 3)
+        stroke(&e, [p(0, 0), p(3, 0)])
+        XCTAssertNil(e.map.decorations[p(2, 0)])
+        XCTAssertFalse(e.toggleObstacle(at: p(1, 0), slot: 1), "no obstacle on the path")
+    }
+
+    func testObstacleToggleAndLimit() {
+        var e = empty()
+        XCTAssertTrue(e.toggleObstacle(at: p(9, 9), slot: 2))
+        XCTAssertTrue(e.toggleObstacle(at: p(9, 9), slot: 4))
+        XCTAssertEqual(e.map.decorations[p(9, 9)], 4)
+        XCTAssertTrue(e.toggleObstacle(at: p(9, 9), slot: 4))
+        XCTAssertNil(e.map.decorations[p(9, 9)])
+        for i in 0..<CustomMap.maxBlocked { e.toggleObstacle(at: p(i % 16, 8 + i / 16), slot: 1) }
+        XCTAssertEqual(e.map.allBlocked.count, CustomMap.maxBlocked)
+        XCTAssertFalse(e.toggleObstacle(at: p(0, 15), slot: 1))
+    }
+
+    func testFastLaneAndBack() {
+        var e = empty()
+        stroke(&e, [p(0, 4), p(9, 4), p(9, 8)])
+        XCTAssertTrue(e.setFastLane(at: p(3, 4), factor: 3))
+        XCTAssertEqual(Array(e.map.path.prefix(5)), [p(0, 4), p(3, 4), p(6, 4), p(9, 4), p(9, 5)])
+        XCTAssertTrue(GameMap(unchecked: e.map.path).features.contains(.fastLanes))
+        // A cell skipped by the lane selects it as well; factor 1 makes it normal again.
+        XCTAssertTrue(e.setFastLane(at: p(4, 4), factor: 1))
+        XCTAssertEqual(Array(e.map.path.prefix(10)), (0...9).map { p($0, 4) })
+        // The vertical run is a run of its own.
+        XCTAssertTrue(e.setFastLane(at: p(9, 6), factor: 2))
+        XCTAssertEqual(Array(e.map.path.suffix(3)), [p(9, 4), p(9, 6), p(9, 8)])
+        XCTAssertFalse(e.setFastLane(at: p(12, 12), factor: 2))
+        XCTAssertFalse(e.setFastLane(at: p(3, 4), factor: 5))
+        e.undo()
+        XCTAssertEqual(e.map.path.count, 10 + 4)
+    }
+
+    func testJump() {
+        var e = empty()
+        stroke(&e, [p(0, 2), p(3, 2)])
+        XCTAssertFalse(e.jump(to: p(3, 6)), "in line: that would be a fast lane")
+        XCTAssertFalse(e.jump(to: p(4, 3)), "neighbour: a normal step")
+        XCTAssertFalse(e.jump(to: p(1, 2)), "on the path")
+        XCTAssertTrue(e.jump(to: p(9, 9)))
+        XCTAssertTrue(GameMap(unchecked: e.map.path).features.contains(.jumps))
+        e.drawPath(to: p(10, 9))
+        XCTAssertEqual(e.map.path.last, p(10, 9))
+        for target in [p(12, 2), p(2, 12), p(14, 14)] { XCTAssertTrue(e.jump(to: target)) }
+        XCTAssertFalse(e.jump(to: p(7, 13)), "at most four jumps")
+    }
+
+    func testEraser() {
+        var e = empty()
+        stroke(&e, [p(0, 1), p(8, 1)])
+        e.setFastLane(at: p(2, 1), factor: 4)   // (0,1) (4,1) (8,1)
+        XCTAssertTrue(e.erase(at: p(6, 1)))
+        XCTAssertEqual(e.map.path, [p(0, 1), p(4, 1)])
+        e.toggleObstacle(at: p(5, 5), slot: 2)
+        XCTAssertTrue(e.erase(at: p(5, 5)))
+        XCTAssertTrue(e.map.decorations.isEmpty)
+        XCTAssertTrue(e.erase(at: p(0, 1)))
+        XCTAssertEqual(e.map.path, [])
+        XCTAssertFalse(e.erase(at: p(9, 9)))
+    }
+
+    func testWorldSwitchKeepsSlotsAndIsUndoable() {
+        var e = MapEditor(map: CustomMap(name: "W", world: .meadow, path: [], decorations: [p(3, 3): 2]))
+        e.setWorld(.space)
+        XCTAssertEqual(e.map.world, .space)
+        XCTAssertEqual(e.map.decorations[p(3, 3)], 2)
+        XCTAssertEqual(e.map.object(at: p(3, 3)), CustomMap.World.space.objects[1])
+        e.undo()
+        XCTAssertEqual(e.map.world, .meadow)
+    }
+
+    func testTowerValuesAndInformation() {
+        var e = MapEditor(map: CustomMap(copying: .rennbahn))
+        let values = e.towerValues()
+        XCTAssertFalse(values.isEmpty)
+        XCTAssertTrue(values.keys.allSatisfy { !e.pathCells.contains($0) })
+        XCTAssertEqual(e.tempo, MapTempo(map: .rennbahn))
+        XCTAssertEqual(e.features, GameMap.rennbahn.features)
+        e.setName("")
+        XCTAssertNil(e.tempo, "invalid: no tempo")
+        XCTAssertEqual(empty().towerValues(), [:])
+    }
+
+    func testPathLengthIsCapped() {
+        var e = empty()
+        e.beginStroke()
+        for row in 0..<16 {
+            let y = row
+            e.drawPath(to: p(row % 2 == 0 ? 15 : 0, y))
+            e.drawPath(to: p(row % 2 == 0 ? 15 : 0, y + 1))
+        }
+        e.endStroke()
+        XCTAssertEqual(e.map.walkLength, CustomMap.walkLengthLimit.upperBound)
+    }
+
+    // MARK: Test games and saved games
+
+    func testPlayedMarkIsTiedToTheContent() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = CustomMapStore(directory: folder)
+        var map = CustomMap(copying: .blue, name: "Mine")
+        let id = try store.save(map, to: .own)
+        XCTAssertFalse(store.isPlayed(id))
+        store.markPlayed(id)
+        XCTAssertTrue(store.isPlayed(id))
+        let reopened = CustomMapStore(directory: folder)
+        reopened.load()
+        XCTAssertTrue(reopened.isPlayed(id))
+        // An edit is a new map without the mark; the old version is gone.
+        map.decorations[GridPoint(x: 0, y: 15)] = 1
+        let edited = try reopened.replace(id, with: map)
+        XCTAssertNotEqual(edited, id)
+        XCTAssertFalse(reopened.isPlayed(edited))
+        XCTAssertNil(reopened.map(id: id))
+        XCTAssertFalse(reopened.isPlayed(id))
+    }
+
+    func testSavedGameOnAnOwnMap() throws {
+        let custom = CustomMap(copying: .canyon, name: "Mine", world: .polar)
+        let map = try custom.gameMap()
+        let match = LocalMatch(map: map, playerName: "P", opponents: [.normal], seed: 7, mapText: custom.canonicalText)
+        match.issue(.buildTower(kind: .basic, cell: GridPoint(x: 2, y: 2)))
+        for _ in 0..<200 { match.advance() }
+        let saved = match.saved
+        let decoded = try JSONDecoder().decode(SavedGame.self, from: JSONEncoder().encode(saved))
+        XCTAssertTrue(decoded.canContinue)
+        XCTAssertEqual(decoded.map?.id, map.id)
+        let restored = try XCTUnwrap(LocalMatch(restoring: decoded))
+        XCTAssertEqual(restored.game.tick, match.game.tick)
+        XCTAssertEqual(restored.game.players[0].towers.count, match.game.players[0].towers.count)
+        // A text that does not fit the id is not used.
+        var damaged = decoded
+        damaged.mapText = CustomMap(copying: .blue, name: "Other").canonicalText
+        XCTAssertFalse(damaged.canContinue)
+        // Built-in maps keep no text.
+        XCTAssertNil(LocalMatch(map: .blue, playerName: "P", mapText: "x").saved.mapText)
+    }
+}
