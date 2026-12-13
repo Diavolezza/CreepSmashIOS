@@ -159,26 +159,26 @@ CreepSmash entstand 2008 in Java als Projekt von zehn Informatik-Studierenden an
 Keine Werbung, keine In-App-Käufe, kein Tracking. Auf Deutsch und Englisch.
 ```
 
-## What's new in version 1.1
+## What's new in version 1.1.14
 
 **What's new** (max. 4000)
 
 ```
-Play online: under Multiplayer › Online you invite friends, find random opponents (2 to 4 people, computers take the free seats) or share a code (iOS 26). After the game: rematch. If you are out while the others still play, you can watch.
+Stronger computers on Hard: they size their defense by the attacker, send big waves (double waves with more than two players) and attack a weakly defended player with everything they have.
 
-Shorter games: income now comes every 8 seconds, a game takes about 11 minutes. Lightning win within 5 minutes.
+On the iPad in landscape with more than two players, the opponent you are watching is now as large as your own board.
 
-Also new: a short introduction at the first start, a clearly visible shot of the Ultimate tower, white at its last level, and a hint when the connection is slow.
+Also new: a click sound for the buttons in the menus, and the pixel font no longer joins letters.
 ```
 
 **Neuerungen** (max. 4000)
 
 ```
-Online spielen: Unter Mehrspieler › Online lädst du Freunde ein, findest zufällige Gegner (2 bis 4 Leute, freie Plätze übernehmen Computer) oder teilst einen Code (iOS 26). Nach dem Spiel: Revanche. Wer raus ist, während die anderen noch spielen, kann zuschauen.
+Stärkere Computer auf „Schwer“: Sie richten ihre Abwehr nach dem Angreifer aus, schicken große Wellen (bei mehr als zwei Spielern Doppelwellen) und greifen einen schwach verteidigten Spieler mit allem an, was sie haben.
 
-Kürzere Spiele: Das Einkommen kommt jetzt alle 8 Sekunden, ein Spiel dauert etwa 11 Minuten. Blitzsieg in höchstens 5 Minuten.
+Auf dem iPad im Querformat mit mehr als zwei Spielern ist der Gegner, den du gerade siehst, jetzt so groß wie dein eigenes Spielfeld.
 
-Außerdem neu: eine kurze Einführung beim ersten Start, ein gut sichtbarer Schuss des Ultimate-Turms, der in der letzten Stufe weiß wird, und ein Hinweis bei langsamer Verbindung.
+Außerdem neu: ein Klickgeräusch für die Tasten in den Menüs, und die Pixelschrift verbindet keine Buchstaben mehr.
 ```
 
 ## Notes for App Review
