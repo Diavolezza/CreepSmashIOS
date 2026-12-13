@@ -34,7 +34,7 @@ extension SavedGame {
 
     /// One line for the menu: map, difficulty, opponents and game time.
     var caption: String {
-        let map = GameMap.named(mapID).map { L(key: $0.name) } ?? mapID
+        let map = self.map.map { $0.isCustom ? $0.name : L(key: $0.name) } ?? mapID
         let count = opponents.count == 1 ? L("1 opponent") : L("\(opponents.count) opponents")
         let time = GameScreen.duration(ticks: max(0, tick - rules.startTick), rules: rules)
         return [map, (opponents.first ?? .normal).label, count, time].joined(separator: " · ")

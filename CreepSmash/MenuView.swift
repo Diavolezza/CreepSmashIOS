@@ -17,6 +17,10 @@ struct MenuView: View {
     let matchmaker: Matchmaker
     let onStart: () -> Void
     let onResume: () -> Void
+    /// Test game on an own map from the map workshop.
+    var onTestGame: (CustomMap) -> Void = { _ in }
+    /// The map workshop (also opened by the app after a test game).
+    @Binding var showWorkshop: Bool
     /// An interrupted game against the computer that can be continued.
     @State private var savedGame = SavedGameStore.load()
     @State private var showRules = false
@@ -33,7 +37,7 @@ struct MenuView: View {
 
     var body: some View {
         ZStack {
-            RetroBackground(paused: showSetup || showRecords || showMultiplayer)
+            RetroBackground(paused: showSetup || showRecords || showMultiplayer || showWorkshop)
             VStack(spacing: Theme.s(0)) {
                 Spacer(minLength: 8)
                 Image("logo")
@@ -75,6 +79,11 @@ struct MenuView: View {
                 cornerButton(L("Credits"), action: { showCredits = true }) {
                     Image(systemName: "info").foregroundStyle(Theme.text)
                 }
+                if Features.customMaps {
+                    cornerButton(L("Map workshop"), action: { withoutSliding { showWorkshop = true } }) {
+                        Image(systemName: "square.grid.3x3.fill").foregroundStyle(Theme.green)
+                    }
+                }
             }
             .padding(.top, Theme.s(12))
             .padding(.leading, Theme.s(20))
@@ -90,6 +99,13 @@ struct MenuView: View {
             .padding(.trailing, Theme.s(20))
         }
         .fullScreenCover(isPresented: $showRecords) { HallOfFameView() }
+        .fullScreenCover(isPresented: $showWorkshop) {
+            MapWorkshopView { map in
+                withoutSliding { showWorkshop = false }
+                // After the pages have closed: the game replaces the menu.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { onTestGame(map) }
+            }
+        }
         .sheet(isPresented: $showRules) { RulesView() }
         .fullScreenCover(isPresented: $showTour) { TourView() }
         .sheet(isPresented: $showCredits) { CreditsView() }
@@ -100,6 +116,8 @@ struct MenuView: View {
             if arguments.contains("-setup") { showSetup = true }
             if arguments.contains("-rules") { showRules = true }
             if arguments.contains("-options") { showOptions = true }
+            // "-workshop" (screenshots): the map workshop.
+            if Features.customMaps, arguments.contains("-workshop") { showWorkshop = true }
             // First start: the short introduction ("-tour" shows it again, for screenshots).
             if arguments.contains("-tour")
                 || (!UserDefaults.standard.bool(forKey: TourView.seenKey) && !TourView.suppressedByLaunchArguments) {
@@ -217,7 +235,26 @@ struct SetupView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .onAppear {
-            if GameMap.named(mapID) == nil { mapID = GameMap.all[0].id }
+            if CustomMapLibrary.anyMap(id: mapID) == nil { mapID = GameMap.all[0].id }
+            if CustomMapLibrary.store.own.contains(where: { $0.id == mapID }) { source = .own }
+            if CustomMapLibrary.store.friends.contains(where: { $0.id == mapID }) { source = .friends }
+            #if DEBUG
+            if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-setupSource"),
+               i + 1 < ProcessInfo.processInfo.arguments.count,
+               let given = MapSource(rawValue: ProcessInfo.processInfo.arguments[i + 1]) { source = given }
+            #endif
+        }
+    }
+
+    /// Where the maps of the choice come from (own maps only with the feature switch).
+    enum MapSource: String, CaseIterable { case builtIn, own, friends }
+    @State private var source: MapSource = .builtIn
+
+    private var shownMaps: [GameMap] {
+        switch source {
+        case .builtIn: GameMap.all
+        case .own: CustomMapLibrary.playableMaps(.own)
+        case .friends: CustomMapLibrary.playableMaps(.friends)
         }
     }
 
@@ -226,10 +263,25 @@ struct SetupView: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: Theme.s(14)) {
                 PageHeader(L("New game vs computer"), onBack: onCancel)
+                if Features.customMaps {
+                    Picker(L("Maps"), selection: $source) {
+                        Text(L("Built-in")).tag(MapSource.builtIn)
+                        Text(L("Own")).tag(MapSource.own)
+                        Text(L("From friends")).tag(MapSource.friends)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(maxWidth: Theme.s(420))
+                }
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Theme.s(14)) {
-                            ForEach(GameMap.all, id: \.id) { map in
+                            if shownMaps.isEmpty {
+                                Text(source == .own ? L("No playable own maps yet – draw one in the map workshop.")
+                                                    : L("No maps from friends yet."))
+                                    .font(Theme.mono(14)).foregroundStyle(.gray)
+                                    .frame(height: cardSize)
+                            }
+                            ForEach(shownMaps, id: \.id) { map in
                                 MapCard(map: map, selected: map.id == mapID, size: cardSize)
                                     .id(map.id)
                                     .onTapGesture { mapID = map.id }
@@ -298,7 +350,7 @@ struct MapCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: Theme.s(6)))
                 .overlay(RoundedRectangle(cornerRadius: Theme.s(6))
                     .stroke(selected ? Theme.green : Color.gray.opacity(0.4), lineWidth: selected ? 3 : 1))
-            Text(L(key: map.name))
+            Text(verbatim: map.isCustom ? map.name : L(key: map.name))
                 .font(Theme.mono(13, .bold))
                 .foregroundStyle(selected ? Theme.green : Theme.text)
             if size >= 120 {
@@ -309,6 +361,11 @@ struct MapCard: View {
                 Text(verbatim: map.features.isEmpty ? " " : map.features.map(\.label).joined(separator: " · "))
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.gold)
+                if Features.customMaps {
+                    Text(CustomMapLibrary.tempo(of: map).caption)
+                        .font(Theme.mono(10))
+                        .foregroundStyle(Theme.text.opacity(0.7))
+                }
             }
         }
         .contentShape(Rectangle())

@@ -154,6 +154,9 @@ final class GameController {
     /// 0...1 between the previous and the current tick.
     var interpolation: Double { min(1, accumulator / tickDuration) }
 
+    /// The own map of a test game from the map workshop (nil: a normal game). A test game played to the
+    /// end, won or lost, marks the map as played; it is never saved for later.
+    @ObservationIgnored var testMap: CustomMap?
     /// Statistics of this game for the record; nil for games that do not count (demo with autopilot).
     @ObservationIgnored private var stats: GameStats?
     /// Kind of game for the record (nil: does not count).
@@ -235,7 +238,8 @@ final class GameController {
 
     /// A game against the computer can be continued later; not demo games, not finished ones.
     var canSave: Bool {
-        match is LocalMatch && stats != nil && autopilot == nil && !recorded && !game.isFinished && !game.players[me].isDead
+        match is LocalMatch && stats != nil && autopilot == nil && testMap == nil && !recorded && !game.isFinished
+            && !game.players[me].isDead
     }
 
     func save() {
@@ -254,6 +258,7 @@ final class GameController {
         guard !recorded, stats != nil else { return }
         let board = game.players[me]
         guard game.isFinished || board.isDead else { return }
+        if let testMap { CustomMapLibrary.store.markPlayed(testMap.id) }
         record(won: game.winner == me && !board.isDead)
     }
 
@@ -267,6 +272,8 @@ final class GameController {
         let summary = stats.summary(game: game, won: won, opponentName: opponentName,
                                     playerNames: game.players.indices.map(displayName))
         self.summary = summary
+        // Games on own maps count for nothing: no records, achievements or leaderboards.
+        guard !game.map.isCustom else { return }
         outcome = ProgressStore.shared.add(summary, playerName: playerName)
         GameCenter.shared.report(summary, record: ProgressStore.shared.record)
     }

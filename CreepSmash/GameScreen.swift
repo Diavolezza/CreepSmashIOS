@@ -34,7 +34,7 @@ struct GameScreen: View {
         .overlay {
             // Watching: no result panel until the game is over for everybody.
             if case let .finished(rank) = controller.hud.phase, !(controller.spectating && !controller.game.isFinished) {
-                finishedOverlay(rank: rank)
+                if controller.testMap != nil { testFinishedOverlay(won: rank == 1) } else { finishedOverlay(rank: rank) }
             }
         }
         .overlay(alignment: .bottom) { if controller.spectating && !controller.game.isFinished { spectatorBar } }
@@ -591,6 +591,36 @@ struct GameScreen: View {
             .padding(Theme.s(22))
             .background(RoundedRectangle(cornerRadius: Theme.s(12)).fill(Color.black.opacity(0.82)))
             .overlay(RoundedRectangle(cornerRadius: Theme.s(12)).stroke(won ? Theme.green : Theme.warning, lineWidth: Theme.s(1.5)))
+        }
+    }
+
+    /// End of a test game from the map workshop: the map is now marked as played (won or lost).
+    private func testFinishedOverlay(won: Bool) -> some View {
+        ZStack {
+            Color.black.opacity(0.35).ignoresSafeArea()
+            VStack(spacing: Theme.s(14)) {
+                Text(L("Test game over")).font(Theme.pixel(20)).foregroundStyle(Theme.green)
+                Text(won ? L("You won. How it ends doesn't matter: the map has been played and can now be shared.")
+                         : L("You lost. How it ends doesn't matter: the map has been played and can now be shared."))
+                    .font(Theme.mono(14)).foregroundStyle(Theme.text)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: Theme.s(440))
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: Theme.s(14)) {
+                    // "Play with friends" comes with multiplayer on own maps (a later step).
+                    Button(L("Share as file")) {}
+                        .buttonStyle(MenuButtonStyle(color: Theme.gold, minWidth: Theme.s(200), shrinks: false))
+                        .disabled(true)
+                        .opacity(0.45)
+                        .accessibilityHint(L("Sharing comes in a later version"))
+                    Button(L("Keep editing")) { exit() }
+                        .buttonStyle(MenuButtonStyle(minWidth: Theme.s(200), shrinks: false))
+                }
+                Text(L("Sharing comes in a later version")).font(Theme.mono(11)).foregroundStyle(.gray)
+            }
+            .padding(Theme.s(24))
+            .background(RoundedRectangle(cornerRadius: Theme.s(12)).fill(Color.black.opacity(0.85)))
+            .overlay(RoundedRectangle(cornerRadius: Theme.s(12)).stroke(Theme.green, lineWidth: Theme.s(1.5)))
         }
     }
 

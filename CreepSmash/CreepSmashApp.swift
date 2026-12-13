@@ -59,6 +59,8 @@ struct RootView: View {
     @State private var showMultiplayer = false
     @State private var showRecords = false
     @State private var showReport = false
+    /// The map workshop on the start screen (own maps).
+    @State private var showWorkshop = false
     @State private var handledLaunchArguments = false
     /// Continuing a saved game: share of it replayed so far (nil = not loading).
     @State private var resumeProgress: Double?
@@ -91,11 +93,20 @@ struct RootView: View {
             if let controller {
                 GameScreen(controller: controller,
                            onRestart: { startGame() },
-                           onExit: { self.controller = nil })
+                           onExit: {
+                               // From a test game back to the editor of that map.
+                               if let map = controller.testMap {
+                                   WorkshopRoute.shared.reopenWithMap = map.id
+                                   // A page cannot open while the menu is still taking the game's place.
+                                   DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { withoutSliding { showWorkshop = true } }
+                               }
+                               self.controller = nil
+                           })
                     .id(ObjectIdentifier(controller))
             } else {
                 MenuView(level: $level, mapID: $mapID, playerName: $playerName, showMultiplayer: $showMultiplayer,
-                         matchmaker: matchmaker, onStart: { startGame() }, onResume: { resumeGame() })
+                         matchmaker: matchmaker, onStart: { startGame() }, onResume: { resumeGame() },
+                         onTestGame: { startTestGame($0) }, showWorkshop: $showWorkshop)
                     .overlay { if let resumeProgress { loadingOverlay(resumeProgress) } }
             }
         }
@@ -137,6 +148,7 @@ struct RootView: View {
     /// Continues the saved game: replays it in the background (a few seconds for a long game), then shows it paused.
     private func resumeGame() {
         guard resumeProgress == nil, let saved = SavedGameStore.load() else { return }
+        if let text = saved.mapText, let custom = try? CustomMap.parse(text) { CustomMapLibrary.register(custom) }
         let mode = saved.mode
         resumeProgress = 0
         Task.detached(priority: .userInitiated) {
@@ -177,7 +189,7 @@ struct RootView: View {
         controller?.stop()
         // A new game against the computer replaces an interrupted one.
         if !demo { SavedGameStore.clear() }
-        var map = GameMap.named(mapID) ?? .blue
+        var map = CustomMapLibrary.anyMap(id: mapID) ?? .blue
         #if DEBUG
         if let custom = CustomMapLibrary.debugMap(copying: map, arguments: ProcessInfo.processInfo.arguments) { map = custom }
         #endif
@@ -191,7 +203,8 @@ struct RootView: View {
         }
         let match = LocalMatch(map: map, playerName: displayName, opponents: Array(repeating: level, count: count),
                                opponentNames: names,
-                               seed: UInt64.random(in: 1...UInt64.max))
+                               seed: UInt64.random(in: 1...UInt64.max),
+                               mapText: map.isCustom ? CustomMapLibrary.customMap(for: map).canonicalText : nil)
         // Demo games (autopilot) do not count for statistics and achievements.
         let mode: GameMode = count == 1 ? .computer(level) : .computerGroup(level, opponents: count)
         let controller = GameController(match: match, mode: demo ? nil : mode)
@@ -215,6 +228,20 @@ struct RootView: View {
                 controller.selection = .tower(id: tower.id)
             }
         }
+        self.controller = controller
+    }
+
+    /// Test game from the map workshop: against one computer (Normal) on the own map; it counts for nothing
+    /// and is not saved, and when it ends the map is marked as played.
+    private func startTestGame(_ custom: CustomMap) {
+        guard let map = try? custom.gameMap() else { return }
+        controller?.stop()
+        CustomMapLibrary.register(custom)
+        let match = LocalMatch(map: map, playerName: displayName, opponents: [.normal],
+                               opponentNames: ["Computer · " + Bot.Level.normal.label],
+                               seed: UInt64.random(in: 1...UInt64.max), mapText: custom.canonicalText)
+        let controller = GameController(match: match, mode: .computer(.normal))
+        controller.testMap = custom
         self.controller = controller
     }
 
@@ -357,6 +384,19 @@ struct RootView: View {
         if let id = value(after: "-map"), GameMap.named(id) != nil { mapID = id }
         if args.contains("-records") { showRecords = true }
         if args.contains("-report") { showReport = true }
+        #if DEBUG
+        // "-testGameDemo" (screenshots): a test game on the first playable own map, played by the autopilot
+        // until it is over, then the end panel of a test game.
+        if args.contains("-testGameDemo"), let entry = CustomMapLibrary.store.own.first(where: \.isValid) {
+            startTestGame(entry.map)
+            if let controller {
+                controller.autopilot = Bot(player: controller.me, level: .easy, map: controller.game.map)
+                controller.fastForward(ticks: 40_000)
+                controller.autopilot = nil
+            }
+            return
+        }
+        #endif
         if args.contains("-demo") {
             startGame(demo: true)
         } else if args.contains("-play") {

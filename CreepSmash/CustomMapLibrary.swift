@@ -30,12 +30,68 @@ enum CustomMapLibrary {
     static func prepare() {
         guard Features.customMaps else { return }
         _ = store
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-sampleCustomMaps") { addSampleMaps() }
+        #endif
     }
+
+    #if DEBUG
+    /// "-sampleCustomMaps" (screenshots): three own maps – one played, one not yet, one draft.
+    private static func addSampleMaps() {
+        func decorated(_ base: GameMap, _ name: String, _ world: CustomMap.World, _ count: Int) -> CustomMap {
+            var map = CustomMap(copying: base, name: name, world: world)
+            let free = (0..<(Board.cells * Board.cells)).map { GridPoint(x: $0 % Board.cells, y: $0 / Board.cells) }
+                .filter(base.isBuildable)
+            for k in 0..<count where free.count > 60 { map.decorations[free[(k * 53 + 7) % free.count]] = k % 4 + 1 }
+            return map
+        }
+        let draft = CustomMap(name: "Riff (Entwurf)", world: .ocean,
+                              path: (0...9).map { GridPoint(x: $0, y: 7) } + (8...12).map { GridPoint(x: 9, y: $0) },
+                              decorations: [GridPoint(x: 3, y: 3): 1, GridPoint(x: 12, y: 4): 2, GridPoint(x: 5, y: 11): 4])
+        _ = try? store.save(draft, to: .own)
+        _ = try? store.save(decorated(.wurmloch, "Sternensprung", .space, 8), to: .own)
+        let played = decorated(.rennbahn, "Eisrunde", .polar, 10)
+        if let id = try? store.save(played, to: .own) { store.markPlayed(id) }
+    }
+    #endif
 
     /// The own map for a game map with an own-map id; a map not in the store (should not happen) is drawn
     /// as it is, in the default world.
     static func customMap(for map: GameMap) -> CustomMap {
-        store.map(id: map.id) ?? CustomMap(copying: map)
+        store.map(id: map.id) ?? known[map.id] ?? CustomMap(copying: map)
+    }
+
+    /// Own maps not in the store, e.g. of a continued game whose map was deleted meanwhile.
+    private static var known: [String: CustomMap] = [:]
+
+    static func register(_ map: CustomMap) {
+        known[map.id] = map
+    }
+
+    /// A valid own or friend's map as a game map, nil if there is none with that id.
+    static func gameMap(id: String) -> GameMap? {
+        guard Features.customMaps, id.hasPrefix("u:"), let map = store.map(id: id) ?? known[id] else { return nil }
+        return try? map.gameMap()
+    }
+
+    /// The game map for a map id: built-in, or (with the feature switch on) an own or friend's map.
+    static func anyMap(id: String) -> GameMap? {
+        GameMap.named(id) ?? gameMap(id: id)
+    }
+
+    private static var tempos: [String: MapTempo] = [:]
+
+    /// The tempo of a map (computed once per map, a few milliseconds).
+    static func tempo(of map: GameMap) -> MapTempo {
+        if let tempo = tempos[map.id] { return tempo }
+        let tempo = MapTempo(map: map)
+        tempos[map.id] = tempo
+        return tempo
+    }
+
+    /// A draft drawn in the editor, in `size` pixels; not cached (it changes with every stroke).
+    nonisolated static func draftImage(_ map: CustomMap, size: Int) -> UIImage? {
+        MapRenderer.render(map, size: size).map { UIImage(cgImage: $0) }
     }
 
     private static var images: [String: UIImage] = [:]
@@ -59,6 +115,12 @@ enum CustomMapLibrary {
         let result = image?.preparingForDisplay() ?? image ?? UIImage()
         images[key] = result
         return result
+    }
+
+    /// Valid maps of a list as game maps (for the map choice of a game).
+    static func playableMaps(_ list: CustomMapStore.List) -> [GameMap] {
+        guard Features.customMaps else { return [] }
+        return store.entries(list).filter(\.isValid).compactMap { try? $0.map.gameMap() }
     }
 
     #if DEBUG
