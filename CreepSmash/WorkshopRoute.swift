@@ -34,7 +34,7 @@ extension CustomMap.World {
         case .ocean: L("Ocean")
         case .volcano: L("Volcano")
         case .polar: L("Polar")
-        case .circuit: L("Circuit board")
+        case .circuit: L("Hardware")
         }
     }
 
