@@ -46,16 +46,7 @@ public struct GameMap: Sendable {
         self.blocked = blocked
         // Some maps skip cells on straight sections (creeps are faster there).
         // The skipped cells still belong to the path and cannot be built on.
-        var cells = Set(path)
-        for (a, b) in zip(path, path.dropFirst()) where a.x == b.x || a.y == b.y {
-            let dx = (b.x - a.x).signum(), dy = (b.y - a.y).signum()
-            var c = a
-            while c != b {
-                c = GridPoint(x: c.x + dx, y: c.y + dy)
-                cells.insert(c)
-            }
-        }
-        self.pathCells = cells
+        self.pathCells = GameMap.pathCells(of: path)
     }
 
     /// Length of the path in cells.

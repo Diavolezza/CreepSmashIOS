@@ -1,0 +1,350 @@
+import CryptoKit
+import Foundation
+
+/// A map made by a player: shareable as plain UTF-8 text, checked completely before the game uses it.
+///
+/// The text extends the format of `GameMap.parse`, so that parser reads the same path and blocked cells
+/// (it takes the extra lines for comments):
+///
+///     #!creepsmash-map 1          format version, required
+///     #!name Annas Wiese          map name (rest of the line)
+///     #!theme neon                colour theme; unknown → default theme
+///     0,3                         path point, in walking order (as in GameMap)
+///     5;5                         blocked cell (as in GameMap)
+///     #!deco tree 7;2             decoration on a cell; the cell is blocked
+///     # …                         comment
+///
+/// Metadata lines start with `#!`, so older parsers skip them. A decoration is also written as a plain
+/// `x;y` line in the canonical text, so `GameMap.parse` blocks the same cells. Unknown lines and unknown
+/// `#!` keys are ignored; a decoration of an unknown kind leaves its cell a plain blocked cell (if it has
+/// an `x;y` line). Wrong values in known lines (path points, blocked cells, version) reject the whole text.
+/// Of repeated `#!name`, `#!theme` or `#!deco` lines for the same cell, the first one counts.
+public struct CustomMap: Equatable, Sendable {
+    /// The format version this app writes and reads.
+    public static let formatVersion = 1
+    /// Texts above this size are not even read (protection against huge input). The validation rule `size`
+    /// is stricter.
+    public static let maxReadBytes = 64 * 1024
+    /// First line of every map file (followed by the format version).
+    static let header = "#!creepsmash-map"
+
+    public enum Theme: String, CaseIterable, Sendable {
+        case wiese, neon, vulkan, polar
+        public static let `default` = Theme.wiese
+    }
+
+    /// Fixed set of decoration objects. A decoration cell is a blocked cell with a look.
+    public enum Decoration: String, CaseIterable, Sendable {
+        case tree, stone, crater, bush
+    }
+
+    public var name: String
+    public var theme: Theme
+    /// Path points in walking order (as `GameMap.path`).
+    public var path: [GridPoint]
+    /// Blocked cells without a decoration.
+    public var blocked: Set<GridPoint>
+    /// Decorated cells (blocked as well).
+    public var decorations: [GridPoint: Decoration]
+    /// Size of the text this map was read from (0 if built in code); see validation rule `size`.
+    public var sourceByteCount: Int
+
+    public init(name: String, theme: Theme = .default, path: [GridPoint], blocked: Set<GridPoint> = [],
+                decorations: [GridPoint: Decoration] = [:]) {
+        self.name = CustomMap.normalizedName(name)
+        self.theme = theme
+        self.path = path
+        self.decorations = decorations
+        self.blocked = blocked.subtracting(decorations.keys)
+        self.sourceByteCount = 0
+    }
+
+    /// A copy of a built-in map as the start of an own one (the editor's "copy of a built-in map").
+    public init(copying map: GameMap, name: String? = nil, theme: Theme = .default) {
+        self.init(name: name ?? map.name, theme: theme, path: map.path, blocked: map.blocked)
+    }
+
+    /// All cells nobody can build on apart from the path: plain blocked cells and decorations.
+    public var allBlocked: Set<GridPoint> { blocked.union(decorations.keys) }
+
+    /// How long a creep walks, in path segments (as `GameMap.walkLength`).
+    public var walkLength: Int { max(0, path.count - 1) }
+
+    // MARK: - Reading
+
+    public static func parse(_ text: String) throws -> CustomMap {
+        let size = text.utf8.count
+        guard size <= maxReadBytes else { throw CustomMapError.tooLarge(size) }
+        var version: Int?
+        var name: String?
+        var theme: Theme?
+        var path: [GridPoint] = []
+        var blocked: Set<GridPoint> = []
+        var decorations: [GridPoint: Decoration] = [:]
+        // Swift splits "\r\n" as one character, so split on both kinds of line end.
+        let lines = text.split(omittingEmptySubsequences: false) { $0 == "\n" || $0 == "\r\n" || $0 == "\r" }
+        for (index, raw) in lines.enumerated() {
+            let line = raw.trimmed(" \t\r")
+            let number = index + 1
+            if line.hasPrefix("#!") {
+                let body = line.dropFirst(2)
+                let key = body.prefix { $0 != " " && $0 != "\t" }
+                let value = body.dropFirst(key.count).trimmed(" \t")
+                switch key {
+                case header.dropFirst(2):
+                    guard version == nil else { continue }
+                    guard let v = Int(value), v >= 1 else { throw CustomMapError.invalidLine(number, excerpt(line)) }
+                    guard v <= formatVersion else { throw CustomMapError.newerFormat(v) }
+                    version = v
+                case "name":
+                    if name == nil { name = value }
+                case "theme":
+                    if theme == nil { theme = Theme(rawValue: value.lowercased()) ?? .default }
+                case "deco":
+                    let parts = value.split(whereSeparator: { $0 == " " || $0 == "\t" })
+                    guard parts.count == 2 else { throw CustomMapError.invalidLine(number, excerpt(line)) }
+                    let cell = try point(String(parts[1]), separator: ";", lineNumber: number, line: line)
+                    // Unknown kind (from a newer app): the cell stays a plain blocked cell if it has an x;y line.
+                    if let kind = Decoration(rawValue: parts[0].lowercased()), decorations[cell] == nil {
+                        decorations[cell] = kind
+                    }
+                default:
+                    continue   // unknown key: from a newer format revision, or a comment like "#!!!"
+                }
+                continue
+            }
+            if line.isEmpty || line.hasPrefix("#") { continue }
+            let lower = line.lowercased()
+            // The same decisions as GameMap.parse, so both read the same cells.
+            if lower.hasSuffix(".jpg") || lower.hasSuffix(".png") || lower.hasSuffix(".bmp") {
+                continue   // background image of the original format; own maps use a theme
+            } else if line.contains(",") {
+                path.append(try point(line, separator: ",", lineNumber: number, line: line))
+            } else if line.contains(";") {
+                blocked.insert(try point(line, separator: ";", lineNumber: number, line: line))
+            }
+        }
+        guard version != nil else { throw CustomMapError.missingHeader }
+        var map = CustomMap(name: name ?? "", theme: theme ?? .default, path: path, blocked: blocked,
+                            decorations: decorations)
+        map.sourceByteCount = size
+        return map
+    }
+
+    /// Coordinates beyond this are refused while reading (the validation rule allows 0…15): keeps all
+    /// later arithmetic small, whatever the text says.
+    static let readableCoordinates = -999...999
+
+    private static func point(_ text: String, separator: Character, lineNumber: Int, line: String) throws -> GridPoint {
+        let parts = text.split(separator: separator, omittingEmptySubsequences: false).map { $0.trimmed(" \t") }
+        guard parts.count == 2, let x = Int(parts[0]), let y = Int(parts[1]),
+              readableCoordinates.contains(x), readableCoordinates.contains(y) else {
+            throw CustomMapError.invalidLine(lineNumber, excerpt(line))
+        }
+        return GridPoint(x: x, y: y)
+    }
+
+    /// The start of a refused line, for the error message (a refused line can be 64 KB long).
+    private static func excerpt(_ line: String) -> String { String(line.prefix(40)) }
+
+    /// Control characters (line breaks, tab, NUL …) and line/paragraph separators: not allowed in a name.
+    /// Format characters such as the zero-width joiner of emoji stay allowed.
+    static func breaksLine(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.properties.generalCategory {
+        case .control, .lineSeparator, .paragraphSeparator: return true
+        default: return false
+        }
+    }
+
+    /// Names are compared and hashed in Unicode NFC, so "é" typed in two ways gives the same map id.
+    static func normalizedName(_ name: String) -> String {
+        name.precomposedStringWithCanonicalMapping.trimmed(" \t")
+    }
+
+    // MARK: - Writing
+
+    /// The canonical text: always the same text for the same map (fixed order of lines, cells sorted by
+    /// row, then column; the path in walking order). This text is shared and hashed for the id.
+    public var canonicalText: String {
+        var out = "\(Self.header) \(Self.formatVersion)\n"
+        // Never a line break or another control character in the name line, so the text stays readable
+        // even for a map that fails validation.
+        var line = String.UnicodeScalarView()
+        line.append(contentsOf: name.unicodeScalars.filter { !Self.breaksLine($0) })
+        out += "#!name \(String(line))\n"
+        out += "#!theme \(theme.rawValue)\n"
+        out += "# path\n"
+        for p in path { out += "\(p.x),\(p.y)\n" }
+        let cells = Self.sorted(allBlocked)
+        if !cells.isEmpty {
+            out += "# blocked cells\n"
+            for c in cells { out += "\(c.x);\(c.y)\n" }
+        }
+        let decorated = Self.sorted(Set(decorations.keys))
+        if !decorated.isEmpty {
+            out += "# decorations\n"
+            for c in decorated { out += "#!deco \(decorations[c]!.rawValue) \(c.x);\(c.y)\n" }
+        }
+        return out
+    }
+
+    private static func sorted(_ cells: Set<GridPoint>) -> [GridPoint] {
+        cells.sorted { ($0.y, $0.x) < ($1.y, $1.x) }
+    }
+
+    /// Content address: "u:" and the first 16 hex characters of SHA-256 over the canonical text (UTF-8).
+    /// The same on every device; built-in map ids never start with "u:".
+    public var id: String {
+        let digest = SHA256.hash(data: Data(canonicalText.utf8))
+        return "u:" + digest.prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
+    // MARK: - Validation
+
+    public enum Rule: String, CaseIterable, Sendable {
+        /// Text size in bytes (the larger of the text read and the canonical text).
+        case size
+        /// Path points, blocked and decorated cells outside 0…15 (actual = how many).
+        case coordinates
+        /// The path starts on the edge of the board (actual 1 = yes).
+        case startOnEdge
+        /// Path segments (as `GameMap.walkLength`).
+        case walkLength
+        /// Steps that are none of: one cell straight or diagonal, a straight fast lane of 2…4 cells, a jump
+        /// (actual = how many). A step to the same cell is not allowed either.
+        case steps
+        /// Jumps: steps neither straight nor one cell diagonal (as `MapFeature.jumps`).
+        case jumps
+        /// Blocked and decorated cells together.
+        case blockedCount
+        /// Blocked or decorated cells on the path, fast-lane cells included (actual = how many).
+        case blockedOffPath
+        /// Free cells within tower range (50 px) of a path point, the same measure as the computer's cell scoring.
+        case buildableCells
+        /// Name length in characters; empty, too long, or with a line break / control character fails.
+        case name
+    }
+
+    public struct RuleResult: Equatable, Sendable {
+        public let rule: Rule
+        public let passed: Bool
+        public let actual: Int
+        public let limit: ClosedRange<Int>
+    }
+
+    public static let maxBytes = 8 * 1024
+    public static let walkLengthLimit = 30...100
+    public static let fastLaneFactors = 2...4
+    public static let maxJumps = 4
+    public static let maxBlocked = 40
+    public static let minBuildableCells = 40
+    /// Tower range used for the `buildableCells` rule, in pixels.
+    public static let buildRange = 50
+
+    /// The result of every rule, in the order of `Rule.allCases` (for the editor's traffic light).
+    public func validate() -> [RuleResult] {
+        var results: [RuleResult] = []
+        func add(_ rule: Rule, _ actual: Int, _ limit: ClosedRange<Int>, passed: Bool? = nil) {
+            results.append(RuleResult(rule: rule, passed: passed ?? limit.contains(actual), actual: actual, limit: limit))
+        }
+        let canonical = canonicalText
+        add(.size, max(sourceByteCount, canonical.utf8.count), 0...Self.maxBytes)
+
+        let inside = { (c: GridPoint) in (0..<Board.cells).contains(c.x) && (0..<Board.cells).contains(c.y) }
+        let blockedCells = allBlocked
+        add(.coordinates, path.filter { !inside($0) }.count + blockedCells.filter { !inside($0) }.count, 0...0)
+
+        let last = Board.cells - 1
+        let onEdge = path.first.map { inside($0) && ($0.x == 0 || $0.y == 0 || $0.x == last || $0.y == last) } ?? false
+        add(.startOnEdge, onEdge ? 1 : 0, 1...1)
+        add(.walkLength, walkLength, Self.walkLengthLimit)
+
+        var badSteps = 0, jumps = 0
+        for (a, b) in zip(path, path.dropFirst()) {
+            let dx = abs(b.x - a.x), dy = abs(b.y - a.y)
+            if dx == 0 && dy == 0 {
+                badSteps += 1
+            } else if dx == 0 || dy == 0 {
+                if dx + dy > Self.fastLaneFactors.upperBound { badSteps += 1 }
+            } else if !(dx == 1 && dy == 1) {
+                jumps += 1
+            }
+        }
+        add(.steps, badSteps, 0...0)
+        add(.jumps, jumps, 0...Self.maxJumps)
+        add(.blockedCount, blockedCells.count, 0...Self.maxBlocked)
+
+        let cells = GameMap.pathCells(of: path, within: inside)
+        add(.blockedOffPath, blockedCells.intersection(cells).count, 0...0)
+
+        var buildable = 0
+        let range = Self.buildRange * Board.milli
+        let points = path.filter(inside)
+        for y in 0..<Board.cells {
+            for x in 0..<Board.cells {
+                let cell = GridPoint(x: x, y: y)
+                guard !cells.contains(cell), !blockedCells.contains(cell) else { continue }
+                if GameMap.isInRange(cell, of: points, range: range) { buildable += 1 }
+            }
+        }
+        add(.buildableCells, buildable, Self.minBuildableCells...(Board.cells * Board.cells))
+
+        let clean = !name.unicodeScalars.contains(where: Self.breaksLine)
+        let length = name.count
+        add(.name, length, 1...MatchSetup.maxNameLength, passed: clean && (1...MatchSetup.maxNameLength).contains(length))
+        return results
+    }
+
+    /// All rules pass.
+    public var isValid: Bool { validate().allSatisfy(\.passed) }
+
+    /// The map for the simulation: id is the content address, blocked cells include the decorations.
+    /// Only for a valid map; otherwise throws `CustomMapError.invalid` with the failed rules.
+    public func gameMap() throws -> GameMap {
+        let failed = validate().filter { !$0.passed }.map(\.rule)
+        guard failed.isEmpty else { throw CustomMapError.invalid(failed) }
+        return try GameMap(id: id, name: name, imageName: "", path: path, blocked: allBlocked)
+    }
+}
+
+public enum CustomMapError: Error, Equatable, Sendable {
+    /// The text is larger than `CustomMap.maxReadBytes` and was not read.
+    case tooLarge(Int)
+    /// No `#!creepsmash-map` line: not a map file.
+    case missingHeader
+    /// Made by a newer app ("newer app needed").
+    case newerFormat(Int)
+    /// A known line with a wrong value (line number, start of the line).
+    case invalidLine(Int, String)
+    /// Rules that failed (`gameMap()`).
+    case invalid([CustomMap.Rule])
+}
+
+extension GameMap {
+    /// Cells of a path: the points and the cells skipped by straight fast lanes (as `pathCells`).
+    /// Only points that pass `include` are taken, so validation stays cheap for coordinates far outside.
+    static func pathCells(of path: [GridPoint], within include: (GridPoint) -> Bool = { _ in true }) -> Set<GridPoint> {
+        var cells = Set(path.filter(include))
+        for (a, b) in zip(path, path.dropFirst()) where (a.x == b.x || a.y == b.y) && include(a) && include(b) {
+            let dx = (b.x - a.x).signum(), dy = (b.y - a.y).signum()
+            var c = a
+            while c != b {
+                c = GridPoint(x: c.x + dx, y: c.y + dy)
+                cells.insert(c)
+            }
+        }
+        return cells
+    }
+
+    /// Whether the center of `cell` is closer than `range` (milli-pixels) to the center of one of the points.
+    /// The same measure as the computer's cell scoring (`Bot`).
+    static func isInRange(_ cell: GridPoint, of points: [GridPoint], range: Int) -> Bool {
+        points.contains { isInRange(cell, of: $0, range: range) }
+    }
+
+    /// Whether the center of `cell` is closer than `range` (milli-pixels) to the center of `point`.
+    static func isInRange(_ cell: GridPoint, of point: GridPoint, range: Int) -> Bool {
+        let c = Board.center(of: cell), q = Board.center(of: point)
+        return distanceSquared(c.x, c.y, q.x, q.y) < range * range
+    }
+}

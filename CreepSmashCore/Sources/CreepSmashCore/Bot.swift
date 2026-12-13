@@ -156,11 +156,8 @@ public struct Bot: Sendable {
             for x in 0..<Board.cells {
                 let cell = GridPoint(x: x, y: y)
                 guard map.isBuildable(cell) else { continue }
-                let c = Board.center(of: cell)
-                let covered = map.path.indices.filter { i in
-                    let q = Board.center(of: map.path[i])
-                    return distanceSquared(c.x, c.y, q.x, q.y) < range * range
-                }
+                // The same measure as the validation rule for own maps (CustomMap, buildableCells).
+                let covered = map.path.indices.filter { GameMap.isInRange(cell, of: map.path[$0], range: range) }
                 guard !covered.isEmpty else { continue }
                 // Score in hundredths; the style moves it towards the entry or the exit of the path
                 // (at most about two path points either way).

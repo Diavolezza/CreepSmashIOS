@@ -39,6 +39,7 @@ This document records what the Swift remake takes over and where it deliberately
   - Laps, crossings and dead ends: path points visited more than once – towers there get the creeps several times.
   - Diagonal steps (|dx| = |dy| = 1).
 - The map selection names the length (short/medium/long by walking time, i.e. number of segments) and the special sections.
+- Own maps (in preparation, core only: `CustomMap`, not yet in the app): the map file above plus metadata lines that older parsers read as comments – `#!creepsmash-map 1` (format version, required; a higher version is refused with "newer app needed"), `#!name …`, `#!theme wiese|neon|vulkan|polar` (unknown → wiese) and `#!deco tree|stone|crater|bush x;y` (a decoration cell is a blocked cell with a look; the canonical text also lists it as `x;y`). Unknown lines are ignored, wrong values in known lines refuse the map. The id is `u:` plus the first 16 hex characters of SHA-256 over the canonical text (fixed line order, cells sorted by row and column, name in Unicode NFC). Rules (each reported with actual value and limit): text ≤ 8 KB, coordinates 0…15, path starts on the edge, 30…100 segments, every step one cell straight or diagonal, a straight fast lane of 2…4 or a jump, at most 4 jumps, at most 40 blocked and decorated cells and none on the path, at least 40 free cells within 50 px of a path point (the computer's cell measure), name 1…24 characters without line breaks. All 14 built-in maps pass.
 
 ## 4 Creeps
 
