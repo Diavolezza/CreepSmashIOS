@@ -725,16 +725,6 @@
         }
       }
     },
-    "Circuit board" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Platine"
-          }
-        }
-      }
-    },
     "Close call" : {
       "localizations" : {
         "de" : {
@@ -1682,6 +1672,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schwer"
+          }
+        }
+      }
+    },
+    "Hardware" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardware"
           }
         }
       }
