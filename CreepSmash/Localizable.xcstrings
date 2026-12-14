@@ -1146,16 +1146,6 @@
         }
       }
     },
-    "diagonals" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagonalen"
-          }
-        }
-      }
-    },
     "Difficulty" : {
       "localizations" : {
         "de" : {
@@ -1402,16 +1392,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schnellspur"
-          }
-        }
-      }
-    },
-    "fast lanes" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schnellbahnen"
           }
         }
       }
@@ -1933,16 +1913,6 @@
         }
       }
     },
-    "jumps" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sprünge"
-          }
-        }
-      }
-    },
     "Jumps %lld (at most %lld)" : {
       "localizations" : {
         "de" : {
@@ -2129,16 +2099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suche Runde %@ …"
-          }
-        }
-      }
-    },
-    "loops" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schleifen"
           }
         }
       }
@@ -4357,16 +4317,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Großverdiener"
-          }
-        }
-      }
-    },
-    "U-turns" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kehrtwenden"
           }
         }
       }

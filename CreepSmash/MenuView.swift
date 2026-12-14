@@ -362,18 +362,6 @@ struct MapCard: View {
     }
 }
 
-extension MapFeature {
-    var label: String {
-        switch self {
-        case .fastLanes: L("fast lanes")
-        case .jumps: L("jumps")
-        case .loops: L("loops")
-        case .uTurns: L("U-turns")
-        case .diagonals: L("diagonals")
-        }
-    }
-}
-
 struct RulesView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showTour = false

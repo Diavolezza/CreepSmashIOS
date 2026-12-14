@@ -125,6 +125,55 @@ public struct MapEditor: Sendable {
     // MARK: Path
 
     /// Path tool, called for every cell the finger reaches. Returns whether the path changed.
+    ///
+    /// `heading` is the finger's direction on its way into `cell` (board units, y downwards). A step to a
+    /// diagonal neighbour becomes a diagonal step only when the finger clearly moves diagonally
+    /// (`isDiagonal`); otherwise the path goes round the corner through a neighbouring cell, straight on
+    /// first. Without a heading every diagonal neighbour is a diagonal step.
+    @discardableResult
+    public mutating func drawPath(to cell: GridPoint, heading: (x: Double, y: Double)? = nil) -> Bool {
+        if let heading, let last = map.path.last, abs(cell.x - last.x) == 1, abs(cell.y - last.y) == 1,
+           !(map.path.count >= 2 && cell == map.path[map.path.count - 2]), !Self.isDiagonal(heading) {
+            return cutCorner(from: last, to: cell, heading: heading)
+        }
+        return drawPath(to: cell)
+    }
+
+    /// Whether a finger moving this way means a diagonal: within about 14° of 45°.
+    public static func isDiagonal(_ heading: (x: Double, y: Double)) -> Bool {
+        let a = abs(heading.x), b = abs(heading.y)
+        guard max(a, b) > 0 else { return false }
+        return min(a, b) / max(a, b) >= 0.6
+    }
+
+    /// Whether the finger clearly draws a diagonal: its last stretch (about a cell) and the one before
+    /// (if the stroke is that long) both run at about 45°, the same way. A quick rounded corner has a
+    /// 45° chord too, but the stretch before it is straight.
+    public static func drawsDiagonal(recent: (x: Double, y: Double), before: (x: Double, y: Double)?) -> Bool {
+        guard isDiagonal(recent) else { return false }
+        guard let before else { return true }
+        return isDiagonal(before) && (before.x > 0) == (recent.x > 0) && (before.y > 0) == (recent.y > 0)
+    }
+
+    /// From `last` to its diagonal neighbour `cell` through one of the two cells beside both.
+    private mutating func cutCorner(from last: GridPoint, to cell: GridPoint, heading: (x: Double, y: Double)) -> Bool {
+        let across = GridPoint(x: cell.x, y: last.y), down = GridPoint(x: last.x, y: cell.y)
+        // Straight on first: the way the path came, else the way the finger mostly moves.
+        var horizontalFirst = abs(heading.x) >= abs(heading.y)
+        if map.path.count >= 2 {
+            let before = map.path[map.path.count - 2]
+            if before.y == last.y, before.x != last.x { horizontalFirst = true }
+            if before.x == last.x, before.y != last.y { horizontalFirst = false }
+        }
+        let back = map.path.count >= 2 ? map.path[map.path.count - 2] : nil
+        for corner in (horizontalFirst ? [across, down] : [down, across]) where corner != back && drawPath(to: corner) {
+            drawPath(to: cell)
+            return true
+        }
+        return false
+    }
+
+    /// Path tool without a heading (see above).
     @discardableResult
     public mutating func drawPath(to cell: GridPoint) -> Bool {
         guard Self.isInside(cell) else { return false }
@@ -295,8 +344,6 @@ public struct MapEditor: Sendable {
         }
         return values
     }
-
-    public var features: [MapFeature] { draftGameMap?.features ?? [] }
 
     /// Tempo of the map (only for a valid map).
     public var tempo: MapTempo? {

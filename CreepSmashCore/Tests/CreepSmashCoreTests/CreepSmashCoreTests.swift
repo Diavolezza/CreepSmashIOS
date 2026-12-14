@@ -392,33 +392,6 @@ final class AllMapsTests: XCTestCase {
         XCTAssertFalse(map.isBuildable(GridPoint(x: 1, y: 2)))
     }
 
-    func testJumpsAndFastLanesAreNoDiagonals() throws {
-        func features(_ points: [(Int, Int)]) throws -> [MapFeature] {
-            try GameMap(id: "t", name: "t", imageName: "", path: points.map { GridPoint(x: $0.0, y: $0.1) }, blocked: []).features
-        }
-        // straight path with a ×2 lane and two jumps (2,1 and 3,3 apart): no diagonals
-        XCTAssertEqual(try features([(0, 0), (1, 0), (3, 0), (4, 0), (6, 1), (6, 2), (6, 3), (9, 6), (9, 7)]),
-                       [.fastLanes, .jumps])
-        // one step across a corner is a diagonal
-        XCTAssertEqual(try features([(0, 0), (1, 0), (2, 1), (2, 2), (2, 3)]), [.diagonals])
-    }
-
-    func testSpecialSectionsOfTheMaps() throws {
-        XCTAssertEqual(GameMap.blue.features, [])
-        XCTAssertEqual(GameMap.named("rennbahn")?.features, [.fastLanes, .loops])
-        XCTAssertEqual(GameMap.named("wurmloch")?.features, [.jumps])
-        XCTAssertEqual(GameMap.named("polarlicht")?.features, [.uTurns])
-        XCTAssertEqual(GameMap.named("kreuzung")?.features, [.loops])
-        XCTAssertEqual(GameMap.named("pendel")?.features, [.fastLanes, .uTurns])
-        XCTAssertEqual(GameMap.named("asteroiden")?.features, [.diagonals])
-        XCTAssertEqual(GameMap.named("stromschnellen")?.features, [.fastLanes])
-        // The cells a jump flies over stay free; the cells a fast lane skips do not.
-        let wormhole = try XCTUnwrap(GameMap.named("wurmloch"))
-        XCTAssertTrue(wormhole.isBuildable(GridPoint(x: 8, y: 6)))
-        let rapids = try XCTUnwrap(GameMap.named("stromschnellen"))
-        XCTAssertFalse(rapids.isBuildable(GridPoint(x: 13, y: 5)))
-    }
-
     func testCreepsAreFasterOnAFastLane() throws {
         // Same distance (8 cells), once cell by cell and once as a fast lane with a point every 4 cells.
         let slow = try GameMap.parse(name: "s", text: "b.png\n" + (0...8).map { "\($0),5" }.joined(separator: "\n"))

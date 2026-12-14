@@ -269,7 +269,7 @@ public struct CustomMap: Equatable, Sendable {
         /// Steps that are none of: one cell straight or diagonal, a straight fast lane of 2…4 cells, a jump
         /// (actual = how many). A step to the same cell is not allowed either.
         case steps
-        /// Jumps: steps neither straight nor one cell diagonal (as `MapFeature.jumps`).
+        /// Jumps: steps neither straight nor one cell diagonal.
         case jumps
         /// Blocked and decorated cells together.
         case blockedCount

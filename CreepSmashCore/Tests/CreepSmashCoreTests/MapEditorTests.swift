@@ -13,6 +13,57 @@ final class MapEditorTests: XCTestCase {
         e.endStroke()
     }
 
+    func testCuttingACornerMakesACornerNotADiagonal() {
+        var e = empty()
+        e.beginStroke()
+        e.drawPath(to: p(0, 3))
+        e.drawPath(to: p(2, 3))
+        // the finger moves right and a bit down and skips the corner cell (2,4)…
+        e.drawPath(to: p(3, 4), heading: (x: 1, y: 0.5))
+        e.endStroke()
+        // …the path goes straight on first, then down
+        XCTAssertEqual(e.map.path, [p(0, 3), p(1, 3), p(2, 3), p(3, 3), p(3, 4)])
+        // coming down and cutting to the left: down first
+        var f = empty()
+        f.beginStroke()
+        f.drawPath(to: p(5, 0))
+        f.drawPath(to: p(5, 2))
+        f.drawPath(to: p(4, 3), heading: (x: -0.4, y: 1))
+        f.endStroke()
+        XCTAssertEqual(f.map.path, [p(5, 0), p(5, 1), p(5, 2), p(5, 3), p(4, 3)])
+    }
+
+    func testAClearlyDiagonalDragStaysDiagonal() {
+        var e = empty()
+        e.beginStroke()
+        e.drawPath(to: p(0, 3))
+        e.drawPath(to: p(1, 4), heading: (x: 1, y: 0.9))
+        e.drawPath(to: p(2, 5), heading: (x: 0.8, y: 1))
+        e.endStroke()
+        XCTAssertEqual(e.map.path, [p(0, 3), p(1, 4), p(2, 5)])
+    }
+
+    func testCornerNeverStepsBack() {
+        var e = empty()
+        e.beginStroke()
+        e.drawPath(to: p(0, 3))
+        e.drawPath(to: p(1, 3))
+        e.endStroke()
+        // back to the left and down: (0,3) is where the path came from, so the corner is (1,4)
+        e.beginStroke()
+        e.drawPath(to: p(0, 4), heading: (x: -1, y: 0.3))
+        e.endStroke()
+        XCTAssertEqual(e.map.path, [p(0, 3), p(1, 3), p(1, 4), p(0, 4)])
+    }
+
+    func testOnlyAStraightDiagonalStrokeDrawsDiagonals() {
+        XCTAssertTrue(MapEditor.drawsDiagonal(recent: (x: 1, y: 1), before: nil))
+        XCTAssertTrue(MapEditor.drawsDiagonal(recent: (x: 1, y: 0.8), before: (x: 0.9, y: 1)))
+        XCTAssertFalse(MapEditor.drawsDiagonal(recent: (x: 0.7, y: 0.7), before: (x: 1, y: 0.1)), "rounded corner")
+        XCTAssertFalse(MapEditor.drawsDiagonal(recent: (x: 1, y: 1), before: (x: -1, y: 1)), "zigzag")
+        XCTAssertFalse(MapEditor.drawsDiagonal(recent: (x: 1, y: 0.3), before: nil))
+    }
+
     func testStartMustBeOnTheEdge() {
         var e = empty()
         XCTAssertFalse(e.drawPath(to: p(5, 5)))
@@ -70,7 +121,7 @@ final class MapEditorTests: XCTestCase {
         // Straight on is.
         XCTAssertTrue(e.drawPath(to: p(4, 3)))
         XCTAssertTrue(e.map.isValid == false)   // too short, but the shape is there
-        XCTAssertTrue(GameMap(unchecked: e.map.path).features.contains(.loops))
+        XCTAssertLessThan(Set(e.map.path).count, e.map.path.count, "the path runs over itself")
     }
 
     func testNoTurningOntoThePath() {
@@ -110,7 +161,6 @@ final class MapEditorTests: XCTestCase {
         stroke(&e, [p(0, 4), p(9, 4), p(9, 8)])
         XCTAssertTrue(e.setFastLane(at: p(3, 4), factor: 3))
         XCTAssertEqual(Array(e.map.path.prefix(5)), [p(0, 4), p(3, 4), p(6, 4), p(9, 4), p(9, 5)])
-        XCTAssertTrue(GameMap(unchecked: e.map.path).features.contains(.fastLanes))
         // A cell skipped by the lane selects it as well; factor 1 makes it normal again.
         XCTAssertTrue(e.setFastLane(at: p(4, 4), factor: 1))
         XCTAssertEqual(Array(e.map.path.prefix(10)), (0...9).map { p($0, 4) })
@@ -130,7 +180,7 @@ final class MapEditorTests: XCTestCase {
         XCTAssertFalse(e.jump(to: p(4, 3)), "neighbour: a normal step")
         XCTAssertFalse(e.jump(to: p(1, 2)), "on the path")
         XCTAssertTrue(e.jump(to: p(9, 9)))
-        XCTAssertTrue(GameMap(unchecked: e.map.path).features.contains(.jumps))
+        XCTAssertEqual(e.map.path.last, p(9, 9))
         e.drawPath(to: p(10, 9))
         XCTAssertEqual(e.map.path.last, p(10, 9))
         for target in [p(12, 2), p(2, 12), p(14, 14)] { XCTAssertTrue(e.jump(to: target)) }
@@ -169,7 +219,6 @@ final class MapEditorTests: XCTestCase {
         XCTAssertFalse(values.isEmpty)
         XCTAssertTrue(values.keys.allSatisfy { !e.pathCells.contains($0) })
         XCTAssertEqual(e.tempo, MapTempo(map: .rennbahn))
-        XCTAssertEqual(e.features, GameMap.rennbahn.features)
         e.setName("")
         XCTAssertNil(e.tempo, "invalid: no tempo")
         XCTAssertEqual(empty().towerValues(), [:])

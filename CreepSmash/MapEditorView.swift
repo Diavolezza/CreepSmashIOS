@@ -26,6 +26,8 @@ struct MapEditorView: View {
     @State private var finger: CGPoint?
     @State private var lastFinger: CGPoint?
     @State private var lastCell: GridPoint?
+    /// The finger's way in this stroke (recent points), for its direction.
+    @State private var trail: [CGPoint] = []
     @State private var confirmDiscard = false
     @State private var saveFailed = false
     /// The hint for the chosen tool, shown above the board for a few seconds after choosing it.
@@ -35,7 +37,6 @@ struct MapEditorView: View {
 
     struct Info: Equatable {
         var length = 0
-        var features: [MapFeature] = []
         var tempo: MapTempo?
         var results: [CustomMap.RuleResult] = []
         var towerValues: [GridPoint: Int] = [:]
@@ -353,6 +354,7 @@ struct MapEditorView: View {
                     haptics.prepare()
                     lastFinger = value.location
                     lastCell = nil
+                    trail = [value.location]
                 }
                 finger = value.location
                 // Every cell between the last and this position, so a fast finger misses none.
@@ -364,10 +366,29 @@ struct MapEditorView: View {
                     let p = CGPoint(x: from.x + (value.location.x - from.x) * t, y: from.y + (value.location.y - from.y) * t)
                     guard p.x >= 0, p.y >= 0, p.x < side, p.y < side else { continue }
                     let c = GridPoint(x: Int(p.x / cellSide), y: Int(p.y / cellSide))
+                    // A point every quarter cell, the last few cells.
+                    if let end = trail.last, hypot(p.x - end.x, p.y - end.y) < cellSide / 4 {} else { trail.append(p) }
+                    if trail.count > 24 { trail.removeFirst(trail.count - 24) }
                     guard c != lastCell else { continue }
                     let first = lastCell == nil
+                    let (recent, before) = Self.stretches(trail, length: cellSide)
+                    if tool == .path, let last = editor.map.path.last,
+                       MapEditor.drawsDiagonal(recent: recent, before: before), hypot(recent.x, recent.y) >= Double(cellSide) / 2 {
+                        // A clearly diagonal stroke: one diagonal step once the finger reaches the corner
+                        // area towards the next cell; until then nothing (no corner through a neighbour).
+                        let dx = Double(p.x / cellSide) - (Double(last.x) + 0.5)
+                        let dy = Double(p.y / cellSide) - (Double(last.y) + 0.5)
+                        if abs(dx) >= 0.5, abs(dy) >= 0.5, (dx > 0) == (recent.x > 0), (dy > 0) == (recent.y > 0) {
+                            lastCell = c
+                            let next = GridPoint(x: last.x + (dx > 0 ? 1 : -1), y: last.y + (dy > 0 ? 1 : -1))
+                            if editor.drawPath(to: next) { haptics.selectionChanged() }
+                            continue
+                        }
+                        if max(abs(dx), abs(dy)) < 1 { continue }
+                    }
+                    let heading = recent
                     lastCell = c
-                    if touch(c, first: first) { haptics.selectionChanged() }
+                    if touch(c, first: first, heading: heading) { haptics.selectionChanged() }
                 }
                 lastFinger = value.location
             }
@@ -383,14 +404,34 @@ struct MapEditorView: View {
                 finger = nil
                 lastFinger = nil
                 lastCell = nil
+                trail = []
                 refresh()
             }
     }
 
+    /// The finger's direction over its last stretch of about `length` and over the stretch before that
+    /// (nil while the stroke is shorter).
+    static func stretches(_ trail: [CGPoint], length: CGFloat) -> (recent: (x: Double, y: Double), before: (x: Double, y: Double)?) {
+        func back(from i: Int) -> Int? {
+            var j = i
+            while j > 0 {
+                j -= 1
+                if hypot(trail[i].x - trail[j].x, trail[i].y - trail[j].y) >= length { return j }
+            }
+            return nil
+        }
+        func vector(_ a: Int, _ b: Int) -> (x: Double, y: Double) {
+            (x: Double(trail[b].x - trail[a].x), y: Double(trail[b].y - trail[a].y))
+        }
+        guard let end = trail.indices.last else { return ((0, 0), nil) }
+        guard let middle = back(from: end) else { return (vector(0, end), nil) }
+        return (vector(middle, end), back(from: middle).map { vector($0, middle) })
+    }
+
     /// A cell under the finger; returns whether the map changed.
-    private func touch(_ c: GridPoint, first: Bool) -> Bool {
+    private func touch(_ c: GridPoint, first: Bool, heading: (x: Double, y: Double)) -> Bool {
         switch tool {
-        case .path: editor.drawPath(to: c)
+        case .path: editor.drawPath(to: c, heading: heading)
         case .obstacle: first ? editor.toggleObstacle(at: c, slot: slot) : editor.placeObstacle(at: c, slot: slot)
         case .eraser: editor.erase(at: c)
         case .fastLane, .jump: false   // on lifting the finger
@@ -413,7 +454,7 @@ struct MapEditorView: View {
     private func refresh() {
         let map = editor.map
         let results = map.validate()
-        info = Info(length: map.walkLength, features: editor.features, tempo: editor.tempo, results: results,
+        info = Info(length: map.walkLength, tempo: editor.tempo, results: results,
                     towerValues: editor.towerValues(), isValid: results.allSatisfy(\.passed))
     }
 
@@ -490,7 +531,7 @@ struct MapEditorView: View {
     }
 
     private var infoLine: String {
-        var parts = [L("Length \(info.length)")] + info.features.map(\.label)
+        var parts = [L("Length \(info.length)")]
         if let tempo = info.tempo { parts.append(tempo.caption) }
         return parts.joined(separator: " · ")
     }
