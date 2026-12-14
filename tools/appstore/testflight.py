@@ -24,13 +24,13 @@ DESCRIPTION = {
 WHATS_NEW = {
     "en-US": "New in this build: the map workshop (fourth button at the top of the start screen). Draw your own maps, "
              "try them in a test game against the computer and share them as a file via AirDrop, Messages or Mail. "
-             "Maps you receive appear under \u201cFrom friends\u201d and can be played against the computer. "
-             "Games on own maps don't count for records, leaderboards or achievements. "
+             "Since the last build: the editor hint no longer covers the board. The tool bar fits on small iPhones. "
+             "Renaming a map keeps its test game. The eraser turns a fast lane back into a normal one. "
              f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
     "de-DE": "Neu in diesem Build: die Kartenwerkstatt (vierter Knopf oben auf dem Startbildschirm). Zeichne eigene Karten, "
              "probiere sie in einem Probespiel gegen den Computer aus und teile sie als Datei per AirDrop, Nachrichten oder Mail. "
-             "Empfangene Karten stehen unter \u201eVon Freunden\u201c und lassen sich gegen den Computer spielen. "
-             "Spiele auf eigenen Karten zählen nicht für Rekorde, Bestenlisten und Erfolge. "
+             "Seit dem letzten Build: Der Hilfetext im Editor verdeckt das Spielfeld nicht mehr. Die Werkzeugleiste passt "
+             "auch auf kleine iPhones. Eine umbenannte Karte behält ihr Probespiel. Der Radierer macht eine Schnellspur wieder normal. "
              f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
