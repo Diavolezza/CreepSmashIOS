@@ -74,7 +74,7 @@ final class PreviewViewController: UIViewController, QLPreviewingController {
         // 720 px are sharp on every screen and keep the extension small in memory.
         if let picture = MapRenderer.render(map, size: 720) { imageView.image = UIImage(cgImage: picture) }
         titleLabel.text = map.name
-        detailLabel.text = Text.world(map.world) + " · " + Text.length(map.walkLength)
+        detailLabel.text = Text.world(map.world) + " · " + Text.length(map.cellLength)
         // App Store builds cannot take maps over yet: picture and data only.
         if Self.canTakeOver { hintLabel.text = map.validate().allSatisfy(\.passed) ? Text.takeOver : Text.breaksRules }
     }

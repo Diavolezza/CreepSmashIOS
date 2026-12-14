@@ -82,7 +82,7 @@ extension CustomMap.Rule {
         case .size: L("Map file small enough")
         case .coordinates: L("Everything on the board")
         case .startOnEdge: L("Path starts at the edge")
-        case .walkLength: L("Path length \(result.actual) (\(result.limit.lowerBound)–\(result.limit.upperBound))")
+        case .cellLength: L("Path length \(result.actual) (\(result.limit.lowerBound)–\(result.limit.upperBound))")
         case .steps: L("Fast lanes at most ×4")
         case .jumps: L("Jumps \(result.actual) (at most \(result.limit.upperBound))")
         case .blockedCount: L("Obstacles \(result.actual) (at most \(result.limit.upperBound))")

@@ -241,21 +241,38 @@ final class CustomMapTests: XCTestCase {
         XCTAssertFalse(result(CustomMap(name: "x", path: []), .startOnEdge).passed)
     }
 
-    func testWalkLengthRule() {
+    func testCellLengthRule() {
+        func path(_ points: [(Int, Int)]) -> [GridPoint] { points.map { GridPoint(x: $0.0, y: $0.1) } }
         var map = Self.sampleMap()
-        map.path = Array(map.path.prefix(20))
-        XCTAssertEqual(failed(map).first, .walkLength)
-        XCTAssertEqual(result(map, .walkLength).actual, 19)
-        map.path = Array(Self.sampleMap().path.prefix(21))
-        XCTAssertEqual(result(map, .walkLength).actual, 20)
-        XCTAssertTrue(result(map, .walkLength).passed)
-        // Laps make a path long without more cells: 101 segments fail.
+        // ×4 lanes: 6 points, 5 steps, 21 cells – long enough
+        map.path = path([(0, 0), (4, 0), (8, 0), (12, 0), (12, 4), (12, 8)])
+        XCTAssertEqual(result(map, .cellLength).actual, 21)
+        XCTAssertTrue(result(map, .cellLength).passed)
+        // 19 cells are too short
+        map.path = path([(0, 0), (4, 0), (8, 0), (12, 0), (12, 4), (12, 6)])
+        XCTAssertEqual(result(map, .cellLength).actual, 19)
+        XCTAssertFalse(result(map, .cellLength).passed)
+        // a jump counts only the cell it lands on, a diagonal step one cell
+        XCTAssertEqual(GameMap.cellLength(of: path([(0, 0), (1, 0), (5, 3), (6, 4)])), 4)
+        // laps count every time: 121 cells fail, 120 pass
         var loop: [GridPoint] = []
-        while loop.count < 102 { loop += [GridPoint(x: 0, y: 0), GridPoint(x: 1, y: 0), GridPoint(x: 1, y: 1), GridPoint(x: 0, y: 1)] }
-        map.path = Array(loop.prefix(102))
-        XCTAssertFalse(result(map, .walkLength).passed)
-        map.path = Array(loop.prefix(101))
-        XCTAssertTrue(result(map, .walkLength).passed)
+        while loop.count < 121 { loop += path([(0, 0), (1, 0), (1, 1), (0, 1)]) }
+        map.path = Array(loop.prefix(121))
+        XCTAssertFalse(result(map, .cellLength).passed)
+        map.path = Array(loop.prefix(120))
+        XCTAssertTrue(result(map, .cellLength).passed)
+    }
+
+    func testTheLongestDrawableMapIsFarBelowTheSizeLimit() {
+        // 120 cells (one path point each), 40 obstacles, longest name
+        var map = CustomMap(name: String(repeating: "W", count: 24),
+                            path: (0..<120).map { GridPoint(x: $0 % 16, y: $0 / 16) })
+        for i in 0..<CustomMap.maxBlocked { map.decorations[GridPoint(x: i % 16, y: 15 - i / 16)] = 4 }
+        XCTAssertLessThan(map.canonicalText.utf8.count, CustomMap.maxBytes / 2)
+    }
+
+    func testEveryBuiltInMapFitsTheLengthRule() {
+        for map in GameMap.all { XCTAssertTrue(CustomMap.cellLengthLimit.contains(map.cellLength), map.id) }
     }
 
     func testStepRules() {

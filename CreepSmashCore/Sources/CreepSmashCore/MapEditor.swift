@@ -206,7 +206,7 @@ public struct MapEditor: Sendable {
 
     /// Appends one step to a neighbouring cell if the rules allow it.
     private mutating func appendStep(_ next: GridPoint) -> Bool {
-        guard let last = map.path.last, Self.isInside(next), map.walkLength < CustomMap.walkLengthLimit.upperBound else { return false }
+        guard let last = map.path.last, Self.isInside(next), map.cellLength < CustomMap.cellLengthLimit.upperBound else { return false }
         let direction = (next.x - last.x, next.y - last.y)
         if let required = requiredDirection, required != direction { return false }
         if pathCells.contains(next) {
@@ -230,7 +230,7 @@ public struct MapEditor: Sendable {
     @discardableResult
     public mutating func jump(to cell: GridPoint) -> Bool {
         guard let last = map.path.last, Self.isInside(cell), requiredDirection == nil,
-              !pathCells.contains(cell), map.walkLength < CustomMap.walkLengthLimit.upperBound else { return false }
+              !pathCells.contains(cell), map.cellLength < CustomMap.cellLengthLimit.upperBound else { return false }
         let dx = abs(cell.x - last.x), dy = abs(cell.y - last.y)
         guard dx != 0, dy != 0, max(dx, dy) > 1, jumpCount < CustomMap.maxJumps else { return false }
         return single { e in e.clearObstacle(at: cell); e.map.path.append(cell); return true }

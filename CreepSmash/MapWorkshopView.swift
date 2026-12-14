@@ -168,7 +168,7 @@ struct MapWorkshopView: View {
 
     private func details(_ map: CustomMap) -> String {
         // No feature tags (jumps, fast lanes …): the picture beside it shows them.
-        [L("Length \(map.walkLength)"), map.world.label].joined(separator: " · ")
+        [L("Length \(map.cellLength)"), map.world.label].joined(separator: " · ")
     }
 
     @ViewBuilder private func status(_ entry: CustomMapStore.Entry, game: GameMap?, played: Bool) -> some View {

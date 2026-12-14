@@ -111,8 +111,8 @@ public struct CustomMap: Equatable, Sendable {
     /// All cells nobody can build on apart from the path: plain blocked cells and decorations.
     public var allBlocked: Set<GridPoint> { blocked.union(decorations.keys) }
 
-    /// How long a creep walks, in path segments (as `GameMap.walkLength`).
-    public var walkLength: Int { max(0, path.count - 1) }
+    /// The visible length of the path in cells (as `GameMap.cellLength`): the rule and every "Length" shown.
+    public var cellLength: Int { GameMap.cellLength(of: path) }
 
     // MARK: - Reading
 
@@ -264,8 +264,8 @@ public struct CustomMap: Equatable, Sendable {
         case coordinates
         /// The path starts on the edge of the board (actual 1 = yes).
         case startOnEdge
-        /// Path segments (as `GameMap.walkLength`).
-        case walkLength
+        /// The visible length of the path in cells (as `GameMap.cellLength`).
+        case cellLength
         /// Steps that are none of: one cell straight or diagonal, a straight fast lane of 2…4 cells, a jump
         /// (actual = how many). A step to the same cell is not allowed either.
         case steps
@@ -289,7 +289,8 @@ public struct CustomMap: Equatable, Sendable {
     }
 
     public static let maxBytes = 8 * 1024
-    public static let walkLengthLimit = 20...100
+    /// Every built-in map fits (the longest, Rennbahn, has 105 cells with its laps).
+    public static let cellLengthLimit = 20...120
     public static let fastLaneFactors = 2...4
     public static let maxJumps = 4
     public static let maxBlocked = 40
@@ -313,7 +314,7 @@ public struct CustomMap: Equatable, Sendable {
         let last = Board.cells - 1
         let onEdge = path.first.map { inside($0) && ($0.x == 0 || $0.y == 0 || $0.x == last || $0.y == last) } ?? false
         add(.startOnEdge, onEdge ? 1 : 0, 1...1)
-        add(.walkLength, walkLength, Self.walkLengthLimit)
+        add(.cellLength, cellLength, Self.cellLengthLimit)
 
         var badSteps = 0, jumps = 0
         for (a, b) in zip(path, path.dropFirst()) {

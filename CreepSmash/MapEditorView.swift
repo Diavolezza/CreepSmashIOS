@@ -454,7 +454,7 @@ struct MapEditorView: View {
     private func refresh() {
         let map = editor.map
         let results = map.validate()
-        info = Info(length: map.walkLength, tempo: editor.tempo, results: results,
+        info = Info(length: map.cellLength, tempo: editor.tempo, results: results,
                     towerValues: editor.towerValues(), isValid: results.allSatisfy(\.passed))
     }
 

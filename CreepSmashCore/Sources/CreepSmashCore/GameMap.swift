@@ -45,6 +45,20 @@ public struct GameMap: Sendable {
     /// How long a creep walks, in cells at normal speed (one path segment each): the measure for short/medium/long.
     public var walkLength: Int { path.count - 1 }
 
+    /// Length of the path as it is seen: the visible cells, each time the path covers them (a fast lane
+    /// counts every cell it runs over, a jump only the cell it lands on). The rule and every "Length" shown.
+    public var cellLength: Int { Self.cellLength(of: path) }
+
+    /// See `cellLength`.
+    public static func cellLength(of path: [GridPoint]) -> Int {
+        guard !path.isEmpty else { return 0 }
+        return zip(path, path.dropFirst()).reduce(1) { sum, step in
+            let dx = abs(step.1.x - step.0.x), dy = abs(step.1.y - step.0.y)
+            // straight: every cell of the run; diagonal step or jump: the one cell reached
+            return sum + (dx == 0 || dy == 0 ? dx + dy : 1)
+        }
+    }
+
     public static func parse(id: String = "", name: String, text: String) throws -> GameMap {
         var image = ""
         var path: [GridPoint] = []

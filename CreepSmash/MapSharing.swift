@@ -220,7 +220,7 @@ struct ReceivedMapView: View {
         let game = try? map.gameMap()
         return VStack(spacing: Theme.s(6)) {
             Text(verbatim: map.name).font(Theme.mono(18, .bold)).foregroundStyle(Theme.text)
-            Text(verbatim: [L("Length \(map.walkLength)"), map.world.label]
+            Text(verbatim: [L("Length \(map.cellLength)"), map.world.label]
                 .joined(separator: " · "))
                 .font(Theme.mono(13)).foregroundStyle(.gray).multilineTextAlignment(.center)
             if let game {

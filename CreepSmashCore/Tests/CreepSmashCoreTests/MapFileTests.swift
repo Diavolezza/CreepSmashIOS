@@ -55,7 +55,7 @@ final class MapFileTests: XCTestCase {
         guard case .failure(.invalid(let rules)) = MapFile.read(MapFile.data(for: short)) else {
             return XCTFail("a too short path is not a valid map")
         }
-        XCTAssertTrue(rules.contains(.walkLength))
+        XCTAssertTrue(rules.contains(.cellLength))
     }
 
     func testDuplicateIsFoundInEitherList() throws {

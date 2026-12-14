@@ -233,7 +233,7 @@ final class MapEditorTests: XCTestCase {
             e.drawPath(to: p(row % 2 == 0 ? 15 : 0, y + 1))
         }
         e.endStroke()
-        XCTAssertEqual(e.map.walkLength, CustomMap.walkLengthLimit.upperBound)
+        XCTAssertEqual(e.map.cellLength, CustomMap.cellLengthLimit.upperBound)
     }
 
     // MARK: Test games and saved games

@@ -66,7 +66,7 @@ final class CustomMapStoreTests: XCTestCase {
         var outside = draft
         outside.blocked.insert(GridPoint(x: 99, y: 0))
         XCTAssertThrowsError(try s.save(outside, to: .own)) {
-            XCTAssertEqual($0 as? CustomMapStore.StoreError, .refused([.coordinates, .walkLength, .buildableCells]))
+            XCTAssertEqual($0 as? CustomMapStore.StoreError, .refused([.coordinates, .cellLength, .buildableCells]))
         }
     }
 
