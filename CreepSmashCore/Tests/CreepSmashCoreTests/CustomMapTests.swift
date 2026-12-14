@@ -243,10 +243,11 @@ final class CustomMapTests: XCTestCase {
 
     func testWalkLengthRule() {
         var map = Self.sampleMap()
-        map.path = Array(map.path.prefix(30))
+        map.path = Array(map.path.prefix(20))
         XCTAssertEqual(failed(map).first, .walkLength)
-        XCTAssertEqual(result(map, .walkLength).actual, 29)
-        map.path = Array(Self.sampleMap().path.prefix(31))
+        XCTAssertEqual(result(map, .walkLength).actual, 19)
+        map.path = Array(Self.sampleMap().path.prefix(21))
+        XCTAssertEqual(result(map, .walkLength).actual, 20)
         XCTAssertTrue(result(map, .walkLength).passed)
         // Laps make a path long without more cells: 101 segments fail.
         var loop: [GridPoint] = []

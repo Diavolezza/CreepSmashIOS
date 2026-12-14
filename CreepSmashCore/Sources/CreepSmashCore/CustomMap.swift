@@ -289,7 +289,7 @@ public struct CustomMap: Equatable, Sendable {
     }
 
     public static let maxBytes = 8 * 1024
-    public static let walkLengthLimit = 30...100
+    public static let walkLengthLimit = 20...100
     public static let fastLaneFactors = 2...4
     public static let maxJumps = 4
     public static let maxBlocked = 40
