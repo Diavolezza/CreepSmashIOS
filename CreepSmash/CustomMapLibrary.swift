@@ -50,6 +50,14 @@ enum CustomMapLibrary {
                               decorations: [GridPoint(x: 3, y: 3): 1, GridPoint(x: 12, y: 4): 2, GridPoint(x: 5, y: 11): 4])
         _ = try? store.save(draft, to: .own)
         _ = try? store.save(decorated(.wurmloch, "Sternensprung", .space, 8), to: .own)
+        // a ×4 fast lane and an end in the bottom row, short of the corner
+        let g = { (x: Int, y: Int) in GridPoint(x: x, y: y) }
+        var edge = MapEditor(map: CustomMap(name: "Randweg", world: .meadow,
+            path: (0...13).map { g($0, 2) } + (3...13).map { g(13, $0) } + (3...12).reversed().map { g($0, 13) }
+                + (14...15).map { g(3, $0) } + (4...9).map { g($0, 15) },
+            decorations: [g(6, 6): 1, g(9, 9): 2, g(1, 11): 3]))
+        _ = edge.setFastLane(at: g(6, 2), factor: 4)
+        _ = try? store.save(edge.map, to: .own)
         let played = decorated(.rennbahn, "Eisrunde", .polar, 10)
         if (try? store.save(played, to: .own)) != nil { store.markPlayed(played) }
     }

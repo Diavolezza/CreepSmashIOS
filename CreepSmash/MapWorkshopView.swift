@@ -15,6 +15,8 @@ struct MapWorkshopView: View {
     @State private var choosingCopy = false
     @State private var copySource: SetupView.MapSource = .builtIn
     @State private var deleting: CustomMapStore.Entry?
+    /// Scroll the list to this map (the one just saved in the editor).
+    @State private var scrollTarget: String?
 
     var body: some View {
         VStack(spacing: Theme.s(12)) {
@@ -30,6 +32,7 @@ struct MapWorkshopView: View {
                     HStack(spacing: Theme.s(14)) { newButtons }
                 }
             }
+            ScrollViewReader { proxy in
             ScrollView {
                 let entries = list == .own ? own : friends
                 if entries.isEmpty {
@@ -41,9 +44,15 @@ struct MapWorkshopView: View {
                         .padding(.top, Theme.s(40))
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: Theme.s(330)), spacing: Theme.s(14))], spacing: Theme.s(14)) {
-                        ForEach(entries, id: \.id) { card($0) }
+                        ForEach(entries, id: \.id) { card($0).id($0.id) }
                     }
                 }
+            }
+            .onChange(of: scrollTarget) { _, id in
+                guard let id else { return }
+                scrollTarget = nil
+                withAnimation { proxy.scrollTo(id, anchor: .center) }
+            }
             }
             Text(L("Games on own maps don't count for records, leaderboards or achievements."))
                 .font(Theme.mono(12)).foregroundStyle(.gray)
@@ -70,7 +79,14 @@ struct MapWorkshopView: View {
             reload()
             list = .friends
         }
-        .fullScreenCover(item: $editing, onDismiss: reload) { target in
+        .fullScreenCover(item: $editing, onDismiss: {
+            reload()
+            if let id = WorkshopRoute.shared.lastSaved {
+                WorkshopRoute.shared.lastSaved = nil
+                list = .own
+                scrollTarget = id
+            }
+        }) { target in
             MapEditorView(id: target.mapID, map: target.map) { map in
                 withoutSliding { editing = nil }
                 onTestGame(map)

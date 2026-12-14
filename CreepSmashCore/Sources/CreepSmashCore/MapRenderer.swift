@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 /// The same map always gives the same picture (the random details are seeded from the map id).
 public enum MapRenderer {
     /// Raise when the look changes, so cached pictures are drawn again.
-    public static let version = 4
+    public static let version = 5
     /// Size of the built-in backgrounds.
     public static let fullSize = 960
     /// Size of the small pictures on the map cards (`_small` assets).
@@ -49,6 +49,21 @@ public enum MapRenderer {
     /// JPEG data of a picture.
     public static func jpegData(_ image: CGImage, quality: Double = 0.9) -> Data? {
         encode(image, type: UTType.jpeg.identifier, quality: quality)
+    }
+
+    /// Where the track leaves the board at an end cell on the edge (nil: the cell is not on the edge).
+    /// Straight on when the last step leads out (also into a corner), otherwise straight out over the
+    /// edge the cell lies on, so the track never runs on past its last cell.
+    static func trackExit(_ cell: GridPoint, from neighbour: GridPoint) -> (Int, Int)? {
+        let last = Board.cells - 1
+        guard cell.x == 0 || cell.y == 0 || cell.x == last || cell.y == last else { return nil }
+        let dx = (cell.x - neighbour.x).signum(), dy = (cell.y - neighbour.y).signum()
+        let next = GridPoint(x: cell.x + dx, y: cell.y + dy)
+        if (dx == 0) != (dy == 0), !(0...last).contains(next.x) || !(0...last).contains(next.y) { return (dx, dy) }
+        if cell.y == last { return (0, 1) }
+        if cell.y == 0 { return (0, -1) }
+        if cell.x == 0 { return (-1, 0) }
+        return (1, 0)
     }
 
     private static func encode(_ image: CGImage, type: String, quality: Double?) -> Data? {
@@ -232,11 +247,9 @@ private struct Painter {
     }
 
     func edgeExtension(_ cell: GridPoint, _ neighbour: GridPoint) -> CGPoint? {
-        let last = Board.cells - 1
-        guard cell.x == 0 || cell.y == 0 || cell.x == last || cell.y == last else { return nil }
+        guard let (dx, dy) = MapRenderer.trackExit(cell, from: neighbour) else { return nil }
         let c = center(cell)
-        let dx = CGFloat((cell.x - neighbour.x).signum()), dy = CGFloat((cell.y - neighbour.y).signum())
-        return CGPoint(x: c.x + dx * Self.px, y: c.y + dy * Self.px)
+        return CGPoint(x: c.x + CGFloat(dx) * Self.px, y: c.y + CGFloat(dy) * Self.px)
     }
 
     var trackPath: CGPath {
@@ -875,9 +888,10 @@ private struct Painter {
                 let ux = CGFloat(dx.signum()), uy = CGFloat(dy.signum())
                 let ca = center(a), cb = center(b)
                 let m = CGPoint(x: (ca.x + cb.x) / 2, y: (ca.y + cb.y) / 2)
-                let s = Self.px * 0.16
+                // Small and close together, so even four chevrons stay well inside the lane.
+                let s = Self.px * 0.12
                 for j in 0..<k {
-                    let off = (CGFloat(j) - CGFloat(k - 1) / 2) * Self.px * 0.3
+                    let off = (CGFloat(j) - CGFloat(k - 1) / 2) * Self.px * 0.22
                     let cx = m.x + ux * off, cy = m.y + uy * off
                     let back = CGPoint(x: cx - ux * s, y: cy - uy * s)
                     chevrons.move(to: CGPoint(x: back.x - uy * s * 1.3, y: back.y + ux * s * 1.3))
@@ -899,7 +913,7 @@ private struct Painter {
         withGlow(Self.fastColor, blur: 6) {
             ctx.addPath(chevrons)
             ctx.setStrokeColor(Self.fastColor)
-            ctx.setLineWidth(6)
+            ctx.setLineWidth(5)
             ctx.strokePath()
         }
         withGlow(Self.jumpColor, blur: 5) {
@@ -924,10 +938,17 @@ private struct Painter {
     func drawStartAndFinish() {
         let path = map.path
         guard path.count > 1 else { return }
-        // start: an arrow in walking direction on the first cell
-        let a = center(path[0]), b = center(path[1])
-        let len = max(1, hypot(b.x - a.x, b.y - a.y))
-        let ux = (b.x - a.x) / len, uy = (b.y - a.y) / len
+        // start: an arrow in walking direction on the first cell, at the edge where the track comes in
+        var a = center(path[0])
+        let ux: CGFloat, uy: CGFloat
+        if let (ox, oy) = MapRenderer.trackExit(path[0], from: path[1]) {
+            ux = -CGFloat(ox); uy = -CGFloat(oy)
+            a = CGPoint(x: a.x - ux * Self.px * 0.2, y: a.y - uy * Self.px * 0.2)
+        } else {
+            let b = center(path[1])
+            let len = max(1, hypot(b.x - a.x, b.y - a.y))
+            ux = (b.x - a.x) / len; uy = (b.y - a.y) / len
+        }
         let s = Self.px * 0.22
         let arrow = CGMutablePath()
         arrow.move(to: CGPoint(x: a.x + ux * s, y: a.y + uy * s))
@@ -940,8 +961,11 @@ private struct Painter {
             ctx.setFillColor(rgb(150, 255, 160, 0.9))
             ctx.fillPath()
         }
-        // finish: a chequered disc on the last cell
-        let f = center(path[path.count - 1])
+        // finish: a chequered disc on the last cell, at the edge where the track leaves
+        var f = center(path[path.count - 1])
+        if let (ox, oy) = MapRenderer.trackExit(path[path.count - 1], from: path[path.count - 2]) {
+            f = CGPoint(x: f.x + CGFloat(ox) * Self.px * 0.2, y: f.y + CGFloat(oy) * Self.px * 0.2)
+        }
         let r = Self.px * 0.3, sq = r / 2
         ctx.saveGState()
         ctx.addPath(circle(f, r))

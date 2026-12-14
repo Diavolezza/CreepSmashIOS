@@ -52,8 +52,19 @@ public final class CustomMapStore {
     private let now: () -> Date
     private let fileManager = FileManager.default
 
-    public private(set) var own: [Entry] = []
-    public private(set) var friends: [Entry] = []
+    /// Both lists always in alphabetical order of the map names (as the player reads them), then by id.
+    public private(set) var own: [Entry] = [] { didSet { own = Self.ordered(own) } }
+    public private(set) var friends: [Entry] = [] { didSet { friends = Self.ordered(friends) } }
+
+    static func ordered(_ entries: [Entry]) -> [Entry] {
+        entries.sorted {
+            switch $0.map.name.localizedStandardCompare($1.map.name) {
+            case .orderedAscending: true
+            case .orderedDescending: false
+            case .orderedSame: $0.id < $1.id
+            }
+        }
+    }
 
     /// - Parameters:
     ///   - directory: the folder that holds the two list folders (Application Support in the app).
@@ -142,7 +153,7 @@ public final class CustomMapStore {
             }
             entries.append(entry)
         }
-        return entries.sorted { $0.modified > $1.modified }
+        return entries
     }
 
     private func entry(at url: URL, list: List) -> Entry? {

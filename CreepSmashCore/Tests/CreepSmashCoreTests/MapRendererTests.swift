@@ -23,6 +23,22 @@ final class MapRendererTests: XCTestCase {
         XCTAssertNotEqual(MapRenderer.pngData(plain), MapRenderer.pngData(marked))
     }
 
+    func testTheTrackLeavesTheBoardAtItsEndAndNeverRunsOn() {
+        let g = { (x: Int, y: Int) in GridPoint(x: x, y: y) }
+        // along the bottom row, ending there: out over the bottom edge, not on to the left
+        XCTAssert(MapRenderer.trackExit(g(5, 15), from: g(6, 15))! == (0, 1))
+        // into the corner: straight on
+        XCTAssert(MapRenderer.trackExit(g(0, 15), from: g(1, 15))! == (-1, 0))
+        XCTAssert(MapRenderer.trackExit(g(15, 0), from: g(15, 1))! == (0, -1))
+        // towards the edge: straight on; a fast lane counts by its direction
+        XCTAssert(MapRenderer.trackExit(g(7, 15), from: g(7, 14))! == (0, 1))
+        XCTAssert(MapRenderer.trackExit(g(15, 4), from: g(11, 4))! == (1, 0))
+        // after a jump: over the edge the cell lies on
+        XCTAssert(MapRenderer.trackExit(g(0, 6), from: g(4, 2))! == (-1, 0))
+        // not on the edge: no way out
+        XCTAssertNil(MapRenderer.trackExit(g(5, 5), from: g(5, 4)))
+    }
+
     func testSizesAndBrokenMapsDoNotCrash() {
         XCTAssertNil(MapRenderer.render(CustomMapTests.sampleMap(), size: 0))
         XCTAssertNil(MapRenderer.render(CustomMapTests.sampleMap(), size: 100_000))

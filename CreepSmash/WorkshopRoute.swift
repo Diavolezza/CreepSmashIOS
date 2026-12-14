@@ -11,6 +11,8 @@ final class WorkshopRoute {
     var reopenWithMap: String?
     /// After a test game: back to the workshop list instead of the editor ("To the map workshop").
     var toListAfterTest = false
+    /// The map the editor saved last: the list shows it when the editor closes.
+    var lastSaved: String?
 }
 
 extension MapTempo {

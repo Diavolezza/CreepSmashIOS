@@ -46,6 +46,16 @@ final class CustomMapStoreTests: XCTestCase {
         XCTAssertEqual(store().own, [])
     }
 
+    func testListsAreAlphabetical() throws {
+        let s = store()
+        for name in ["geri 2", "Anna", "Geri 10", "Geri 1"] {
+            try s.save(CustomMapTests.sampleMap(name: name), to: .own)
+        }
+        let expected = ["Anna", "Geri 1", "geri 2", "Geri 10"]
+        XCTAssertEqual(s.own.map(\.map.name), expected)
+        XCTAssertEqual(store().own.map(\.map.name), expected)
+    }
+
     func testDraftsOnlyInOwnList() throws {
         var draft = CustomMapTests.sampleMap()
         draft.path = Array(draft.path.prefix(10))   // too short: a draft

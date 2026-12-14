@@ -230,61 +230,34 @@ struct SetupView: View {
         GeometryReader { geometry in
             content(landscape: geometry.size.width > geometry.size.height,
                     // iPhone in landscape: smaller map cards, so the header is not pushed out of the window.
-                    cardSize: geometry.size.height < 500 ? Theme.s(130) : Theme.s(170),
-                    compact: geometry.size.height < 500)
+                    cardSize: geometry.size.height < 500 ? Theme.s(130) : Theme.s(170))
                 .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .background(Theme.background.ignoresSafeArea())
         .onAppear {
             if CustomMapLibrary.anyMap(id: mapID) == nil { mapID = GameMap.all[0].id }
-            if CustomMapLibrary.store.own.contains(where: { $0.id == mapID }) { source = .own }
-            if CustomMapLibrary.store.friends.contains(where: { $0.id == mapID }) { source = .friends }
-            #if DEBUG
-            if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-setupSource"),
-               i + 1 < ProcessInfo.processInfo.arguments.count,
-               let given = MapSource(rawValue: ProcessInfo.processInfo.arguments[i + 1]) { source = given }
-            #endif
         }
     }
 
-    /// Where the maps of the choice come from (own maps only with the feature switch).
+    /// Where maps come from (own maps only with the feature switch); the copy choice of the workshop uses it too.
     enum MapSource: String, CaseIterable { case builtIn, own, friends }
-    @State private var source: MapSource = .builtIn
 
-    private var shownMaps: [GameMap] {
-        switch source {
-        case .builtIn: GameMap.all
-        case .own: CustomMapLibrary.playableMaps(.own)
-        case .friends: CustomMapLibrary.playableMaps(.friends)
-        }
+    /// All maps in one row: built-in first, then own maps, then those from friends; empty groups are left out.
+    private var groups: [(source: MapSource, title: String, maps: [GameMap])] {
+        let all: [(MapSource, String, [GameMap])] = [
+            (.builtIn, L("Built-in"), GameMap.all),
+            (.own, L("Own"), CustomMapLibrary.playableMaps(.own)),
+            (.friends, L("From friends"), CustomMapLibrary.playableMaps(.friends)),
+        ]
+        return all.filter { !$0.2.isEmpty }.map { (source: $0.0, title: $0.1, maps: $0.2) }
     }
 
-    private func content(landscape: Bool, cardSize: CGFloat, compact: Bool) -> some View {
+    private func content(landscape: Bool, cardSize: CGFloat) -> some View {
         ZStack {
             Theme.background.ignoresSafeArea()
             VStack(spacing: Theme.s(14)) {
                 PageHeader(L("New game vs computer"), onBack: onCancel)
-                if Features.customMaps && !compact {
-                    Picker(L("Maps"), selection: $source) {
-                        Text(L("Built-in")).tag(MapSource.builtIn)
-                        Text(L("Own")).tag(MapSource.own)
-                        Text(L("From friends")).tag(MapSource.friends)
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: Theme.s(420))
-                }
-                // iPhone in landscape: the choice of the maps' source beside the cards, so the page keeps its height.
-                HStack(spacing: Theme.s(10)) {
-                    if Features.customMaps && compact {
-                        VStack(spacing: Theme.s(6)) {
-                            sourceButton(L("Built-in"), .builtIn)
-                            sourceButton(L("Own"), .own)
-                            sourceButton(L("From friends"), .friends)
-                        }
-                        .frame(width: Theme.s(96))
-                    }
-                    mapStrip(cardSize: cardSize)
-                }
+                mapStrip(cardSize: cardSize)
                 // Name, opponents and difficulty one below the other; the start button beside them
                 // in landscape, below them in portrait (iPad), so nothing gets cut off.
                 let layout = landscape ? AnyLayout(HStackLayout(spacing: Theme.s(60))) : AnyLayout(VStackLayout(spacing: Theme.s(16)))
@@ -298,38 +271,32 @@ struct SetupView: View {
         }
     }
 
-    private func sourceButton(_ title: String, _ value: MapSource) -> some View {
-        Button { source = value } label: {
-            Text(title).font(Theme.mono(12)).lineLimit(1).minimumScaleFactor(0.6)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, Theme.s(6))
-                .foregroundStyle(source == value ? Color.black : Theme.text)
-                .background(RoundedRectangle(cornerRadius: Theme.s(5)).fill(source == value ? Theme.green : Theme.panel))
-        }
-        .buttonStyle(ClickButtonStyle())
-        .accessibilityAddTraits(source == value ? .isSelected : [])
-    }
-
     private func mapStrip(cardSize: CGFloat) -> some View {
-                ScrollViewReader { proxy in
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: Theme.s(14)) {
-                            if shownMaps.isEmpty {
-                                Text(source == .own ? L("No playable own maps yet – draw one in the map workshop.")
-                                                    : L("No maps from friends yet."))
-                                    .font(Theme.mono(14)).foregroundStyle(.gray)
-                                    .frame(height: cardSize)
+        let groups = groups
+        // Group names only where there is more than the built-in maps (App Store builds: never).
+        let titled = groups.count > 1
+        return ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: Theme.s(22)) {
+                    ForEach(groups, id: \.source) { group in
+                        VStack(alignment: .leading, spacing: Theme.s(3)) {
+                            if titled {
+                                Text(group.title).font(Theme.mono(11)).foregroundStyle(.gray)
                             }
-                            ForEach(shownMaps, id: \.id) { map in
-                                MapCard(map: map, selected: map.id == mapID, size: cardSize)
-                                    .id(map.id)
-                                    .onTapGesture { mapID = map.id }
+                            HStack(alignment: .top, spacing: Theme.s(14)) {
+                                ForEach(group.maps, id: \.id) { map in
+                                    MapCard(map: map, selected: map.id == mapID, size: cardSize)
+                                        .id(map.id)
+                                        .onTapGesture { mapID = map.id }
+                                }
                             }
                         }
-                        .padding(.horizontal, Theme.s(4))
                     }
-                    .onAppear { proxy.scrollTo(mapID, anchor: .center) }
                 }
+                .padding(.horizontal, Theme.s(4))
+            }
+            .onAppear { proxy.scrollTo(mapID, anchor: .center) }
+        }
     }
 
     /// Name, opponents and difficulty: labels in one column, the fields equally wide.

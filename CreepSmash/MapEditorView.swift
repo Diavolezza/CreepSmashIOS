@@ -137,7 +137,8 @@ struct MapEditorView: View {
             iconButton("arrow.uturn.forward", L("Redo")) { editor.redo(); refresh() }
                 .disabled(!editor.canRedo)
                 .keyboardShortcut("z", modifiers: [.command, .shift])
-            Button(L("Save")) { _ = save() }
+            // Saving ends the editing: back to the list, which shows the saved map.
+            Button(L("Save")) { if save() { withoutSliding { dismiss() } } }
                 .buttonStyle(MenuButtonStyle(minWidth: 0, shrinks: false))
                 .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || !hasChanges)
                 .opacity(name.trimmingCharacters(in: .whitespaces).isEmpty || !hasChanges ? 0.45 : 1)
@@ -163,6 +164,7 @@ struct MapEditorView: View {
             let id = try CustomMapLibrary.store.replace(savedID, with: editor.map)
             savedID = id
             savedText = editor.map.canonicalText
+            WorkshopRoute.shared.lastSaved = id
             return true
         } catch {
             saveFailed = true
@@ -180,7 +182,9 @@ struct MapEditorView: View {
                 Button { tool = item } label: {
                     VStack(spacing: Theme.s(2)) {
                         Image(systemName: item.symbol).font(.system(size: Theme.s(18), weight: .semibold))
-                        Text(item.label).font(Theme.mono(11)).lineLimit(1).minimumScaleFactor(0.7)
+                        // with some air on both sides, so the longest label ("Schnellspur") stays inside the button
+                        Text(item.label).font(Theme.mono(11)).lineLimit(1).minimumScaleFactor(0.5)
+                            .frame(maxWidth: width - Theme.s(10))
                     }
                     .frame(width: width, height: Theme.s(isPhone ? 44 : 54))
                     .foregroundStyle(tool == item ? Color.black : Theme.green)
