@@ -342,14 +342,11 @@ struct MapCard: View {
                 .font(Theme.mono(13, .bold))
                 .foregroundStyle(selected ? Theme.green : Theme.text)
             if size >= 120 {
-                // Two lines in every card (the second may be empty), so all cards are equally high. With own
-                // maps the tempo takes the place of the path length.
+                // One line under the name; no feature tags (jumps, fast lanes …): the picture shows them. With
+                // own maps the tempo takes the place of the path length.
                 Text(Features.customMaps ? CustomMapLibrary.tempo(of: map).caption : lengthLabel)
                     .font(Theme.mono(10))
                     .foregroundStyle(.gray)
-                Text(verbatim: map.features.isEmpty ? " " : map.features.map(\.label).joined(separator: " · "))
-                    .font(Theme.mono(10))
-                    .foregroundStyle(Theme.gold)
             }
         }
         .contentShape(Rectangle())

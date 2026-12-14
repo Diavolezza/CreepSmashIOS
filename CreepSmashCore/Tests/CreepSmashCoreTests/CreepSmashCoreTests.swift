@@ -392,6 +392,17 @@ final class AllMapsTests: XCTestCase {
         XCTAssertFalse(map.isBuildable(GridPoint(x: 1, y: 2)))
     }
 
+    func testJumpsAndFastLanesAreNoDiagonals() throws {
+        func features(_ points: [(Int, Int)]) throws -> [MapFeature] {
+            try GameMap(id: "t", name: "t", imageName: "", path: points.map { GridPoint(x: $0.0, y: $0.1) }, blocked: []).features
+        }
+        // straight path with a ×2 lane and two jumps (2,1 and 3,3 apart): no diagonals
+        XCTAssertEqual(try features([(0, 0), (1, 0), (3, 0), (4, 0), (6, 1), (6, 2), (6, 3), (9, 6), (9, 7)]),
+                       [.fastLanes, .jumps])
+        // one step across a corner is a diagonal
+        XCTAssertEqual(try features([(0, 0), (1, 0), (2, 1), (2, 2), (2, 3)]), [.diagonals])
+    }
+
     func testSpecialSectionsOfTheMaps() throws {
         XCTAssertEqual(GameMap.blue.features, [])
         XCTAssertEqual(GameMap.named("rennbahn")?.features, [.fastLanes, .loops])

@@ -150,7 +150,7 @@ struct MapWorkshopView: View {
             VStack(alignment: .leading, spacing: Theme.s(3)) {
                 Text(verbatim: entry.map.name.isEmpty ? L("(no name)") : entry.map.name)
                     .font(Theme.mono(16, .bold)).foregroundStyle(Theme.text).lineLimit(1)
-                Text(verbatim: details(entry.map, game))
+                Text(verbatim: details(entry.map))
                     .font(Theme.mono(12)).foregroundStyle(.gray).lineLimit(2)
                 if let game {
                     Text(CustomMapLibrary.tempo(of: game).caption).font(Theme.mono(12)).foregroundStyle(Theme.gold)
@@ -166,10 +166,9 @@ struct MapWorkshopView: View {
         .overlay(RoundedRectangle(cornerRadius: Theme.s(8)).stroke(Theme.dimGreen.opacity(0.6), lineWidth: 1))
     }
 
-    private func details(_ map: CustomMap, _ game: GameMap?) -> String {
-        var parts = [L("Length \(map.walkLength)"), map.world.label]
-        if let game { parts += game.features.map(\.label) }
-        return parts.joined(separator: " · ")
+    private func details(_ map: CustomMap) -> String {
+        // No feature tags (jumps, fast lanes …): the picture beside it shows them.
+        [L("Length \(map.walkLength)"), map.world.label].joined(separator: " · ")
     }
 
     @ViewBuilder private func status(_ entry: CustomMapStore.Entry, game: GameMap?, played: Bool) -> some View {
