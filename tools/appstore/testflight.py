@@ -24,15 +24,13 @@ DESCRIPTION = {
 WHATS_NEW = {
     "en-US": "New in this build: the map workshop (fourth button at the top of the start screen). Draw your own maps, "
              "try them in a test game against the computer and share them as a file via AirDrop, Messages or Mail. "
-             "Since the last build: own maps are sorted by name. A path that ends on the edge now leaves the board there. "
-             "The fast-lane arrows are smaller. The map choice shows all maps in one row. Saving returns to the workshop. "
-             "A path needs at least 20 steps instead of 30. "
+             "Since the last build: a map file you receive opens in CreepSmash instead of a text preview. Going from the "
+             "workshop to a test game and back no longer passes through the start screen. "
              f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
     "de-DE": "Neu in diesem Build: die Kartenwerkstatt (vierter Knopf oben auf dem Startbildschirm). Zeichne eigene Karten, "
              "probiere sie in einem Probespiel gegen den Computer aus und teile sie als Datei per AirDrop, Nachrichten oder Mail. "
-             "Seit dem letzten Build: Eigene Karten stehen nach Namen sortiert. Eine Bahn, die am Rand endet, verlässt dort "
-             "das Spielfeld. Die Pfeile der Schnellspur sind kleiner. Die Kartenauswahl zeigt alle Karten in einer Reihe. "
-             "Nach dem Speichern geht es zurück in die Werkstatt. Eine Bahn braucht nur noch 20 statt 30 Schritte. "
+             "Seit dem letzten Build: Eine empfangene Kartendatei öffnet sich in CreepSmash statt in einer Textvorschau. "
+             "Der Weg von der Werkstatt ins Probespiel und zurück führt nicht mehr über den Startbildschirm. "
              f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
