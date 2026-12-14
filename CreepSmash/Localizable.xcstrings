@@ -237,6 +237,26 @@
         }
       }
     },
+    "%lld other players are searching right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld andere suchen"
+          }
+        }
+      }
+    },
+    "%lld players are searching right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Spieler suchen"
+          }
+        }
+      }
+    },
     "%lld won" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -274,6 +294,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 Gegner"
+          }
+        }
+      }
+    },
+    "1 other player is searching right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 anderer sucht"
+          }
+        }
+      }
+    },
+    "1 player is searching right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Spieler sucht"
           }
         }
       }
@@ -1576,12 +1616,12 @@
         }
       }
     },
-    "Game Center looks for up to three players. After 30 seconds the round starts with everyone found; free seats are taken by computers, the map is drawn at random." : {
+    "Game Center looks for up to three players for 30 seconds; computers take the free seats." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Game Center sucht bis zu drei Mitspieler. Nach 30 Sekunden geht es mit allen Gefundenen los; freie Plätze übernehmen Computer, die Karte wird ausgelost."
+            "value" : "Game Center sucht 30 Sekunden lang bis zu drei Mitspieler; freie Plätze übernehmen Computer."
           }
         }
       }
@@ -2535,6 +2575,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch keine Siege gegen %@. Hier erscheinen die schnellsten Siege."
+          }
+        }
+      }
+    },
+    "Nobody but you is searching right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außer dir sucht niemand"
+          }
+        }
+      }
+    },
+    "Nobody is searching right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand sucht"
           }
         }
       }

@@ -264,6 +264,21 @@ final class GameCenter: NSObject {
     /// How long Game Center may look for more players after the first opponent was found.
     static let searchTime: TimeInterval = 30
 
+    /// How many match requests with the same protocol version Game Center saw in about the last minute
+    /// (not how many players are online); nil if Game Center did not answer.
+    func recentSearches() async -> Int? {
+        // Screenshots in the Simulator (with "-onlinePreview"): "-searchActivity N" shows N searches.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let i = arguments.firstIndex(of: "-searchActivity"), i + 1 < arguments.count { return Int(arguments[i + 1]) }
+        guard isAuthenticated else { return nil }
+        do {
+            return try await GKMatchmaker.shared().queryPlayerGroupActivity(NetMessage.protocolVersion)
+        } catch {
+            NetLog.log("gc activity query failed: \(error)")
+            return nil
+        }
+    }
+
     private static func request() -> GKMatchRequest {
         let request = GKMatchRequest()
         request.minPlayers = 2

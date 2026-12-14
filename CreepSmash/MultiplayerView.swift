@@ -379,6 +379,7 @@ struct MultiplayerView: View {
             ProgressView().tint(Theme.green)
             Text(L("Game Center is looking for players …")).font(Theme.pixel(15)).foregroundStyle(Theme.green)
                 .multilineTextAlignment(.center)
+            SearchActivityLine(ownSearch: true)
         }
     }
 

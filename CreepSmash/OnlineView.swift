@@ -61,12 +61,23 @@ struct OnlinePanels: View {
 
     private var randomPanel: some View {
         MultiplayerPanel(L("Random opponents"),
-                         L("Game Center looks for up to three players. After 30 seconds the round starts with everyone found; free seats are taken by computers, the map is drawn at random.")) {
+                         L("Game Center looks for up to three players for 30 seconds; computers take the free seats.")) {
             Spacer(minLength: 0)
-            Button(L("Find opponents")) { GameCenter.shared.findRandomOpponents() }
-                .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
-                .layoutPriority(1)
+            // Small screens (iPhone SE): the line only where it fits above the button.
+            ViewThatFits(in: .vertical) {
+                VStack(alignment: .leading, spacing: Theme.s(10)) {
+                    SearchActivityLine(ownSearch: false)
+                    findButton
+                }
+                findButton
+            }
+            .layoutPriority(1)
         }
+    }
+
+    private var findButton: some View {
+        Button(L("Find opponents")) { GameCenter.shared.findRandomOpponents() }
+            .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
     }
 
     private var codePanel: some View {
@@ -98,6 +109,58 @@ struct OnlinePanels: View {
         }
         .disabled(!partyCodes)
         .opacity(partyCodes ? 1 : 0.5)
+    }
+}
+
+/// How many others are looking for random opponents: the number of Game Center match requests of about the
+/// last minute with the same protocol version (not everyone online), shown as "searching right now".
+/// Asked when shown and every 30 s while visible.
+/// `ownSearch`: shown while the player searches too; their own request is not counted.
+struct SearchActivityLine: View {
+    let ownSearch: Bool
+    /// nil while loading; the line stays empty if Game Center does not answer.
+    @State private var count: Int?
+    @State private var failed = false
+
+    static let interval: Duration = .seconds(30)
+
+    var body: some View {
+        HStack(spacing: Theme.s(8)) {
+            Circle()
+                .fill(count.map { $0 > 0 ? Theme.green : Color.gray.opacity(0.7) } ?? .clear)
+                .stroke(count == nil ? Color.gray.opacity(0.7) : .clear, lineWidth: Theme.s(1))
+                .frame(width: Theme.s(8), height: Theme.s(8))
+                .shadow(color: (count ?? 0) > 0 ? Theme.green : .clear, radius: Theme.s(3))
+            Text(text)
+                .foregroundStyle((count ?? 0) > 0 ? Theme.green : .gray)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(Theme.mono(14))
+        .opacity(failed ? 0 : 1)
+        .accessibilityElement(children: .combine)
+        .task {
+            while !Task.isCancelled {
+                if let total = await GameCenter.shared.recentSearches() {
+                    count = ownSearch ? max(0, total - 1) : total
+                    failed = false
+                } else if count == nil {
+                    failed = true
+                }
+                try? await Task.sleep(for: Self.interval)
+            }
+        }
+    }
+
+    private var text: String {
+        guard let count else { return "…" }
+        switch (count, ownSearch) {
+        case (0, false): return L("Nobody is searching right now")
+        case (0, true): return L("Nobody but you is searching right now")
+        case (1, false): return L("1 player is searching right now")
+        case (1, true): return L("1 other player is searching right now")
+        case (_, false): return L("\(count) players are searching right now")
+        case (_, true): return L("\(count) other players are searching right now")
+        }
     }
 }
 
