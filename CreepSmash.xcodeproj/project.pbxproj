@@ -8,16 +8,64 @@
 
 /* Begin PBXBuildFile section */
 		C5000000000000000000A010 /* CreepSmashCore in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000A011 /* CreepSmashCore */; };
+		C5000000000000000000B101 /* CreepSmashCore in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000B102 /* CreepSmashCore */; };
+		C5000000000000000000B103 /* MapPreview.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C5000000000000000000B104 /* MapPreview.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C5000000000000000000B201 /* CreepSmashCore in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000B202 /* CreepSmashCore */; };
+		C5000000000000000000B203 /* MapThumbnail.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C5000000000000000000B204 /* MapThumbnail.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C5000000000000000000B111 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C5000000000000000000A009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C5000000000000000000B109;
+			remoteInfo = MapPreview;
+		};
+		C5000000000000000000B211 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C5000000000000000000A009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C5000000000000000000B209;
+			remoteInfo = MapThumbnail;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C5000000000000000000B001 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C5000000000000000000B103 /* MapPreview.appex in Embed Foundation Extensions */,
+				C5000000000000000000B203 /* MapThumbnail.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		C5000000000000000000A002 /* CreepSmash.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CreepSmash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C5000000000000000000B104 /* MapPreview.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MapPreview.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C5000000000000000000B204 /* MapThumbnail.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MapThumbnail.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		C5000000000000000000A003 /* CreepSmash */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CreepSmash;
+			sourceTree = "<group>";
+		};
+		C5000000000000000000B105 /* MapPreview */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MapPreview;
+			sourceTree = "<group>";
+		};
+		C5000000000000000000B205 /* MapThumbnail */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MapThumbnail;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -31,6 +79,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C5000000000000000000B106 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5000000000000000000B101 /* CreepSmashCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C5000000000000000000B206 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C5000000000000000000B201 /* CreepSmashCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -38,6 +102,8 @@
 			isa = PBXGroup;
 			children = (
 				C5000000000000000000A003 /* CreepSmash */,
+				C5000000000000000000B105 /* MapPreview */,
+				C5000000000000000000B205 /* MapThumbnail */,
 				C5000000000000000000A005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -46,6 +112,8 @@
 			isa = PBXGroup;
 			children = (
 				C5000000000000000000A002 /* CreepSmash.app */,
+				C5000000000000000000B104 /* MapPreview.appex */,
+				C5000000000000000000B204 /* MapThumbnail.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -60,10 +128,13 @@
 				C5000000000000000000A007 /* Sources */,
 				C5000000000000000000A004 /* Frameworks */,
 				C5000000000000000000A008 /* Resources */,
+				C5000000000000000000B001 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C5000000000000000000B112 /* PBXTargetDependency */,
+				C5000000000000000000B212 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				C5000000000000000000A003 /* CreepSmash */,
@@ -76,6 +147,52 @@
 			productReference = C5000000000000000000A002 /* CreepSmash.app */;
 			productType = "com.apple.product-type.application";
 		};
+		C5000000000000000000B109 /* MapPreview */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C5000000000000000000B110 /* Build configuration list for PBXNativeTarget "MapPreview" */;
+			buildPhases = (
+				C5000000000000000000B108 /* Sources */,
+				C5000000000000000000B106 /* Frameworks */,
+				C5000000000000000000B107 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C5000000000000000000B105 /* MapPreview */,
+			);
+			name = MapPreview;
+			packageProductDependencies = (
+				C5000000000000000000B102 /* CreepSmashCore */,
+			);
+			productName = MapPreview;
+			productReference = C5000000000000000000B104 /* MapPreview.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		C5000000000000000000B209 /* MapThumbnail */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C5000000000000000000B210 /* Build configuration list for PBXNativeTarget "MapThumbnail" */;
+			buildPhases = (
+				C5000000000000000000B208 /* Sources */,
+				C5000000000000000000B206 /* Frameworks */,
+				C5000000000000000000B207 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C5000000000000000000B205 /* MapThumbnail */,
+			);
+			name = MapThumbnail;
+			packageProductDependencies = (
+				C5000000000000000000B202 /* CreepSmashCore */,
+			);
+			productName = MapThumbnail;
+			productReference = C5000000000000000000B204 /* MapThumbnail.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -87,6 +204,12 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					C5000000000000000000A006 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					C5000000000000000000B109 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					C5000000000000000000B209 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -110,12 +233,28 @@
 			projectRoot = "";
 			targets = (
 				C5000000000000000000A006 /* CreepSmash */,
+				C5000000000000000000B109 /* MapPreview */,
+				C5000000000000000000B209 /* MapThumbnail */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		C5000000000000000000A008 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C5000000000000000000B107 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C5000000000000000000B207 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -132,7 +271,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C5000000000000000000B108 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C5000000000000000000B208 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C5000000000000000000B112 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C5000000000000000000B109 /* MapPreview */;
+			targetProxy = C5000000000000000000B111 /* PBXContainerItemProxy */;
+		};
+		C5000000000000000000B212 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C5000000000000000000B209 /* MapThumbnail */;
+			targetProxy = C5000000000000000000B211 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		C5000000000000000000A022 /* Debug */ = {
@@ -203,7 +369,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/CreepSmash.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 93;
+				CURRENT_PROJECT_VERSION = 94;
 				DEVELOPMENT_TEAM = H2TPCP2Q8W;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -222,7 +388,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.35;
+				MARKETING_VERSION = 1.1.36;
 				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.creepsmash.game";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -241,7 +407,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/CreepSmash.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 93;
+				CURRENT_PROJECT_VERSION = 94;
 				DEVELOPMENT_TEAM = H2TPCP2Q8W;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -260,9 +426,145 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.35;
+				MARKETING_VERSION = 1.1.36;
 				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.creepsmash.game";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C5000000000000000000B113 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 94;
+				DEVELOPMENT_TEAM = H2TPCP2Q8W;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/MapPreview-Info.plist";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					QuickLook,
+				);
+				INFOPLIST_KEY_CFBundleDisplayName = "CreepSmash Map Preview";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.36;
+				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.creepsmash.game.MapPreview";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C5000000000000000000B114 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 94;
+				DEVELOPMENT_TEAM = H2TPCP2Q8W;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/MapPreview-Info.plist";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					QuickLook,
+				);
+				INFOPLIST_KEY_CFBundleDisplayName = "CreepSmash Map Preview";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.36;
+				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.creepsmash.game.MapPreview";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C5000000000000000000B213 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 94;
+				DEVELOPMENT_TEAM = H2TPCP2Q8W;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/MapThumbnail-Info.plist";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					QuickLookThumbnailing,
+				);
+				INFOPLIST_KEY_CFBundleDisplayName = "CreepSmash Map Thumbnail";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.36;
+				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.creepsmash.game.MapThumbnail";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C5000000000000000000B214 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				ENABLE_DEBUG_DYLIB = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 94;
+				DEVELOPMENT_TEAM = H2TPCP2Q8W;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/MapThumbnail-Info.plist";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					QuickLookThumbnailing,
+				);
+				INFOPLIST_KEY_CFBundleDisplayName = "CreepSmash Map Thumbnail";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.36;
+				PRODUCT_BUNDLE_IDENTIFIER = "de.wanner-it.creepsmash.game.MapThumbnail";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
@@ -293,6 +595,24 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C5000000000000000000B110 /* Build configuration list for PBXNativeTarget "MapPreview" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C5000000000000000000B113 /* Debug */,
+				C5000000000000000000B114 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C5000000000000000000B210 /* Build configuration list for PBXNativeTarget "MapThumbnail" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C5000000000000000000B213 /* Debug */,
+				C5000000000000000000B214 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -304,6 +624,14 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		C5000000000000000000A011 /* CreepSmashCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CreepSmashCore;
+		};
+		C5000000000000000000B102 /* CreepSmashCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CreepSmashCore;
+		};
+		C5000000000000000000B202 /* CreepSmashCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CreepSmashCore;
 		};

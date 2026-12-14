@@ -43,6 +43,16 @@ public enum MapFile {
         return read(data ?? Data())
     }
 
+    /// The map in a file as far as it can be read, also when it breaks a rule (for the file preview);
+    /// nil for a file that is too large, not a map or not readable.
+    public static func readLeniently(contentsOf url: URL) -> CustomMap? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: CustomMap.maxReadBytes + 1), data.count <= CustomMap.maxReadBytes,
+              let text = decode(data) else { return nil }
+        return try? CustomMap.parse(text)
+    }
+
     /// Checks received bytes: a valid map, or why not.
     public static func read(_ data: Data) -> Result<CustomMap, Failure> {
         guard data.count <= CustomMap.maxReadBytes else { return .failure(.tooLarge) }

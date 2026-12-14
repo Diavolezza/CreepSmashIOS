@@ -16,6 +16,20 @@ final class MapRendererTests: XCTestCase {
         XCTAssertNotEqual(MapRenderer.pngData(try XCTUnwrap(MapRenderer.render(other, size: 240))), MapRenderer.pngData(a))
     }
 
+    /// The file thumbnails are asked for in parallel; every picture must still come out the same.
+    func testPicturesDrawnInParallelAreTheSame() throws {
+        let map = CustomMap(copying: .wurmloch, world: .meadow)
+        let pixels = { (image: CGImage?) -> Data? in image?.dataProvider?.data as Data? }
+        let reference = try XCTUnwrap(pixels(MapRenderer.render(map, size: 120)))
+        let lock = NSLock()
+        var different = 0
+        DispatchQueue.concurrentPerform(iterations: 8) { _ in
+            let same = pixels(MapRenderer.render(map, size: 120)) == reference
+            lock.lock(); if !same { different += 1 }; lock.unlock()
+        }
+        XCTAssertEqual(different, 0)
+    }
+
     func testStartAndFinishOnlyInTheEditorPicture() throws {
         let map = CustomMapTests.sampleMap()
         let plain = try XCTUnwrap(MapRenderer.render(map, size: 240))

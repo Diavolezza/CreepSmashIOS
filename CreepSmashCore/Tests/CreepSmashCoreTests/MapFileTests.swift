@@ -80,4 +80,22 @@ final class MapFileTests: XCTestCase {
         named.name = "Eisrunde"
         XCTAssertEqual(MapFile.fileName(for: named), "Eisrunde.creepmap")
     }
+
+    func testFilePreviewReadsWhatItCan() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("a.creepmap")
+        // a draft (too short) still shows
+        var draft = CustomMapTests.sampleMap()
+        draft.path = Array(draft.path.prefix(5))
+        try MapFile.data(for: draft).write(to: file)
+        XCTAssertEqual(MapFile.readLeniently(contentsOf: file)?.path, draft.path)
+        // garbage, too large, missing: nothing
+        try Data([0, 1, 2, 255]).write(to: file)
+        XCTAssertNil(MapFile.readLeniently(contentsOf: file))
+        try Data(repeating: 65, count: CustomMap.maxReadBytes + 1).write(to: file)
+        XCTAssertNil(MapFile.readLeniently(contentsOf: file))
+        XCTAssertNil(MapFile.readLeniently(contentsOf: folder.appendingPathComponent("missing.creepmap")))
+    }
 }

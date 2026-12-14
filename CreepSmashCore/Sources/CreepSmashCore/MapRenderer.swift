@@ -19,12 +19,18 @@ public enum MapRenderer {
 
     /// Drawing space: 16 cells of 60 units (as generate.py), scaled to the requested size.
     static let canvas: CGFloat = 960
+    private static let drawing = NSLock()
     static let px: CGFloat = 60
 
     /// The picture of a map, `size` × `size` pixels (1…4096; nil otherwise). Start arrow and finish disc
     /// only with `startAndFinish` (the editor); the pictures in lists and games have none, as the built-in
     /// maps.
     public static func render(_ map: CustomMap, size: Int = fullSize, startAndFinish: Bool = false) -> CGImage? {
+        // One picture at a time: Core Graphics blends small translucent shapes differently while other
+        // contexts draw on other threads (seen as speckled maps in the file thumbnails, which the system
+        // asks for in parallel).
+        drawing.lock()
+        defer { drawing.unlock() }
         guard (1...4096).contains(size),
               let space = CGColorSpace(name: CGColorSpace.sRGB),
               let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
