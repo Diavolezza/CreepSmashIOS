@@ -2599,6 +2599,16 @@
         }
       }
     },
+    "Normal lane" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normale Bahn"
+          }
+        }
+      }
+    },
     "Not a usable map" : {
       "localizations" : {
         "de" : {

@@ -230,7 +230,8 @@ struct SetupView: View {
         GeometryReader { geometry in
             content(landscape: geometry.size.width > geometry.size.height,
                     // iPhone in landscape: smaller map cards, so the header is not pushed out of the window.
-                    cardSize: geometry.size.height < 500 ? Theme.s(130) : Theme.s(170))
+                    cardSize: geometry.size.height < 500 ? Theme.s(130) : Theme.s(170),
+                    compact: geometry.size.height < 500)
                 .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .background(Theme.background.ignoresSafeArea())
@@ -258,12 +259,12 @@ struct SetupView: View {
         }
     }
 
-    private func content(landscape: Bool, cardSize: CGFloat) -> some View {
+    private func content(landscape: Bool, cardSize: CGFloat, compact: Bool) -> some View {
         ZStack {
             Theme.background.ignoresSafeArea()
             VStack(spacing: Theme.s(14)) {
                 PageHeader(L("New game vs computer"), onBack: onCancel)
-                if Features.customMaps {
+                if Features.customMaps && !compact {
                     Picker(L("Maps"), selection: $source) {
                         Text(L("Built-in")).tag(MapSource.builtIn)
                         Text(L("Own")).tag(MapSource.own)
@@ -272,6 +273,44 @@ struct SetupView: View {
                     .pickerStyle(.segmented)
                     .frame(maxWidth: Theme.s(420))
                 }
+                // iPhone in landscape: the choice of the maps' source beside the cards, so the page keeps its height.
+                HStack(spacing: Theme.s(10)) {
+                    if Features.customMaps && compact {
+                        VStack(spacing: Theme.s(6)) {
+                            sourceButton(L("Built-in"), .builtIn)
+                            sourceButton(L("Own"), .own)
+                            sourceButton(L("From friends"), .friends)
+                        }
+                        .frame(width: Theme.s(96))
+                    }
+                    mapStrip(cardSize: cardSize)
+                }
+                // Name, opponents and difficulty one below the other; the start button beside them
+                // in landscape, below them in portrait (iPad), so nothing gets cut off.
+                let layout = landscape ? AnyLayout(HStackLayout(spacing: Theme.s(60))) : AnyLayout(VStackLayout(spacing: Theme.s(16)))
+                layout {
+                    choices
+                    startButton
+                }
+            }
+            .padding(.horizontal, Theme.s(24))
+            .padding(.vertical, Theme.s(10))
+        }
+    }
+
+    private func sourceButton(_ title: String, _ value: MapSource) -> some View {
+        Button { source = value } label: {
+            Text(title).font(Theme.mono(12)).lineLimit(1).minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Theme.s(6))
+                .foregroundStyle(source == value ? Color.black : Theme.text)
+                .background(RoundedRectangle(cornerRadius: Theme.s(5)).fill(source == value ? Theme.green : Theme.panel))
+        }
+        .buttonStyle(ClickButtonStyle())
+        .accessibilityAddTraits(source == value ? .isSelected : [])
+    }
+
+    private func mapStrip(cardSize: CGFloat) -> some View {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Theme.s(14)) {
@@ -291,17 +330,6 @@ struct SetupView: View {
                     }
                     .onAppear { proxy.scrollTo(mapID, anchor: .center) }
                 }
-                // Name, opponents and difficulty one below the other; the start button beside them
-                // in landscape, below them in portrait (iPad), so nothing gets cut off.
-                let layout = landscape ? AnyLayout(HStackLayout(spacing: Theme.s(60))) : AnyLayout(VStackLayout(spacing: Theme.s(16)))
-                layout {
-                    choices
-                    startButton
-                }
-            }
-            .padding(.horizontal, Theme.s(24))
-            .padding(.vertical, Theme.s(10))
-        }
     }
 
     /// Name, opponents and difficulty: labels in one column, the fields equally wide.
@@ -354,18 +382,14 @@ struct MapCard: View {
                 .font(Theme.mono(13, .bold))
                 .foregroundStyle(selected ? Theme.green : Theme.text)
             if size >= 120 {
-                // Two lines in every card (the second may be empty), so all cards are equally high.
-                Text(lengthLabel)
+                // Two lines in every card (the second may be empty), so all cards are equally high. With own
+                // maps the tempo takes the place of the path length.
+                Text(Features.customMaps ? CustomMapLibrary.tempo(of: map).caption : lengthLabel)
                     .font(Theme.mono(10))
                     .foregroundStyle(.gray)
                 Text(verbatim: map.features.isEmpty ? " " : map.features.map(\.label).joined(separator: " · "))
                     .font(Theme.mono(10))
                     .foregroundStyle(Theme.gold)
-                if Features.customMaps {
-                    Text(CustomMapLibrary.tempo(of: map).caption)
-                        .font(Theme.mono(10))
-                        .foregroundStyle(Theme.text.opacity(0.7))
-                }
             }
         }
         .contentShape(Rectangle())

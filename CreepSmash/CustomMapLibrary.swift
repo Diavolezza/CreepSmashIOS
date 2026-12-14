@@ -51,7 +51,7 @@ enum CustomMapLibrary {
         _ = try? store.save(draft, to: .own)
         _ = try? store.save(decorated(.wurmloch, "Sternensprung", .space, 8), to: .own)
         let played = decorated(.rennbahn, "Eisrunde", .polar, 10)
-        if let id = try? store.save(played, to: .own) { store.markPlayed(id) }
+        if (try? store.save(played, to: .own)) != nil { store.markPlayed(played) }
     }
     #endif
 
@@ -90,8 +90,8 @@ enum CustomMapLibrary {
     }
 
     /// A draft drawn in the editor, in `size` pixels; not cached (it changes with every stroke).
-    nonisolated static func draftImage(_ map: CustomMap, size: Int) -> UIImage? {
-        MapRenderer.render(map, size: size).map { UIImage(cgImage: $0) }
+    nonisolated static func draftImage(_ map: CustomMap, size: Int, startAndFinish: Bool = false) -> UIImage? {
+        MapRenderer.render(map, size: size, startAndFinish: startAndFinish).map { UIImage(cgImage: $0) }
     }
 
     private static var images: [String: UIImage] = [:]

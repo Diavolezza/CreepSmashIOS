@@ -141,8 +141,10 @@ final class MapEditorTests: XCTestCase {
         var e = empty()
         stroke(&e, [p(0, 1), p(8, 1)])
         e.setFastLane(at: p(2, 1), factor: 4)   // (0,1) (4,1) (8,1)
-        XCTAssertTrue(e.erase(at: p(6, 1)))
-        XCTAssertEqual(e.map.path, [p(0, 1), p(4, 1)])
+        XCTAssertTrue(e.erase(at: p(6, 1)))   // first the fast lane goes
+        XCTAssertEqual(e.map.path.count, 9)
+        XCTAssertTrue(e.erase(at: p(6, 1)))   // then the path is cut there
+        XCTAssertEqual(e.map.path, (0...5).map { p($0, 1) })
         e.toggleObstacle(at: p(5, 5), slot: 2)
         XCTAssertTrue(e.erase(at: p(5, 5)))
         XCTAssertTrue(e.map.decorations.isEmpty)
@@ -187,25 +189,49 @@ final class MapEditorTests: XCTestCase {
 
     // MARK: Test games and saved games
 
-    func testPlayedMarkIsTiedToTheContent() throws {
+    func testPlayedMarkIsTiedToTheGameplay() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = CustomMapStore(directory: folder)
-        var map = CustomMap(copying: .blue, name: "Mine")
-        let id = try store.save(map, to: .own)
-        XCTAssertFalse(store.isPlayed(id))
-        store.markPlayed(id)
-        XCTAssertTrue(store.isPlayed(id))
+        var map = CustomMap(copying: .mahlstrom, name: "Kopie von Mahlstrom", world: .circuit)
+        var id = try store.save(map, to: .own)
+        XCTAssertFalse(store.isPlayed(map))
+        store.markPlayed(map)
+        XCTAssertTrue(store.isPlayed(map))
         let reopened = CustomMapStore(directory: folder)
         reopened.load()
-        XCTAssertTrue(reopened.isPlayed(id))
-        // An edit is a new map without the mark; the old version is gone.
-        map.decorations[GridPoint(x: 0, y: 15)] = 1
-        let edited = try reopened.replace(id, with: map)
-        XCTAssertNotEqual(edited, id)
-        XCTAssertFalse(reopened.isPlayed(edited))
-        XCTAssertNil(reopened.map(id: id))
-        XCTAssertFalse(reopened.isPlayed(id))
+        XCTAssertTrue(reopened.isPlayed(map))
+        // Renaming, another world and another look of the obstacles keep the mark.
+        map.name = "Geri 1"
+        map.switchWorld(to: .space)
+        if let cell = map.allBlocked.first { map.decorations[cell] = 3 }
+        id = try reopened.replace(id, with: map)
+        XCTAssertTrue(reopened.isPlayed(map))
+        XCTAssertTrue(reopened.isPlayed(try XCTUnwrap(reopened.map(id: id))))
+        // Moving a blocked cell or a path point does not.
+        var blocked = map
+        let free = (0..<Board.cells).lazy.map { GridPoint(x: $0, y: 15) }.first { !map.allBlocked.contains($0) && !map.path.contains($0) }!
+        blocked.blocked.insert(free)
+        XCTAssertFalse(reopened.isPlayed(blocked))
+        var moved = map
+        moved.path.removeLast()
+        XCTAssertFalse(reopened.isPlayed(moved))
+        // Deleting the last map that plays like this drops the mark.
+        reopened.delete(id: id, from: .own)
+        XCTAssertFalse(reopened.isPlayed(map))
+    }
+
+    func testPlayedMarksOfEarlierVersionsAreMigrated() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = CustomMapStore(directory: folder)
+        let map = CustomMap(copying: .blue, name: "Alt")
+        let id = try store.save(map, to: .own)
+        try Data("\(id)\nu:0000000000000000\nnonsense\n".utf8).write(to: folder.appendingPathComponent("played.txt"))
+        let reopened = CustomMapStore(directory: folder)
+        reopened.load()
+        XCTAssertTrue(reopened.isPlayed(map))
+        XCTAssertEqual(reopened.played, [map.gameplayID])
     }
 
     func testSavedGameOnAnOwnMap() throws {
@@ -242,19 +268,42 @@ final class MapEditorTests: XCTestCase {
         }
     }
 
-    func testCopyOfAnOwnMapKeepsWorldAndObstaclesButNotThePlayedMark() throws {
+    func testCopyOfAnOwnMapKeepsWorldAndObstacles() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = CustomMapStore(directory: folder)
         var original = CustomMap(copying: .rennbahn, name: "Eisrunde", world: .polar)
         original.decorations[GridPoint(x: 0, y: 0)] = 4
         let id = try store.save(original, to: .own)
-        store.markPlayed(id)
         let copy = original.copy(named: "Kopie von Eisrunde")
         XCTAssertEqual(copy.world, .polar)
         XCTAssertEqual(copy.decorations, original.decorations)
         XCTAssertEqual(copy.path, original.path)
         XCTAssertNotEqual(copy.id, id)
-        XCTAssertFalse(store.isPlayed(copy.id))
+        XCTAssertFalse(store.isPlayed(copy))
+    }
+
+    // MARK: Limits the editor cannot reach
+
+    func testTheLargestMapTheEditorCanMakeIsFarBelowTheSizeRule() {
+        // 101 path points (walk length 100), 40 obstacles with the longest object name, a name of 24 wide
+        // characters: every coordinate two digits.
+        var path: [GridPoint] = []
+        var y = 10, x = 10
+        while path.count < 101 { path.append(GridPoint(x: x, y: y)); x += 1; if x > 15 { x = 10; y += 1 } }
+        var map = CustomMap(name: String(repeating: "𝕎", count: MatchSetup.maxNameLength), world: .volcano, path: path)
+        for k in 0..<CustomMap.maxBlocked { map.decorations[GridPoint(x: 10 + k % 6, y: k / 6)] = 4 }
+        let bytes = map.canonicalText.utf8.count
+        XCTAssertLessThan(bytes, CustomMap.maxBytes / 2, "\(bytes) bytes")
+    }
+
+    func testEraserFirstRemovesAFastLane() {
+        var e = MapEditor(map: CustomMap(name: "E", path: (0...9).map { GridPoint(x: $0, y: 4) }))
+        XCTAssertTrue(e.setFastLane(at: GridPoint(x: 3, y: 4), factor: 3))
+        XCTAssertLessThan(e.map.path.count, 10)
+        XCTAssertTrue(e.erase(at: GridPoint(x: 4, y: 4)))
+        XCTAssertEqual(e.map.path.count, 10)
+        XCTAssertTrue(e.erase(at: GridPoint(x: 4, y: 4)))
+        XCTAssertEqual(e.map.path.count, 4)
     }
 }

@@ -258,7 +258,7 @@ final class GameController {
         guard !recorded, stats != nil else { return }
         let board = game.players[me]
         guard game.isFinished || board.isDead else { return }
-        if let testMap { CustomMapLibrary.store.markPlayed(testMap.id) }
+        if let testMap { CustomMapLibrary.store.markPlayed(testMap) }
         record(won: game.winner == me && !board.isDead)
     }
 

@@ -257,6 +257,13 @@ public struct MapEditor: Sendable {
             return single { $0.clearObstacle(at: cell); return true }
         }
         let path = map.path
+        // On a fast lane the eraser first makes it a normal lane again; the next stroke cuts the path.
+        let onFastLane = path.indices.dropLast().contains { k in
+            let a = path[k], b = path[k + 1]
+            guard (a.x == b.x) != (a.y == b.y), abs(b.x - a.x) + abs(b.y - a.y) > 1 else { return false }
+            return min(a.x, b.x)...max(a.x, b.x) ~= cell.x && min(a.y, b.y)...max(a.y, b.y) ~= cell.y
+        }
+        if onFastLane, setFastLane(at: cell, factor: 1) { return true }
         if let i = path.firstIndex(of: cell) {
             return single { $0.map.path = Array(path[..<i]); return true }
         }

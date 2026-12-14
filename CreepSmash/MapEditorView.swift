@@ -28,6 +28,9 @@ struct MapEditorView: View {
     @State private var lastCell: GridPoint?
     @State private var confirmDiscard = false
     @State private var saveFailed = false
+    /// The hint for the chosen tool, shown above the board for a few seconds after choosing it.
+    @State private var hintShown = true
+    @State private var hintTask: Task<Void, Never>?
     private let haptics = UISelectionFeedbackGenerator()
 
     struct Info: Equatable {
@@ -78,7 +81,10 @@ struct MapEditorView: View {
         .onAppear {
             refresh()
             render()
+            showHint()
         }
+        .onChange(of: tool) { showHint() }
+        .onChange(of: factor) { showHint() }
         .onChange(of: editor.map) { render() }
         .confirmationDialog(L("Discard your changes?"), isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button(L("Discard"), role: .destructive) { withoutSliding { dismiss() } }
@@ -167,54 +173,79 @@ struct MapEditorView: View {
     // MARK: Tools
 
     private func tools(vertical: Bool) -> some View {
+        let width = Theme.s(isPhone ? 64 : 76)
         let layout = vertical ? AnyLayout(VStackLayout(spacing: Theme.s(8))) : AnyLayout(HStackLayout(spacing: Theme.s(8)))
-        return layout {
+        let column = layout {
             ForEach(MapEditor.Tool.allCases, id: \.self) { item in
                 Button { tool = item } label: {
                     VStack(spacing: Theme.s(2)) {
                         Image(systemName: item.symbol).font(.system(size: Theme.s(18), weight: .semibold))
                         Text(item.label).font(Theme.mono(11)).lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    .frame(width: Theme.s(isPhone ? 64 : 76), height: Theme.s(isPhone ? 44 : 54))
+                    .frame(width: width, height: Theme.s(isPhone ? 44 : 54))
                     .foregroundStyle(tool == item ? Color.black : Theme.green)
                     .background(RoundedRectangle(cornerRadius: Theme.s(6)).fill(tool == item ? Theme.green : Color.black))
                     .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Theme.dimGreen, lineWidth: Theme.s(1.5)))
                 }
                 .buttonStyle(ClickButtonStyle())
                 .accessibilityAddTraits(tool == item ? .isSelected : [])
-            }
-            if tool == .fastLane {
-                // Factor for the next tap on a straight run: ×1 makes it normal again.
-                let options = vertical ? AnyLayout(VStackLayout(spacing: Theme.s(4))) : AnyLayout(HStackLayout(spacing: Theme.s(4)))
-                options {
-                    ForEach(1...4, id: \.self) { f in
-                        Button { factor = f } label: {
-                            Text(verbatim: "×\(f)").font(Theme.mono(14, .bold))
-                                .frame(width: Theme.s(isPhone ? 64 : 76), height: Theme.s(24))
-                                .foregroundStyle(factor == f ? Color.black : Theme.gold)
-                                .background(RoundedRectangle(cornerRadius: Theme.s(4)).fill(factor == f ? Theme.gold : Color.black))
-                                .overlay(RoundedRectangle(cornerRadius: Theme.s(4)).stroke(Theme.gold.opacity(0.6), lineWidth: 1))
+                if item == .fastLane && tool == .fastLane {
+                    // Factor for the next tap on a straight run, right below its tool: ×1 makes it normal again.
+                    Grid(horizontalSpacing: Theme.s(4), verticalSpacing: Theme.s(4)) {
+                        if vertical {
+                            GridRow { factorButton(1, width: (width - Theme.s(4)) / 2); factorButton(2, width: (width - Theme.s(4)) / 2) }
+                            GridRow { factorButton(3, width: (width - Theme.s(4)) / 2); factorButton(4, width: (width - Theme.s(4)) / 2) }
+                        } else {
+                            GridRow { ForEach(1...4, id: \.self) { factorButton($0, width: Theme.s(34)) } }
                         }
-                        .buttonStyle(ClickButtonStyle())
                     }
                 }
             }
         }
+        // Scrolls where the screen is too small for the column.
+        return ScrollView(vertical ? .vertical : .horizontal, showsIndicators: false) { column }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(width: vertical ? width + Theme.s(4) : nil)
+    }
+
+    private func factorButton(_ f: Int, width: CGFloat) -> some View {
+        Button { factor = f } label: {
+            Text(verbatim: "×\(f)").font(Theme.mono(14, .bold))
+                .frame(width: width, height: Theme.s(26))
+                .foregroundStyle(factor == f ? Color.black : Theme.gold)
+                .background(RoundedRectangle(cornerRadius: Theme.s(4)).fill(factor == f ? Theme.gold : Color.black))
+                .overlay(RoundedRectangle(cornerRadius: Theme.s(4)).stroke(Theme.gold.opacity(0.6), lineWidth: 1))
+        }
+        .buttonStyle(ClickButtonStyle())
+        .accessibilityLabel(f == 1 ? L("Normal lane") : "×\(f)")
     }
 
     // MARK: Board
 
     private var boardArea: some View {
-        GeometryReader { geo in
-            let side = min(geo.size.width, geo.size.height)
-            board(side: side)
-                .frame(width: side, height: side)
-                .contentShape(Rectangle())
-                .gesture(drawing(side: side))
-                .overlay { if isPhone, let finger { loupe(at: finger, side: side) } }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VStack(spacing: Theme.s(4)) {
+            // Above the board, never over it; its line keeps its height, so the board does not move.
+            hint
+            GeometryReader { geo in
+                let side = min(geo.size.width, geo.size.height)
+                board(side: side)
+                    .frame(width: side, height: side)
+                    .contentShape(Rectangle())
+                    .gesture(drawing(side: side))
+                    .overlay { if isPhone, let finger { loupe(at: finger, side: side) } }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
-        .overlay(alignment: .bottom) { hint.allowsHitTesting(false) }
+    }
+
+    private func showHint() {
+        hintTask?.cancel()
+        withAnimation(.easeOut(duration: 0.15)) { hintShown = true }
+        hintTask = Task {
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeIn(duration: 0.6)) { hintShown = false }
+        }
     }
 
     private func board(side: CGFloat) -> some View {
@@ -292,10 +323,10 @@ struct MapEditorView: View {
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundStyle(Theme.text)
-            .padding(.horizontal, Theme.s(10)).padding(.vertical, Theme.s(3))
-            .background(Capsule().fill(Color.black.opacity(0.7)))
-            .padding(.bottom, Theme.s(4))
-            .opacity(finger == nil ? 1 : 0)
+            .frame(maxWidth: .infinity)
+            .opacity(hintShown && finger == nil ? 1 : 0)
+            .allowsHitTesting(false)
+            .accessibilityHidden(!hintShown)
     }
 
     private var hintText: String {
@@ -368,7 +399,7 @@ struct MapEditorView: View {
         let map = editor.map
         renderTask = Task {
             let image = await Task.detached(priority: .userInitiated) {
-                CustomMapLibrary.draftImage(map, size: MapRenderer.thumbnailSize)
+                CustomMapLibrary.draftImage(map, size: MapRenderer.thumbnailSize, startAndFinish: true)
             }.value
             guard !Task.isCancelled, let image else { return }
             picture = image
@@ -428,7 +459,9 @@ struct MapEditorView: View {
             .tint(Theme.green)
             section(L("Rules"))
             VStack(alignment: .leading, spacing: Theme.s(3)) {
-                ForEach(info.results, id: \.rule) { result in
+                // Size and coordinates are checked too, but no drawing in the editor can break them.
+                ForEach(info.results.filter { $0.passed == false || ($0.rule != .size && $0.rule != .coordinates) },
+                        id: \.rule) { result in
                     HStack(alignment: .firstTextBaseline, spacing: Theme.s(6)) {
                         Circle().fill(result.passed ? Theme.green : Theme.warning)
                             .frame(width: Theme.s(8), height: Theme.s(8))

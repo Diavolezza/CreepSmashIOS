@@ -115,7 +115,7 @@ struct MapWorkshopView: View {
 
     private func card(_ entry: CustomMapStore.Entry) -> some View {
         let game = try? entry.map.gameMap()
-        let played = CustomMapLibrary.store.isPlayed(entry.id)
+        let played = CustomMapLibrary.store.isPlayed(entry.map)
         let size = Theme.s(112)
         return HStack(alignment: .top, spacing: Theme.s(12)) {
             Group {
@@ -161,13 +161,10 @@ struct MapWorkshopView: View {
             EmptyView()
         } else if game == nil {
             Label(L("Draft – not playable yet"), systemImage: "pencil").foregroundStyle(Theme.warning)
-                .font(Theme.mono(12))
-        } else if played {
-            Label(L("Test game played – can be shared"), systemImage: "checkmark.circle.fill").foregroundStyle(Theme.green)
-                .font(Theme.mono(12))
-        } else {
-            Label(L("No test game yet"), systemImage: "circle").foregroundStyle(.gray)
-                .font(Theme.mono(12))
+                .font(Theme.mono(12)).lineLimit(1).minimumScaleFactor(0.7)
+        } else if !played {
+            // A played map needs no line: its share button says it.
+            Text(L("No test game yet")).foregroundStyle(.gray).font(Theme.mono(12)).lineLimit(1)
         }
     }
 

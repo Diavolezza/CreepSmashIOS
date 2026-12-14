@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 /// The same map always gives the same picture (the random details are seeded from the map id).
 public enum MapRenderer {
     /// Raise when the look changes, so cached pictures are drawn again.
-    public static let version = 3
+    public static let version = 4
     /// Size of the built-in backgrounds.
     public static let fullSize = 960
     /// Size of the small pictures on the map cards (`_small` assets).
@@ -21,8 +21,10 @@ public enum MapRenderer {
     static let canvas: CGFloat = 960
     static let px: CGFloat = 60
 
-    /// The picture of a map, `size` × `size` pixels (1…4096; nil otherwise).
-    public static func render(_ map: CustomMap, size: Int = fullSize) -> CGImage? {
+    /// The picture of a map, `size` × `size` pixels (1…4096; nil otherwise). Start arrow and finish disc
+    /// only with `startAndFinish` (the editor); the pictures in lists and games have none, as the built-in
+    /// maps.
+    public static func render(_ map: CustomMap, size: Int = fullSize, startAndFinish: Bool = false) -> CGImage? {
         guard (1...4096).contains(size),
               let space = CGColorSpace(name: CGColorSpace.sRGB),
               let ctx = CGContext(data: nil, width: size, height: size, bitsPerComponent: 8, bytesPerRow: 0,
@@ -36,7 +38,7 @@ public enum MapRenderer {
         ctx.setLineCap(.round)
         var seed = Checksum()
         for b in map.id.utf8 { seed.add(Int(b)) }
-        var painter = Painter(ctx: ctx, map: map, scale: scale, rng: SplitMix(seed: seed.value))
+        var painter = Painter(ctx: ctx, map: map, scale: scale, rng: SplitMix(seed: seed.value), startAndFinish: startAndFinish)
         painter.draw()
         return ctx.makeImage()
     }
@@ -79,6 +81,7 @@ private struct Painter {
     let map: CustomMap
     let scale: CGFloat
     var rng: SplitMix
+    let startAndFinish: Bool
 
     static let size = MapRenderer.canvas
     static let px = MapRenderer.px
@@ -915,10 +918,10 @@ private struct Painter {
                 ctx.strokePath()
             }
         }
-        startAndFinish()
+        if startAndFinish { drawStartAndFinish() }
     }
 
-    func startAndFinish() {
+    func drawStartAndFinish() {
         let path = map.path
         guard path.count > 1 else { return }
         // start: an arrow in walking direction on the first cell

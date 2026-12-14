@@ -70,17 +70,17 @@ public final class CustomMapStore {
 
     // MARK: Test games
 
-    /// Ids of the maps with a finished test game. The id is the content address, so any change to a map
-    /// gives it a new id without this mark: an edited map has to be played again before it can be shared.
+    /// Gameplay ids (`CustomMap.gameplayID`) of the maps with a finished test game. Only what the game
+    /// plays counts: renaming a map or switching its world keeps the mark, moving a path point or a blocked
+    /// cell gives a map without it, which has to be played again before it can be shared.
     public private(set) var played: Set<String> = []
     private var playedFile: URL { directory.appendingPathComponent("played.txt") }
 
-    public func isPlayed(_ id: String) -> Bool { played.contains(id) }
+    public func isPlayed(_ map: CustomMap) -> Bool { played.contains(map.gameplayID) }
 
     /// Marks a map as played to the end (win or loss) in a test game.
-    public func markPlayed(_ id: String) {
-        guard id.hasPrefix("u:"), !played.contains(id) else { return }
-        played.insert(id)
+    public func markPlayed(_ map: CustomMap) {
+        guard played.insert(map.gameplayID).inserted else { return }
         writePlayed()
     }
 
@@ -90,11 +90,20 @@ public final class CustomMapStore {
         try? Data(text.utf8).write(to: playedFile, options: .atomic)
     }
 
-    /// Reads the marks: one id per line; anything that is not an id is skipped.
+    /// Reads the marks: one id per line; anything that is not an id is skipped. Marks of earlier versions
+    /// (content ids "u:…") are turned into gameplay ids of the own maps they name (after reading those).
     private func loadPlayed() {
         guard let data = try? Data(contentsOf: playedFile), data.count <= 256 * 1024 else { return }
         played = Set(String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init)
-            .filter { $0.hasPrefix("u:") && $0.count == 18 })
+            .filter { ($0.hasPrefix("u:") || $0.hasPrefix("g:")) && $0.count == 18 })
+    }
+
+    private func migratePlayed() {
+        let old = played.filter { $0.hasPrefix("u:") }
+        guard !old.isEmpty else { return }
+        played.subtract(old)
+        for id in old { if let map = own.first(where: { $0.id == id })?.map { played.insert(map.gameplayID) } }
+        writePlayed()
     }
 
     /// A map by id, own maps first.
@@ -116,6 +125,7 @@ public final class CustomMapStore {
         loadPlayed()
         own = read(.own)
         friends = read(.friends)
+        migratePlayed()
     }
 
     private func read(_ list: List) -> [Entry] {
@@ -197,7 +207,12 @@ public final class CustomMapStore {
     /// Deletes a map from a list; deleting an own map deletes it on the other devices too.
     public func delete(id: String, from list: List) {
         try? fileManager.removeItem(at: file(id, list))
-        if list == .own, played.remove(id) != nil { writePlayed() }
+        // The mark goes with the last own map that plays like this one.
+        if list == .own, let map = own.first(where: { $0.id == id })?.map,
+           !own.contains(where: { $0.id != id && $0.map.gameplayID == map.gameplayID }),
+           played.remove(map.gameplayID) != nil {
+            writePlayed()
+        }
         set(entries(list).filter { $0.id != id }, list)
         if list == .own, let cloud {
             cloud.removeObject(forKey: Self.mapKeyPrefix + id)

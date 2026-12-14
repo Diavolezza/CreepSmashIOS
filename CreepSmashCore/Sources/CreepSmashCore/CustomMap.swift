@@ -243,6 +243,18 @@ public struct CustomMap: Equatable, Sendable {
         return "u:" + digest.prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// What the game plays: "g:" and 16 hex characters of SHA-256 over the path (fast lanes and jumps are
+    /// steps of it) and the cells nobody can build on. Name, world and the look of the obstacles do not
+    /// count, so renaming a map or switching its world keeps its test game.
+    public var gameplayID: String {
+        var text = "path\n"
+        for p in path { text += "\(p.x),\(p.y)\n" }
+        text += "blocked\n"
+        for c in Self.sorted(allBlocked) { text += "\(c.x);\(c.y)\n" }
+        let digest = SHA256.hash(data: Data(text.utf8))
+        return "g:" + digest.prefix(8).map { String(format: "%02x", $0) }.joined()
+    }
+
     // MARK: - Validation
 
     public enum Rule: String, CaseIterable, Sendable {

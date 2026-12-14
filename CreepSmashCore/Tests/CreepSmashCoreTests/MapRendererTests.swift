@@ -16,6 +16,13 @@ final class MapRendererTests: XCTestCase {
         XCTAssertNotEqual(MapRenderer.pngData(try XCTUnwrap(MapRenderer.render(other, size: 240))), MapRenderer.pngData(a))
     }
 
+    func testStartAndFinishOnlyInTheEditorPicture() throws {
+        let map = CustomMapTests.sampleMap()
+        let plain = try XCTUnwrap(MapRenderer.render(map, size: 240))
+        let marked = try XCTUnwrap(MapRenderer.render(map, size: 240, startAndFinish: true))
+        XCTAssertNotEqual(MapRenderer.pngData(plain), MapRenderer.pngData(marked))
+    }
+
     func testSizesAndBrokenMapsDoNotCrash() {
         XCTAssertNil(MapRenderer.render(CustomMapTests.sampleMap(), size: 0))
         XCTAssertNil(MapRenderer.render(CustomMapTests.sampleMap(), size: 100_000))
