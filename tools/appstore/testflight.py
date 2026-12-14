@@ -24,13 +24,17 @@ DESCRIPTION = {
 WHATS_NEW = {
     "en-US": "New in this build: the map workshop (fourth button at the top of the start screen). Draw your own maps, "
              "try them in a test game against the computer and share them as a file via AirDrop, Messages or Mail. "
-             "Since the last build: a map file you receive opens in CreepSmash instead of a text preview. Going from the "
-             "workshop to a test game and back no longer passes through the start screen. "
+             "Since the last build: Multiplayer > Online > Random opponents shows how many players are searching, so you "
+             "know whether waiting is worth it. In the editor, cutting a corner with your finger gives a normal corner "
+             "instead of a diagonal. Path lengths count the cells the path covers. Map files show a preview in Files "
+             "and Quick Look. "
              f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
     "de-DE": "Neu in diesem Build: die Kartenwerkstatt (vierter Knopf oben auf dem Startbildschirm). Zeichne eigene Karten, "
              "probiere sie in einem Probespiel gegen den Computer aus und teile sie als Datei per AirDrop, Nachrichten oder Mail. "
-             "Seit dem letzten Build: Eine empfangene Kartendatei öffnet sich in CreepSmash statt in einer Textvorschau. "
-             "Der Weg von der Werkstatt ins Probespiel und zurück führt nicht mehr über den Startbildschirm. "
+             "Seit dem letzten Build: Unter Mehrspieler › Online › Zufällige Gegner steht, wie viele Spieler gerade suchen, "
+             "damit du weißt, ob sich das Warten lohnt. Im Editor wird aus einer abgeschnittenen Ecke eine normale Ecke statt "
+             "einer Diagonale. Pfadlängen zählen die Felder, die der Pfad belegt. Kartendateien zeigen in Dateien und in der "
+             "Übersicht eine Vorschau. "
              f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
