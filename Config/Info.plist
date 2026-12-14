@@ -26,8 +26,8 @@
 			<string>CreepSmash map</string>
 			<key>UTTypeConformsTo</key>
 			<array>
-				<string>public.utf8-plain-text</string>
 				<string>public.data</string>
+				<string>public.content</string>
 			</array>
 			<key>UTTypeTagSpecification</key>
 			<dict>

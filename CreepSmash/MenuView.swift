@@ -99,13 +99,6 @@ struct MenuView: View {
             .padding(.trailing, Theme.s(20))
         }
         .fullScreenCover(isPresented: $showRecords) { HallOfFameView() }
-        .fullScreenCover(isPresented: $showWorkshop) {
-            MapWorkshopView { map in
-                withoutSliding { showWorkshop = false }
-                // After the pages have closed: the game replaces the menu.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { onTestGame(map) }
-            }
-        }
         .sheet(isPresented: $showRules) { RulesView() }
         .fullScreenCover(isPresented: $showTour) { TourView() }
         .sheet(isPresented: $showCredits) { CreditsView() }

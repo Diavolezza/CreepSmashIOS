@@ -99,8 +99,12 @@ struct RootView: View {
                                    let route = WorkshopRoute.shared
                                    route.reopenWithMap = route.toListAfterTest ? nil : map.id
                                    route.toListAfterTest = false
-                                   // A page cannot open while the menu is still taking the game's place.
-                                   DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { withoutSliding { showWorkshop = true } }
+                                   // Straight back: the workshop covers the menu as it takes the game's place.
+                                   withoutSliding {
+                                       showWorkshop = true
+                                       self.controller = nil
+                                   }
+                                   return
                                }
                                self.controller = nil
                            })
@@ -119,6 +123,14 @@ struct RootView: View {
         .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         .onChange(of: controller == nil, initial: true) { _, menu in MapInbox.shared.gameRunning = !menu }
         .fullScreenCover(isPresented: $showRecords) { HallOfFameView() }
+        // The workshop sits above menu and game alike, so going to a test game and back never shows the
+        // start screen in between: the game starts under the workshop, then the workshop closes.
+        .fullScreenCover(isPresented: $showWorkshop) {
+            MapWorkshopView { map in
+                startTestGame(map)
+                withoutSliding { showWorkshop = false }
+            }
+        }
         .fullScreenCover(isPresented: $showReport) {
             if let last = ProgressStore.shared.record.lastGame { GameReportView(summary: last, myName: displayName) }
         }
