@@ -849,6 +849,9 @@ final class NetworkTests: XCTestCase {
         XCTAssertEqual(cleo.localPlayer, 1)
         run(net, [host, cleo], frames: 200)
         assertSameGame([host, cleo], net: net)
+        // The old matches must live until the rematch messages have arrived: optimized builds would
+        // otherwise free them after their last use above (the app keeps its match itself).
+        withExtendedLifetime(devices) {}
     }
 
     func testARematchStartsWhenAllPeopleAreOutAndOnlyComputersPlayOn() {
