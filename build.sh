@@ -145,15 +145,18 @@ OSA
     return 0
   fi
   echo "▸ testing the game core"
-  (cd CreepSmashCore && swift test 2>&1 | grep -E "error|failed|Executed .* tests" | tail -3)
+  # Optimized (release) build of the core with @testable: replays and reference games run 13 times faster.
+  (cd CreepSmashCore && swift test -c release -Xswiftc -enable-testing 2>&1 | grep -E "error|failed|Executed .* tests" | tail -3)
   normalize_strings
   echo "▸ building the app for the simulator"
+  # Debug (launch arguments, feature switches) but optimized: a command-line setting also reaches the
+  # core package, so continuing a saved game stays fast.
   # "… netlog" (e.g. "duo netlog"): with the network log (NETLOG), copied to build/ after duo.
   local flags=()
   [[ "$extra" == *netlog* ]] && flags=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) NETLOG')
   if ! xcodebuild -project CreepSmash.xcodeproj -scheme CreepSmash \
       -configuration Debug -destination 'generic/platform=iOS Simulator' \
-      -derivedDataPath "$DERIVED" -quiet build ${flags[@]+"${flags[@]}"}; then
+      -derivedDataPath "$DERIVED" -quiet build SWIFT_OPTIMIZATION_LEVEL=-O ${flags[@]+"${flags[@]}"}; then
     echo "** BUILD FAILED **"
     return 1
   fi
