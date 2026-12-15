@@ -1,0 +1,155 @@
+# 5 Building block view
+
+> **arc42:** The static decomposition of the system into building blocks (modules, components,
+> subsystems, classes, interfaces, packages, libraries, frameworks, layers, partitions, tiers, functions,
+> macros, operations, data structures, …) as well as their dependencies.
+> ([docs.arc42.org/section-5](https://docs.arc42.org/section-5/))
+
+## 5.1 Whitebox overall system (level 1)
+
+```mermaid
+flowchart TB
+    subgraph app["CreepSmash app (target CreepSmash, folder CreepSmash/)"]
+        ui[User interface<br/>SwiftUI views]
+        ctrl[Game control<br/>GameController]
+        mm[Matchmaking<br/>Matchmaker, NearbyFinder, GameCenter]
+        svc[Device services<br/>stores, sound, language, NetLog]
+    end
+    core[["CreepSmashCore<br/>(Swift package, no UI)"]]
+    ext["App extensions<br/>MapPreview, MapThumbnail"]
+    tools["tools/<br/>(Python and shell, on the Mac only)"]
+
+    ui --> ctrl
+    ui --> mm
+    ui --> svc
+    ctrl --> core
+    mm --> core
+    svc --> core
+    ext --> core
+    tools -. "generates maps, sprites,<br/>sounds, music, icon" .-> app
+    tools -. "generates BuiltInMaps.swift" .-> core
+```
+
+Everything that must compute the same on every device lies in `CreepSmashCore`. The core
+imports Foundation and, for map files and map pictures, CryptoKit, Core Graphics, ImageIO and
+UniformTypeIdentifiers. It does not import SwiftUI, GameKit or the Network framework. The app connects the core to the screen, the network and the storage of the device.
+
+| Building block | Responsibility |
+|---|---|
+| CreepSmashCore | Game rules and values, deterministic simulation of all boards, computer opponents, lockstep protocol, lobby, host handover, maps and map editor, saved games, statistics and achievements. 21 source files, about 7,300 lines, 187 tests. |
+| User interface | Start screen, setup, multiplayer page, game screen with boards and controls, results and evaluation, records, map workshop and editor, options, credits. |
+| Game control | Runs a game on the display clock, turns taps into commands, collects events for effects and sound, prepares the values shown (HUD), saves games. |
+| Matchmaking | Finds other players nearby (Bonjour) or through Game Center and runs the lobby until the game starts. |
+| Device services | Persistent records (`ProgressStore`), saved game (`SavedGameStore`), own maps (`CustomMapLibrary`), sound and music (`SoundManager`), language (`AppLanguage`), network log for test builds (`NetLog`), feature switches (`Features`). |
+| App extensions | `MapPreview` shows a `.creepmap` file in Quick Look. `MapThumbnail` draws its icon in the Files app. Both use `MapRenderer` and `CustomMap` from the core. |
+| tools/ | Generates the 14 maps, the sprites of towers and creeps, the sound effects, the music, the logo and the app icon. Contains the energy measurement scripts and the App Store and Game Center setup. |
+
+### Important interfaces
+
+| Interface | Defined in | Purpose |
+|---|---|---|
+| `Match` | `CreepSmashCore/Match.swift` | A running game: `issue(_:)` for a command of the local player, `advance()` computes one tick or returns `false` while waiting for other players. `GameController` does not depend on whether the opponents are computers or people. |
+| `Transport` | `CreepSmashCore/Network.swift` | A connection to another device that delivers messages completely, in order and without loss. Implemented by `StreamTransport` (TCP, nearby) and by `MeshLink` links (Game Center). |
+| `CloudKeyValueStore` | `CreepSmashCore/CustomMapStore.swift` | Abstraction of the iCloud key-value store, so the map store can be tested without iCloud. |
+
+## 5.2 Level 2: CreepSmashCore
+
+```mermaid
+flowchart TB
+    subgraph match["Match"]
+        lm[LocalMatch]
+        nm[NetworkMatch]
+    end
+    subgraph net["Network"]
+        lobby[HostLobby / GuestLobby]
+        msg[NetMessage, NetBundle]
+        tp{{Transport}}
+        mesh[MeshLink, MeshHandover]
+    end
+    game[Game<br/>simulation of all boards]
+    rules[Rules, TowerKind, CreepType,<br/>Command, Entities]
+    bot[Bot<br/>computer opponent]
+    subgraph maps["Maps"]
+        gm[GameMap, BuiltInMaps]
+        cm[CustomMap, MapFile, MapEditor,<br/>MapTempo, MapRenderer, CustomMapStore]
+    end
+    saved[SavedGame]
+    prog[Progress<br/>stats, records, achievements]
+
+    lm --> game
+    lm --> bot
+    lm --> saved
+    nm --> game
+    nm --> bot
+    nm --> msg
+    nm --> tp
+    lobby --> msg
+    lobby --> tp
+    mesh -. implements .-> tp
+    game --> rules
+    game --> gm
+    bot --> game
+    cm --> gm
+    prog --> game
+```
+
+| Building block | Files | Responsibility |
+|---|---|---|
+| Game | `Game.swift`, `Entities.swift`, `IntMath.swift` | Holds the state of all boards and computes one tick in `step()`: execute the commands due, move towers and creeps, pass arrived creeps on, pay income, check the end. The order inside `step()` is part of the rules. |
+| Rules and types | `Rules.swift`, `TowerType.swift`, `CreepType.swift`, `Command.swift` | Values from the original (16 creeps, 6 towers with up to 4 levels), commands of the players, events and reasons for rejection. |
+| Bot | `Bot.swift` | Computer opponent with three levels and playing styles drawn per game. Computes the same commands on every device, because every device uses the same seed. |
+| LocalMatch | `Match.swift` | Game on one device: asks the bots for commands, schedules them, records the player's inputs for `SavedGame`. |
+| NetworkMatch | `Network.swift` | Lockstep game with other devices: sends bundles, waits for the bundles of all people still in the game, measures the round trip, compares checksums, handles pause, surrender and host handover. |
+| HostLobby, GuestLobby | `Network.swift` | Seats before the start. The host fills seats in the order guests arrive, gives free seats to computers and sends `welcome` with the `MatchSetup` to all. |
+| NetMessage | `Network.swift` | All messages between devices, as JSON. `protocolVersion` and `simulationVersion` are defined here. |
+| MeshLink, MeshHandover | `MeshLink.swift` | Turns a Game Center match, in which every device reaches every other, into point-to-point `Transport`s. Elects which device opens the round and builds the connections for a host handover. |
+| Maps | `GameMap.swift`, `BuiltInMaps.swift`, `CustomMap.swift`, `MapFile.swift`, `MapEditor.swift`, `MapTempo.swift`, `MapRenderer.swift`, `CustomMapStore.swift` | Path and blocked cells, the 14 built-in maps, the format and rules of own maps, the editor logic, drawing map pictures, storing own maps. |
+| SavedGame | `SavedGame.swift` | Setup and inputs of a game against the computer. Continuing replays them. |
+| Progress | `Progress.swift` | Statistics per game, defense evaluation, leaderboard of fastest wins, achievements. |
+
+## 5.3 Level 2: CreepSmash app
+
+```mermaid
+flowchart TB
+    root[CreepSmashApp, RootView]
+    menu[MenuView, SetupView]
+    mp[MultiplayerView, OnlineView]
+    gs[GameScreen, BoardView,<br/>ControlPanel, GroupViews]
+    rep[GameReportView, HallOfFameView]
+    ws[MapWorkshopView, MapEditorView]
+
+    gctl[GameController]
+    fx[EffectStore]
+    mmk[Matchmaker]
+    near[NearbyFinder, StreamTransport]
+    gcs[GameCenter, GameCenterSession]
+    cc[ConnectionCheck]
+    stores[ProgressStore, SavedGameStore,<br/>CustomMapLibrary]
+    sound[SoundManager]
+
+    root --> menu
+    root --> mp
+    root --> gs
+    root --> rep
+    root --> ws
+    mp --> mmk
+    mmk --> near
+    mmk --> gcs
+    gs --> gctl
+    gctl --> fx
+    gctl --> sound
+    gctl --> stores
+    gctl --> cc
+    rep --> stores
+    ws --> stores
+```
+
+| Building block | Responsibility |
+|---|---|
+| `GameController` | Owns the `Match`. On each display refresh it computes as many ticks as are due (at most 5 per frame), remembers positions for interpolation, passes events to effects and sound, updates the HUD, saves every 30 s of play. |
+| `EffectStore` | Short-lived display effects (laser beams, explosions, floating numbers, tower aim). Not part of the game state. |
+| `Matchmaker` | One state machine for all ways into a round: quick game, round with a code, joining, Game Center invitation, random opponents, party code. Creates the lobby and finally the `NetworkMatch`. |
+| `NearbyFinder`, `StreamTransport` | Bonjour advertising and browsing, TCP connections with length-prefixed messages. |
+| `GameCenter`, `GameCenterSession` | Sign-in, leaderboards, achievements, match requests and party codes. `GameCenterSession` waits until all players of a `GKMatch` are connected (at most 30 s) and hands the match over as a `MeshLink`. |
+| `ConnectionCheck` | Watches the network path and time in the background. After a lost connection it checks whether this device was online (see section 6.4). |
+| Stores | Records in `UserDefaults`, the saved game and own maps as files in Application Support, map pictures in Caches. |
