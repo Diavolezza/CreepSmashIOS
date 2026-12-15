@@ -311,7 +311,32 @@ struct RootView: View {
                 }
             }
         }
+        #if DEBUG
+        // Scenario tests (./build.sh scenario): "-rematch" asks for a rematch as soon as the first round is
+        // over for this device, as with a tap on "Rematch" (once per app start).
+        if args.contains("-rematch"), !Self.rematchAsked {
+            Self.rematchAsked = true
+            askForRematchWhenOver(controller)
+        }
+        #endif
     }
+
+    #if DEBUG
+    private static var rematchAsked = false
+
+    private func askForRematchWhenOver(_ controller: GameController) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            guard self.controller === controller else { return }
+            if controller.game.isFinished || controller.game.players[controller.me].isDead {
+                // A few seconds on the result first, so the script can take a screenshot of it.
+                NetLog.log("scenario: round over at tick \(controller.game.tick), rematch in 5 s")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { controller.requestRematch() }
+            } else {
+                askForRematchWhenOver(controller)
+            }
+        }
+    }
+    #endif
 
     /// Closes whatever is still shown above the root view (the game has just started, it has opened nothing yet).
     private static func closePagesAboveGame() {
