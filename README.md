@@ -12,6 +12,8 @@ Blog post on how this remake was built with AI and where the limits were: [Rebui
 |---|---|
 | `CreepSmashCore/` | Swift package without UI. `CreepSmashCore`: rules, values, deterministic simulation, network lockstep, computer opponent; `CreepSmashMapArt`: pictures of own maps (Core Graphics), used by the app and its Quick Look extensions; tests for both |
 | `CreepSmash/` | iOS app (SwiftUI): menu, boards, controls, effects, sound, matchmaking |
+| `CreepSmashTests/` | App tests: screen snapshots (`Snapshots/` holds the reference images per device) and unit tests of the app types |
+| `CreepSmashUITests/` | UI tests of the main flows (XCUITest) |
 | `CreepSmash.xcodeproj` | Xcode project (Xcode 16 or later; files in `CreepSmash/` are picked up automatically) |
 | `Config/Info.plist` | Info.plist keys Xcode cannot generate (local network / Bonjour) |
 | `docs/SPEC.md` | Game rules and values from the original, deliberate deviations |
@@ -49,6 +51,7 @@ From the command line:
 ./build.sh duo        # two simulators play each other over the local network
 ./build.sh duo quick  # same, using "quick game" instead of a code
 ./build.sh play       # two visible simulators: you vs. the autopilot over the network
+./build.sh uitest     # snapshot and UI tests on an iPhone and an iPad simulator (uitest record: record the images again; uitest snapshots: without the UI flows)
 ./build.sh scenario   # online flows played through on three simulators of their own, checked in the network log (scenario rematch|pause|pauseout|lost|guestquit: only these)
 ./build.sh quad       # four simulators play one round (quad 3: three; quad 3 cpu: plus a computer; quad lobby: lobby screenshots; quad hostquit: the host leaves, another device takes over)
 ./build.sh shot …     # start the app invisibly with launch arguments, take a screenshot
@@ -56,7 +59,8 @@ From the command line:
 ./build.sh stop       # shut down all simulators
 ```
 
-Output also goes to `build.log`. To test only the game core: `cd CreepSmashCore && swift test`
+Output also goes to `build.log`. To test only the game core: `cd CreepSmashCore && swift test -c release -Xswiftc -enable-testing`
+(optimized, as `build.sh` does it; without `-c release` the reference games take minutes instead of seconds).
 
 ## License
 
@@ -67,15 +71,17 @@ idea, rules and values follow the original CreepSmash (2008), which was publishe
 the tests use the path points of its map "Blue" (`OriginalBlueMap.swift`) to check the rules
 against known values.
 
-## Open
+## Known limits
 
-- Game Center as an additional way to find opponents (needs an Apple Developer membership)
+Risks and limits (for example: a player who loses the connection cannot rejoin) are listed in chapter 11
+of the architecture documentation in `docs/arc42/`.
 
 ## Technical notes
 
 - **Lockstep:** every device runs the full simulation; only commands with their execution tick are exchanged. The `Match` protocol hides where commands come from: `LocalMatch` plays against the computer, `NetworkMatch` against people on other devices (and computers computed on every device) over any `Transport`. The devices form a star around the host, who forwards the guests' packets; if the host is gone, the next player takes over (handover).
 - **Determinism:** the core only uses integers (positions in milli-pixels), so all devices stay bit-identical. The devices exchange `Game.checksum()` every 20 ticks to detect divergence.
-- **Matchmaking:** the player sees the same three options regardless of the network – *quick game for two*, *open a round* for two to four (shows a code; free seats can be given to computers) and *join* (from the list of open rounds nearby or with the code). Behind the scenes the app looks for the other player nearby via Bonjour (same Wi-Fi or peer-to-peer) and, later, via Game Center.
+- **Matchmaking:** the player sees the same three options regardless of the network: *quick game for two*, *open a round* for two to four (shows a code; free seats can be given to computers) and *join* (from the list of open rounds nearby or with the code). Behind the scenes the app looks for the other player nearby via Bonjour (same Wi-Fi or peer-to-peer) and online via Game Center (invitations, random opponents, codes).
 - **Languages:** English is the source language, German the translation (String Catalog). The flag on the start screen switches the language inside the app; without a choice the device language decides. `L("…")` in `AppLanguage.swift` looks up a text in the chosen language.
-- **Records:** statistics, a leaderboard of the fastest wins per difficulty and number of opponents and tiered achievements are kept on the device (`Progress.swift` in the core, `ProgressStore.swift` in the app); Game Center can mirror them later.
+- **Records:** statistics, a leaderboard of the fastest wins per difficulty and number of opponents and tiered achievements are kept on the device (`Progress.swift` in the core, `ProgressStore.swift` in the app) and reported to Game Center leaderboards and achievements.
+- **Tests:** the core has unit tests plus reference games (`ReferenceGames.json`: whole games whose course must not change) and the recorded wire format of every network message (`MessageFormat.json`). The app has screen snapshots on three device sizes and XCUITest flows (`./build.sh uitest`).
 - **Timing:** 20 ticks per second as in the original; rendering interpolates creep movement to the display refresh rate.
