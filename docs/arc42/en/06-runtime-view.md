@@ -153,7 +153,7 @@ sequenceDiagram
 
 Tick T lies after the last tick for which any device has a packet of the old host. It is never before a
 tick that a device has already computed. A device that finds nobody within 12 s ends the round for itself
-and does not win.
+and does not win. The roles and time limits of a handover are a state machine (section 8.4).
 
 ## 6.6 Continuing a saved game
 

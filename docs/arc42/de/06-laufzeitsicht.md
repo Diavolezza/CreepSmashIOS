@@ -152,7 +152,8 @@ sequenceDiagram
 
 Tick T liegt nach dem letzten Tick, für den irgendein Gerät ein Paket des alten Hosts hat. Er liegt nie vor
 einem Tick, den ein Gerät schon gerechnet hat. Ein Gerät, das innerhalb von 12 s niemanden findet, beendet
-die Runde für sich und gewinnt nicht.
+die Runde für sich und gewinnt nicht. Rollen und Zeitgrenzen einer Übergabe sind ein Zustandsautomat
+(Abschnitt 8.4).
 
 ## 6.6 Fortsetzen eines gespeicherten Spiels
 

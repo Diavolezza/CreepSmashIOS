@@ -147,12 +147,33 @@ Ein Netzwerkspiel hat keinen Schiedsrichter. Der Host regelt alles, was nur einm
 
 | Ereignis | Regel |
 |---|---|
-| Ein Spieler pausiert (auch durch Wechsel in den Hintergrund) | Das Spiel pausiert auf allen Geräten. Nur wer pausiert hat, kann weitermachen. Danach läuft ein Countdown von 3 Sekunden. |
+| Ein Spieler pausiert (auch durch Wechsel in den Hintergrund) | Das Spiel pausiert auf allen Geräten. Nur wer pausiert hat, kann weitermachen. Danach läuft ein Countdown von 3 Sekunden, nach einer Pause unter 5 Sekunden von 1 Sekunde. |
 | Pause länger als 2 Minuten | Der Host sendet `pauseExpired`. Wer pausiert hat, scheidet aus. |
 | Zwei Spieler pausieren im selben Moment | Es zählt die Pause, die zuerst beim Host ankam. |
 | Ein Gast verlässt das Spiel | Der Gast gibt im nächsten Bündel des Hosts auf. Die anderen spielen weiter. |
 | Der Host verlässt das Spiel | Host-Übergabe (Abschnitt 6.5). |
 | Verbindung zum letzten Gegner abgerissen | Game Center: Das Gerät, das online war, gewinnt (Abschnitt 6.4). In der Nähe: kein Sieger. |
+
+
+Pause und Host-Übergabe sind Zustandsautomaten im Kern. Ihre Übergänge sind reine Funktionen des
+aktuellen Zustands und der Zeit (`NetworkMatch.Pause` in `NetworkMatch+Pause.swift`, `Migration` in
+`NetworkMatch+Handover.swift`). `NetworkMatch` prüft nur, wer einen Übergang auslösen darf, zum Beispiel
+dass nur der Host festlegt, welche Pause zählt. `MatchStateTests` prüft jeden Übergang ohne Netz.
+
+```mermaid
+stateDiagram-v2
+    [*] --> läuft
+    läuft --> pausiert : pausiert
+    pausiert --> Countdown : fortgesetzt (1 s nach einer Pause unter 5 s, sonst 3 s)
+    pausiert --> Countdown : nach 2 min abgelaufen, wer pausiert hat, scheidet aus
+    Countdown --> pausiert : erneut pausiert vom selben Spieler, die Pausenzeit läuft weiter
+    Countdown --> läuft : Countdown vorbei
+```
+
+Bei einer Übergabe wird der erste Kandidat neuer Host, jedes andere Gerät sein Gast. Ein Gast, der den
+Kandidaten nicht innerhalb von 6 s erreicht oder innerhalb von 15 s keine Antwort bekommt, streicht ihn
+und versucht den nächsten. Der neue Host wartet höchstens 12 s auf die anderen. Ist kein Kandidat mehr
+übrig, ist die Übergabe gescheitert.
 
 ## 8.5 Energieeffizienz
 
@@ -218,10 +239,11 @@ wo ein Schalter an ist.
 
 | Ebene | Werkzeug | Inhalt |
 |---|---|---|
-| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (200 Tests) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
+| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (213 Tests, davon 6 für `CreepSmashMapArt`) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Zustände von Pause und Übergabe, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
 | Referenzspiele | `ReferenceGameTests` mit `ReferenceGames.json` | Ganze Spiele mit festen Eingaben. Verlauf und Prüfsummen dürfen sich innerhalb einer Simulationsversion nicht ändern. |
 | Nachrichtenformat | `MessageFormatTests` mit `MessageFormat.json` | Das aufgezeichnete Format jeder Netzwerknachricht. Eine Änderung lässt einen Test scheitern und braucht eine neue Protokollversion. |
-| App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD` und den Game-Center-Regeln, 3 XCUITest-Abläufe |
+| App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD`, Startszenarien, Revanche, den Game-Center-Regeln und der Spielauswertung mit Testdiensten (`TestServices`), 3 XCUITest-Abläufe |
+| Online-Szenarien | `./build.sh scenario` | Simulatoren spielen Revanche, Pause, Pausenlimit, Verbindungsabbruch und einen Gast, der geht. Bildschirmfoto und Netzwerkprotokoll je Gerät. |
 | Netzwerkspiele auf einem Mac | `./build.sh duo`, `play`, `quad`, `quad hostquit` | Zwei bis vier Simulatoren spielen mit Autopilot über Bonjour gegeneinander. Am Ende Bildschirmfotos. |
 | Online-Spiele | TestFlight-Versionen mit `NETLOG=1` auf echten Geräten | Game Center läuft nur auf echten Geräten. Das Netzwerkprotokoll zeigt Wartezeit, Rundlauf, Eingabeverzögerung und Datenmenge pro Sekunde. |
 | Energie | `tools/energy/measure.sh`, `online.sh` | Jedes Mal dieselben Szenen auf demselben iPhone |
@@ -256,3 +278,19 @@ Grafiken, Töne, Musik und Karten erzeugen Skripte, niemand zeichnet sie von Han
 | Logo und App-Icon | `tools/logo/logo.py`, `tools/logo/icon.py` |
 
 So steht jedes Asset unter der MIT-Lizenz. Jede Änderung lässt sich wiederholen.
+
+## 8.13 Dienste und Abhängigkeiten
+
+Game Center, die Rekorde, Ton, Musik, der Weg zur Kartenwerkstatt und der Eingang für empfangene Karten
+gibt es einmal pro App. `AppServices.live` in `Services.swift` erzeugt sie. Nur dort stehen die gemeinsamen
+Instanzen (`.shared`) im Code.
+
+| Nutzer | Wie er die Dienste bekommt |
+|---|---|
+| Views | Aus dem SwiftUI-Environment, das `CreepSmashApp` mit `.services(.live)` füllt |
+| `GameController`, `Scorekeeper`, `OnlineRound`, `Matchmaker` | Über ihre Initialisierer, als kleine Protokolle: `RecordKeeping`, `GameCenterRounds`, `GameSounds` |
+| Tests | `TestServices`: ein Rekord im Speicher, kein Game Center, kein Ton. Was das Spiel meldet, bleibt erhalten, damit ein Test es prüfen kann. |
+| Vorschauen | Soundeffekte und Musik sind im Environment optional. Ohne sie bleibt eine Vorschau stumm. |
+
+Jedes Protokoll enthält nur, was seine Nutzer brauchen. `GameCenterRounds` bietet zum Beispiel das Melden
+eines Spiels, das Beenden einer Online-Runde und die Suche nach Spielern, aber nicht die Anmeldung.
