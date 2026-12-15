@@ -1,7 +1,7 @@
 # 12 Glossar
 
-Das Glossar enthält die Begriffe, die in den anderen Abschnitten eine bestimmte Bedeutung haben. In der
-Spalte Englisch steht der Begriff, den die englische Dokumentation und der Code verwenden.
+Begriffe mit bestimmter Bedeutung in dieser Dokumentation, mit dem Begriff der englischen Fassung und des
+Codes.
 
 | Begriff | Englisch | Bedeutung |
 |---|---|---|

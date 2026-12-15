@@ -2,8 +2,8 @@
 
 ## 8.1 Domain model
 
-The game state of one match is a `Game` with one `PlayerBoard` per player. All players play on the same
-`GameMap`. Players change the state only through commands, each scheduled for a tick.
+A match is a `Game` with one `PlayerBoard` per player on a shared `GameMap`. Players change the state
+only through commands, each scheduled for a tick.
 
 ```mermaid
 classDiagram
@@ -85,27 +85,21 @@ classDiagram
 | `Tower`, `Creep`, `Projectile` | Units on a board. Their types and values (`TowerKind`, `CreepType`) come from the original. | `Entities.swift`, `TowerType.swift`, `CreepType.swift` |
 | `ScheduledCommand`, `Command` | An action of a player with the tick in which it takes effect | `Command.swift` |
 
-The terms are explained in the glossary (section 12). Section 8.2 gives the reason why all values in
-this model are integers.
+Terms: glossary (section 12). Why all values are integers: section 8.2.
 
 ## 8.2 Determinism
 
-Lockstep (ADR-2) only works if every device computes exactly the same game from the same inputs. The core
-is built on these rules:
+Lockstep (ADR-2) needs every device to compute the same game from the same inputs. Rules of the core:
 
-- The core computes with integers only. Positions are in milli-pixels (1 px = 1000). Distances use the integer square root
-  `isqrt`. Angles for the display are computed in the app, never in the core.
-- `Game.step()` executes the commands of a tick sorted by player and sequence number,
-  then updates towers and creeps board by board, then passes on the creeps that reached the end, then pays
-  income. The order is part of the rules.
-- Computer opponents use the generator `SplitMix` with a seed from the host. The
-  send mode "random" derives the recipient from the game state. The simulation does not use the system's
-  random generator.
-- `Game.checksum()` hashes the state with FNV-1a (64 bit). The devices compare it every 20
-  ticks.
-- `NetMessage.simulationVersion` changes with every change to rules or simulation. Saved
-  games of another simulation version are dropped. Online rounds only bring together devices with the same
-  protocol version.
+- Integers only. Positions in milli-pixels (1 px = 1000), distances with the integer square root `isqrt`.
+  Display angles are computed in the app, never in the core.
+- `Game.step()` runs a fixed order: commands of the tick (by player and sequence number), towers and
+  creeps board by board, creeps that reached the end, income. The order is part of the rules.
+- Randomness: computer opponents use `SplitMix` with a seed from the host. Send mode "random" derives
+  the recipient from the game state. Never the system's random generator.
+- `Game.checksum()` (FNV-1a, 64 bit) is compared every 20 ticks.
+- `NetMessage.simulationVersion` changes with every change to rules or simulation. Saved games of another
+  simulation version are dropped. Only devices with the same protocol version meet.
 
 ```mermaid
 flowchart LR
@@ -123,9 +117,8 @@ flowchart LR
 
 ## 8.3 Checking external input (Postel's law)
 
-After a crash caused by an unexpected value from Game Center, one rule applies everywhere: every value
-from outside is checked before use. "Outside" means other devices, Bonjour TXT records, Game Center,
-saved files and received map files.
+Since a crash caused by an unexpected Game Center value, every value from outside is checked before use:
+other devices, Bonjour TXT records, Game Center, saved files, received map files.
 
 | Source | Check |
 |---|---|
@@ -143,11 +136,11 @@ The robustness tests (`RobustnessTests.swift`) feed broken values into these che
 
 ## 8.4 Pause, leaving and lost connections
 
-A network game has no referee. The host settles everything that must be settled once.
+There is no referee. The host settles everything that must be settled once.
 
 | Event | Rule |
 |---|---|
-| A player pauses (also by going to the background) | The game pauses on all devices. Only the player who paused can resume. A countdown of 3 seconds follows, 1 second after a pause shorter than 5 seconds. |
+| A player pauses (also by going to the background) | Pauses on all devices. Only that player can resume. Then a countdown of 3 s (1 s after a pause under 5 s). |
 | Pause longer than 2 minutes | The host sends `pauseExpired`. The player who paused is out. |
 | Two players pause at the same moment | The pause that reached the host first counts. |
 | A guest leaves | The guest surrenders in the host's next bundle. The others go on. |
@@ -155,9 +148,10 @@ A network game has no referee. The host settles everything that must be settled 
 | Connection to the last opponent lost | Game Center: the device that was online wins (section 6.4). Nearby: no winner. |
 
 
-Pause and host handover are state machines in the core. Their transitions are pure functions of the
-current state and the time (`NetworkMatch.Pause` in `NetworkMatch+Pause.swift`, `Migration` in
-`NetworkMatch+Handover.swift`). `NetworkMatch` only checks who may trigger a transition, for example that only the host settles whose pause counts. `MatchStateTests` checks every transition without a network.
+Pause and host handover are state machines in the core, with transitions as pure functions of state and
+time (`NetworkMatch.Pause` in `NetworkMatch+Pause.swift`, `Migration` in
+`NetworkMatch+Handover.swift`). `NetworkMatch` only checks who may trigger a transition (e.g. only the host settles whose pause counts).
+`MatchStateTests` checks every transition without a network.
 
 ```mermaid
 stateDiagram-v2
@@ -169,59 +163,54 @@ stateDiagram-v2
     countdown --> running : countdown over
 ```
 
-In a handover the first candidate becomes the new host, every other device is its guest. A guest that
-cannot reach the candidate within 6 s, or gets no answer within 15 s, drops it and tries the next one.
-The new host waits at most 12 s for the others. With no candidate left the handover has failed.
+Handover: the first candidate becomes host, all others its guests. A guest that cannot reach it within
+6 s, or gets no answer within 15 s, tries the next candidate. The new host waits at most 12 s for the
+others. No candidate left: the handover has failed.
 
 ## 8.5 Energy efficiency
 
-Energy is measured on a real iPhone with the Instruments Power Profiler and Time Profiler
-(`tools/energy/`). All results are in [`docs/energy.md`](../../energy.md). The concept has four parts:
+Measured on a real iPhone with the Instruments Power Profiler and Time Profiler (`tools/energy/`).
+Results: [`docs/energy.md`](../../energy.md). Four rules:
 
-1. Measure before changing. The largest saving in round 1 came from a place nobody expected: the
-   labels of 22 buttons were localized again 20 times a second. Only the Time Profiler showed it.
-2. Judge an optimization by the whole device. 20 % less CPU for the app was only about 4 % less power for the whole
-   iPhone in a game, because the display, the radio and the system's base load use most of it.
-3. Lower the frame rate where nothing moves fast. The start screen animation runs at 30 instead of 60 frames per
-   second. The game clock drops to an idle rate during a pause. In Low Power Mode the boards draw at 30
-   frames per second.
-4. Game feel comes before energy. Sending a bundle only every 2 or 4 ticks saved up to 61 % of the Wi-Fi
-   bytes. But with a bundle every 4 ticks the game stalled for a moment in more than half of all seconds.
-   With every 2 ticks it still stalled now and then. The app sends a bundle every tick (ADR-6).
+1. Measure before changing. The largest saving in round 1 was unexpected: 22 button labels were
+   localized again 20 times a second. Only the Time Profiler showed it.
+2. Judge by the whole device. 20 % less app CPU was only about 4 % less iPhone power in a game. Display,
+   radio and system base load use most of it.
+3. Lower the frame rate where nothing moves fast: start screen 30 instead of 60 fps, idle clock rate
+   during a pause, boards at 30 fps in Low Power Mode.
+4. Game feel before energy. A bundle every 2 or 4 ticks saved up to 61 % of Wi-Fi bytes, but the game
+   stalled now and then (every 4 ticks: in more than half of all seconds). So a bundle every tick (ADR-6).
 
-The evaluation after a game takes up the topic. It rates each player's defense with defense rate,
-utilization and defense share.
+The evaluation after a game rates each defense by defense rate, utilization and defense share.
 
 ## 8.6 Localization
 
-- English is the source language. German is the translation in the String Catalog
-  `Localizable.xcstrings`.
-- The player can switch the language with a flag on the start screen. Without a choice the device language
-  applies. `L("…")` in `AppLanguage.swift` looks up a text in the chosen language.
-- `tools/strings/normalize.swift` writes the catalog in Xcode's own layout, so that Xcode does not rewrite
-  the whole file after a change by a script.
+- English is the source language, German the translation in `Localizable.xcstrings`.
+- A flag on the start screen switches the language, default is the device language. `L("…")` in
+  `AppLanguage.swift` looks up a text.
+- `tools/strings/normalize.swift` writes the catalog in Xcode's layout. Otherwise Xcode rewrites the whole
+  file after a script change.
 
 ## 8.7 Versions and compatibility
 
 | Number | Meaning | Example |
 |---|---|---|
 | Major | 1 since the App Store release | 1 |
-| Minor M | `NetMessage.protocolVersion` − 7. Changes with every change that breaks network play. Devices with the same minor version always play together. | Protocol 9 = 1.2 |
+| Minor M | `NetMessage.protocolVersion` − 7. Changes when network play breaks. Same minor version always plays together. | Protocol 9 = 1.2 |
 | Patch P | Counts the commits within a minor version, starting at 0 | 1.2.3 |
 | Build B | Counts all commits | 72 |
 
 `./build.sh commit` sets all four numbers and tags the first commit of a minor version. Game Center
-(`playerGroup`) and Bonjour (`CS<protocol>-…`) only bring together devices with the same protocol
-version. A device that finds another version tells the player whether the other device has a newer or an
-older version. It does not ask for an update, because the newer version may not be in the App Store yet.
+(`playerGroup`) and Bonjour (`CS<protocol>-…`) only match the same protocol version. Meeting another
+version, the app says which side is newer. It does not ask for an update: the newer version may not be
+in the App Store yet.
 
-Since protocol version 9 (version 1.2) online games play with the same computer opponents as games on one
-device (simulation version 10).
+Since protocol 9 (version 1.2) online games use the same computer opponents as games on one device
+(simulation version 10).
 
 ## 8.8 Feature switches
 
-`Features.swift` holds switches for functions that are not finished. Their entry points only appear where
-a switch is on.
+`Features.swift` holds switches for unfinished functions. Their entry points appear only when switched on.
 
 | Switch | Value |
 |---|---|
@@ -233,7 +222,7 @@ a switch is on.
 
 | Level | Tool | Content |
 |---|---|---|
-| Unit and component tests of the core | `swift test -c release` in `CreepSmashCore` (214 tests, 6 of them for `CreepSmashMapArt`) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, pause and handover states, handover, map rules, editor, saved games, robustness |
+| Unit and component tests of the core | `swift test -c release` in `CreepSmashCore` (221 tests, 6 of them for `CreepSmashMapArt`) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, pause and handover states, handover, map rules, editor, saved games, robustness |
 | Reference games | `ReferenceGameTests` with `ReferenceGames.json` | Whole games with fixed inputs. Their course and checksums must not change within a simulation version. |
 | Message format | `MessageFormatTests` with `MessageFormat.json` | The recorded wire format of every network message. A change shows up as a failing test and needs a new protocol version. |
 | App tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 screen snapshots on three device sizes (iPhone 667 × 375 and 956 × 440 points, iPad 1376 × 1032 points), unit tests of `GameHUD`, launch scenarios, rematch, the Game Center rules and the scorekeeping with test services (`TestServices`), 3 XCUITest flows |
@@ -242,25 +231,24 @@ a switch is on.
 | Online games | TestFlight builds with `NETLOG=1` on real devices | Game Center works only on real devices. The network log shows waiting time, round trip, input delay and traffic per second. |
 | Energy | `tools/energy/measure.sh`, `online.sh` | The same scenes every time on the same iPhone |
 
-The lockstep tests connect several `NetworkMatch` instances through in-memory transports and check that
-all of them reach the same checksum, also after a host handover.
+Lockstep tests connect several `NetworkMatch` instances through in-memory transports. All must reach the
+same checksum, also after a host handover.
 
 ## 8.10 Diagnostics
 
-Without a server there is no central log. Test builds compiled with `NETLOG` write one line per event and
-one line per second of play to `Documents/netlog.txt`: tick, time spent waiting, how far the packets of
-the others are ahead, host, round trip, input delay, messages and bytes sent. Testers send the file from
-the options. App Store builds write nothing.
+No server, so no central log. Test builds with `NETLOG` write a line per event and per second of play to
+`Documents/netlog.txt`: tick, waiting time, lead of the others' packets, host, round trip, input delay,
+messages and bytes sent. Testers send the file from the options. App Store builds write nothing.
 
 ## 8.11 Privacy
 
-The app collects no data and does not track. It needs no account of its own, because Game Center signs the
-player in. The privacy manifest `PrivacyInfo.xcprivacy` declares only the use of `UserDefaults`. The only
-request to a server other than Game Center is the online check in section 6.4. It sends no data.
+No data collected, no tracking, no own account (Game Center signs the player in). `PrivacyInfo.xcprivacy`
+declares only `UserDefaults`. The only server request besides Game Center is the online check (6.4),
+without data.
 
 ## 8.12 Generated assets
 
-Graphics, sounds, music and maps are generated by scripts, not drawn by hand:
+Graphics, sounds, music and maps come from scripts, not drawn by hand:
 
 | Asset | Script |
 |---|---|
@@ -270,23 +258,22 @@ Graphics, sounds, music and maps are generated by scripts, not drawn by hand:
 | Music | `tools/music/compose.py` |
 | Logo and app icon | `tools/logo/logo.py`, `tools/logo/icon.py` |
 
-This keeps every asset under the MIT License and makes a change reproducible.
+So every asset is under the MIT License and every change is reproducible.
 
 ## 8.13 Services and dependencies
 
-Game Center, the records, sounds, music, the route to the map workshop and the inbox for received maps
-exist once per app. `AppServices.live` in `Services.swift` creates them. The shared instances (`.shared`)
-appear only there.
+Game Center, records, sounds, music, the route to the map workshop and the inbox for received maps exist
+once per app. `AppServices.live` in `Services.swift` creates them. Only there does `.shared` appear.
 
 | Consumer | How it gets the services |
 |---|---|
 | Views | From the SwiftUI environment, which `CreepSmashApp` fills with `.services(.live)` |
 | `GameController`, `Scorekeeper`, `OnlineRound`, `Matchmaker` | Through their initializers, as small protocols: `RecordKeeping`, `GameCenterRounds`, `GameSounds` |
-| Tests | `TestServices`: a record in memory, no Game Center, no sound. It keeps what the game reports, so a test can check it. |
-| Previews | Sound effects and music are optional in the environment. Without them a preview stays silent. |
+| Tests | `TestServices`: records in memory, no Game Center, no sound. Keeps what the game reports for the test to check. |
+| Previews | Sound and music are optional in the environment. Without them a preview is silent. |
 
-Each protocol contains only what its consumers need. `GameCenterRounds`, for example, offers reporting a
-game, ending an online round and looking for players, but not the sign-in.
+Each protocol holds only what its consumers need. `GameCenterRounds`, for example, reports a game, ends an
+online round and looks for players, but has no sign-in.
 
 ## 8.14 Layers, principles and patterns
 

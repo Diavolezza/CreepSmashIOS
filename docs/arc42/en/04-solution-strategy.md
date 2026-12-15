@@ -1,7 +1,6 @@
 # 4 Solution strategy
 
-The table connects each quality goal from section 1.2 with the approach that reaches it. Section 9 explains
-the decisions in detail.
+Each quality goal from section 1.2 and how it is reached. Details in section 9.
 
 | Quality goal | Approach | Scenarios | Details |
 |---|---|---|---|

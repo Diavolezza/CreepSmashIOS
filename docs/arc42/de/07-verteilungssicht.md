@@ -46,7 +46,7 @@ flowchart TB
 |---|---|
 | Mac des Entwicklers | Bauen, Testen und Veröffentlichen. `./build.sh` führt die Kern-Tests aus und startet Simulatoren. `tools/appstore/release.sh` archiviert die App und lädt sie in App Store Connect hoch. |
 | App Store Connect | Metadaten der App auf Englisch und Deutsch, Bestenlisten und Erfolge in Game Center (eingerichtet mit `tools/appstore/game_center.py`), Prüfung und Veröffentlichung. |
-| TestFlight | Testversionen für Freunde und Familie. Nur diese Versionen können das Netzwerkprotokoll (`NETLOG`) und die Kartenwerkstatt enthalten. |
+| TestFlight | Testversionen für Freunde und Familie. Nur diese Versionen können das Netzwerkprotokoll (`NETLOG`) enthalten. |
 | App Store | Die Release-Versionen für iPhone, iPad und Mac. |
 | Game Center | Anmeldung, Spielersuche, Weiterleitung von Nachrichten zwischen Geräten, Bestenlisten und Erfolge. Apple betreibt es. |
 | GitHub | Das öffentliche Repository mit Code und dieser Dokumentation. Supportseite und Datenschutzerklärung liegen im Repository `Diavolezza.github.io` (Ordner `creepsmash/`), die Quelldateien in `docs/appstore/web/`. |
@@ -55,7 +55,7 @@ flowchart TB
 
 | Baustein oder Artefakt (Abschnitt 5) | Knoten |
 |---|---|
-| CreepSmash-App mit `CreepSmashCore`, `MapPreview`, `MapThumbnail` | Geräte der Spieler, ausgeliefert über App Store oder TestFlight |
+| CreepSmash-App mit `CreepSmashCore`, `CreepSmashMapArt`, `MapPreview`, `MapThumbnail` | Geräte der Spieler, ausgeliefert über App Store oder TestFlight |
 | Dieselbe App im Debug-Build | iOS-Simulatoren und Testgeräte am Mac des Entwicklers |
 | Tests von `CreepSmashCore` (`swift test`) | Mac des Entwicklers |
 | `tools/`, `build.sh` | Mac des Entwicklers. Ihre Ergebnisse (Assets, `BuiltInMaps.swift`) sind Teil der App. |
@@ -67,7 +67,7 @@ flowchart TB
 
 | Software | Verpackung | Hinweise |
 |---|---|---|
-| CreepSmash-App | `CreepSmash.app`, Bundle-ID `de.wanner-it.creepsmash` | Enthält das App-Target, `CreepSmashCore` ist statisch gelinkt. |
+| CreepSmash-App | `CreepSmash.app`, Bundle-ID `de.wanner-it.creepsmash` | App-Target, `CreepSmashCore` und `CreepSmashMapArt` statisch gelinkt. |
 | MapPreview | Quick-Look-Erweiterung | Liest höchstens 64 KB einer `.creepmap`-Datei. |
 | MapThumbnail | Thumbnail-Erweiterung | Zeichnet das Kartenbild als Dateisymbol in der Dateien-App. |
 | Daten in `UserDefaults` | App-Container | Rekorde, Einstellungen, Name, Sprache, schon an Game Center gesendete Werte. |

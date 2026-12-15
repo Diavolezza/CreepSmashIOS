@@ -1,11 +1,11 @@
 # CreepSmash architecture documentation (arc42)
 
-This folder describes the architecture of CreepSmash for iOS, iPadOS and macOS. It follows the
-[arc42 template](https://docs.arc42.org/home/) section by section. Each section is one Markdown file.
+Architecture of CreepSmash for iOS, iPadOS and macOS, following the
+[arc42 template](https://docs.arc42.org/home/). One Markdown file per section.
 
-CreepSmash is a remake of a multiplayer tower defense game that ten students wrote in Java in 2008 in the
-course *Informatikprojekt 2* at HFT Stuttgart. The remake is written in Swift, is free in the App Store and
-plays online with two to four people without a server of its own.
+CreepSmash remakes a multiplayer tower defense game that ten students wrote in Java in 2008 (course
+*Informatikprojekt 2*, HFT Stuttgart). The remake is in Swift, free in the App Store and plays online
+with two to four people without a server of its own.
 
 ## Sections
 
@@ -18,21 +18,20 @@ plays online with two to four people without a server of its own.
 | 5 | [Building block view](05-building-block-view.md) | Swift package `CreepSmashCore` and the app around it |
 | 6 | [Runtime view](06-runtime-view.md) | Game loop, online game, host handover, continuing a saved game |
 | 7 | [Deployment view](07-deployment-view.md) | Devices, App Store, TestFlight, GitHub Pages |
-| 8 | [Crosscutting concepts](08-crosscutting-concepts.md) | Determinism, checking external input, energy, localization, versions |
-| 9 | [Architecture decisions](09-architecture-decisions.md) | Ten short ADRs |
+| 8 | [Crosscutting concepts](08-crosscutting-concepts.md) | Determinism, input checks, energy, versions, services, layers and patterns |
+| 9 | [Architecture decisions](09-architecture-decisions.md) | Eleven short ADRs |
 | 10 | [Quality requirements](10-quality-requirements.md) | Quality tree and scenarios with measured values |
 | 11 | [Risks and technical debt](11-risks-and-technical-debt.md) | Known limits and open items |
 | 12 | [Glossary](12-glossary.md) | Terms from the game and from the code |
 
 ## Sources
 
-The content comes from the code in this repository, from [`docs/SPEC.md`](../../SPEC.md) (rules and
-values), from [`docs/energy.md`](../../energy.md) (energy measurements) and from the network logs of test
-games in November 2026. Single measurements are marked as such.
+Code in this repository, [`docs/SPEC.md`](../../SPEC.md) (rules and values),
+[`docs/energy.md`](../../energy.md) (energy measurements), network logs of test games in November 2026.
+Single measurements are marked as such.
 
 ## Diagrams
 
-All diagrams are [Mermaid](https://mermaid.js.org/) blocks inside the Markdown files. GitHub draws them
-directly. To change a diagram, edit the text in the `mermaid` block. The
-[Mermaid Live Editor](https://mermaid.live/) shows the result while typing. Most diagrams are flowcharts
-(`flowchart`) and sequence diagrams (`sequenceDiagram`), so no extra tool is needed.
+All diagrams are [Mermaid](https://mermaid.js.org/) blocks, drawn directly by GitHub. To change one, edit
+the text in the `mermaid` block. The [Mermaid Live Editor](https://mermaid.live/) shows the result while
+typing. No extra tool needed.

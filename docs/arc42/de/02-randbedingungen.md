@@ -4,28 +4,28 @@
 
 | Randbedingung | Hintergrund | Konsequenz |
 |---|---|---|
-| iOS und iPadOS ab 17; Mac als „Designed for iPad“-App | Der Mac führt die iPad-App unverändert auf Apple Silicon aus. Es gibt kein eigenes macOS-Target. | Kein Code speziell für macOS. Die Oberfläche muss auch mit Maus und Tastatur funktionieren. Funktionen, die neuer als iOS 17 sind, brauchen eine Verfügbarkeitsprüfung. |
-| Swift und SwiftUI, Xcode ab 16 | Nativer Code für den geringsten Energiebedarf und vollen Zugriff auf GameKit und das Network-Framework. | Keine Spiel-Engine: Die Spielfelder zeichnet SwiftUI (Abschnitt 4). Eine Android-Version wäre eine neue App (R6). |
-| Game Center für das Online-Spiel | Game Center gibt es nur auf Apple-Geräten. Es läuft nicht im Simulator, daher braucht jeder Online-Test zwei echte Geräte mit zwei Apple-Konten. | Online-Spiele nur zwischen Apple-Geräten. Automatische Netzwerktests laufen stattdessen über Bonjour zwischen Simulatoren. |
-| Party-Codes erst ab iOS 26 | Game-Center-Aktivitäten mit Party-Code (`GKGameActivity`) gibt es erst ab iOS 26. Ältere Geräte können einladen und zufällige Gegner finden. | Die Party-Code-Funktionen laufen nur hinter `#available(iOS 26.0, *)`. |
-| Erlaubnis für das lokale Netzwerk | Spiele in der Nähe nutzen Bonjour. Der Spieler wird einmal um die Erlaubnis für das lokale Netzwerk gebeten. | Ohne die Erlaubnis ist kein Spiel in der Nähe möglich. Die App zeigt, wo sie sich erteilen lässt (Abschnitt 3.2). |
-| Tick von 50 ms | Das Original rechnet 20 Ticks pro Sekunde. Die Neuauflage behält das bei, weil alle Geschwindigkeiten und Nachladezeiten in den Regeln in Ticks angegeben sind. | Spielschleife, Netzwerkprotokoll und Eingabeverzögerung zählen in Ticks zu 50 ms. |
+| iOS und iPadOS ab 17, Mac als „Designed for iPad“ | Der Mac führt die iPad-App unverändert auf Apple Silicon aus. Kein macOS-Target. | Kein Code speziell für macOS. Oberfläche muss mit Maus und Tastatur funktionieren. Neuere APIs brauchen eine Verfügbarkeitsprüfung. |
+| Swift und SwiftUI, Xcode ab 16 | Nativ: geringster Energiebedarf, voller Zugriff auf GameKit und Network-Framework. | Keine Spiel-Engine, Spielfelder zeichnet SwiftUI (Abschnitt 4). Android wäre eine neue App (R6). |
+| Game Center für das Online-Spiel | Nur Apple-Geräte, nicht im Simulator. Online-Tests brauchen zwei echte Geräte und zwei Apple-Konten. | Online-Spiele nur zwischen Apple-Geräten. Automatische Netzwerktests über Bonjour zwischen Simulatoren. |
+| Party-Codes erst ab iOS 26 | `GKGameActivity` gibt es ab iOS 26. Ältere Geräte können einladen und zufällige Gegner finden. | Party-Code-Funktionen nur hinter `#available(iOS 26.0, *)`. |
+| Erlaubnis für das lokale Netzwerk | Bonjour braucht die einmalige Erlaubnis des Spielers. | Ohne sie kein Spiel in der Nähe. Die App zeigt, wo sie sich erteilen lässt (Abschnitt 3.2). |
+| Tick von 50 ms | Das Original rechnet 20 Ticks pro Sekunde. Alle Geschwindigkeiten und Nachladezeiten der Regeln sind in Ticks. | Spielschleife, Protokoll und Eingabeverzögerung zählen in Ticks zu 50 ms. |
 
 ## 2.2 Organisatorische Randbedingungen
 
 | Randbedingung | Hintergrund | Konsequenz |
 |---|---|---|
-| Ein Entwickler, der mit einem KI-Assistenten arbeitet | Der gesamte Code ist mit Claude entstanden. Jede Regel muss im Code, in den Tests oder in `docs/` stehen. | Entscheidungen stehen als ADRs in Abschnitt 9, Regeln in `docs/SPEC.md`. |
-| Kein eigener Server | Die Server des Originals von 2008 mussten gepatcht und neu gestartet werden. Die Studierenden, die sie gebaut hatten, waren nach dem Semester weg. Die Neuauflage muss ohne einen Dienst auskommen, den jemand pflegen muss. | Ein Gerät jeder Runde ist Host (ADR-1). Alle Geräte berechnen das Spiel selbst (ADR-2). |
-| Kostenlose App ohne Werbung und Tracking | Der App Store führt CreepSmash als App ohne Datenerhebung. | Keine Analysewerkzeuge. Netzwerkprobleme lassen sich nur mit dem Netzwerkprotokoll der Testversionen untersuchen (Abschnitt 8.10). |
-| Wenige App-Store-Veröffentlichungen | Jede Veröffentlichung geht durch Apples Prüfung. Änderungen werden gebündelt. Testversionen gehen an TestFlight. | Unfertige Funktionen bleiben bis zu einer Veröffentlichung hinter Funktionsschaltern verborgen (Abschnitt 8.8). |
-| Tests auf dem Mac des Entwicklers | `./build.sh` führt die Kern-Tests aus und baut die App. `./build.sh duo` und `./build.sh quad` lassen zwei bis vier Simulatoren über das lokale Netz gegeneinander spielen. | Der Kern muss ohne Gerät und ohne Simulator laufen (ADR-4). |
+| Ein Entwickler, der mit einem KI-Assistenten arbeitet | Gesamter Code mit Claude entstanden. Jede Regel muss in Code, Tests oder `docs/` stehen. | Entscheidungen als ADRs (Abschnitt 9), Regeln in `docs/SPEC.md`. |
+| Kein eigener Server | Die Server von 2008 brauchten Patches und Neustarts, ihre Entwickler gingen nach dem Semester. Kein Dienst darf Pflege brauchen. | Ein Gerät je Runde ist Host (ADR-1). Alle Geräte berechnen das Spiel (ADR-2). |
+| Kostenlose App ohne Werbung und Tracking | App Store: keine Daten erhoben. | Keine Analysewerkzeuge. Netzwerkprobleme nur über das Netzwerkprotokoll der Testversionen (Abschnitt 8.10). |
+| Wenige App-Store-Veröffentlichungen | Jede Veröffentlichung geht durch Apples Prüfung. Änderungen gebündelt, Testversionen über TestFlight. | Unfertiges bleibt bis zur Veröffentlichung hinter Funktionsschaltern (Abschnitt 8.8). |
+| Tests auf dem Mac des Entwicklers | `./build.sh`: Kern-Tests und App-Build. `duo`, `quad`, `scenario`: zwei bis vier Simulatoren spielen über das lokale Netz. | Der Kern muss ohne Gerät und Simulator laufen (ADR-4). |
 
 ## 2.3 Konventionen und rechtliche Randbedingungen
 
 | Randbedingung | Hintergrund | Konsequenz |
 |---|---|---|
-| MIT-Lizenz für die Neuauflage | Das Original steht unter der GPLv3, die als unvereinbar mit dem App Store gilt. Die Autoren des Originals waren nicht erreichbar. Deshalb sind alle Grafiken, Töne, Musikstücke und Karten neu. Die Tests verwenden nur die Wegpunkte der Original-Karte „Blue“, um die Regeln zu prüfen. | Alle Assets entstehen durch Skripte in `tools/` (ADR-10, Abschnitt 8.12). |
+| MIT-Lizenz für die Neuauflage | Original unter GPLv3, gilt als unvereinbar mit dem App Store. Autoren nicht erreichbar. Daher sind alle Grafiken, Töne, Musik und Karten neu. Tests nutzen nur die Wegpunkte der Original-Karte „Blue“. | Alle Assets entstehen durch Skripte in `tools/` (ADR-10, Abschnitt 8.12). |
 | Schriften unter der SIL Open Font License | Press Start 2P und VT323 in der App, Orbitron für das Logo. | Die Lizenzdateien liegen neben den Schriften, in `CreepSmash/Fonts/` und `tools/logo/`. |
-| Englisch im Repository | Code, Kommentare, Commit-Nachrichten und Dokumentation sind englisch. Diese Architekturdokumentation gibt es zusätzlich auf Deutsch. Die App selbst ist englisch und deutsch. | Jede Änderung dieser Dokumentation erfolgt in beiden Sprachen. |
-| Versionsschema 1.M.P (Build B) | M ändert sich bei jeder Änderung, die das Netzwerkspiel mit älteren Versionen bricht, P zählt die Commits innerhalb von M (siehe Abschnitt 8.7). | Geräte mit verschiedenem M spielen nie miteinander (Q10 in Abschnitt 10). |
+| Englisch im Repository | Code, Kommentare, Commits, Doku englisch. Diese Dokumentation auch deutsch, die App zweisprachig. | Jede Änderung dieser Dokumentation in beiden Sprachen. |
+| Versionsschema 1.M.P (Build B) | M ändert sich, wenn das Netzwerkspiel bricht. P zählt die Commits innerhalb von M (Abschnitt 8.7). | Verschiedenes M spielt nie zusammen (Q10). |

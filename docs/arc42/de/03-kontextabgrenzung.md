@@ -35,8 +35,7 @@ flowchart LR
 | Dateien, AirDrop, Nachrichten, Mail | Empfangene Kartendateien | Geteilte Kartendateien; Netzwerkprotokoll (Testversionen) |
 | GitHub Pages | keine | keine. Der App-Store-Eintrag verlinkt auf die Supportseite und die Datenschutzerklärung |
 
-Das Original von 2008 hatte einen weiteren Partner: seinen eigenen Spielserver. Die Neuauflage hat keinen
-(siehe ADR-1 in Abschnitt 9).
+Das Original von 2008 hatte zusätzlich einen eigenen Spielserver. Die Neuauflage hat keinen (ADR-1).
 
 ## 3.2 Technischer Kontext
 

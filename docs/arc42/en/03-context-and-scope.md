@@ -35,8 +35,7 @@ flowchart LR
 | Files, AirDrop, Messages, Mail | Received map files | Shared map files; network log (test builds) |
 | GitHub Pages | none | none. The App Store entry links to the support page and the privacy policy |
 
-The original from 2008 had one more partner: its own game server. The remake has none (see ADR-1 in
-section 9).
+The original from 2008 also had its own game server. The remake has none (ADR-1).
 
 ## 3.2 Technical context
 

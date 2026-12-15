@@ -1,7 +1,6 @@
 # 12 Glossary
 
-The glossary contains the terms that have a specific meaning in the other sections. The German column
-contains the term used in the German version of this documentation.
+Terms with a specific meaning in this documentation, with the term used in the German version.
 
 | Term | German | Definition |
 |---|---|---|

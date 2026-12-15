@@ -2,9 +2,8 @@
 
 ## 8.1 Fachliches Datenmodell
 
-Der Spielzustand einer Partie ist ein `Game` mit einem `PlayerBoard` je Spieler. Alle Spieler spielen auf
-derselben `GameMap`. Spieler ändern den Zustand nur über Befehle, die jeweils für einen Tick eingeplant
-sind.
+Eine Partie ist ein `Game` mit einem `PlayerBoard` je Spieler auf einer gemeinsamen `GameMap`. Spieler
+ändern den Zustand nur über Befehle, die jeweils für einen Tick eingeplant sind.
 
 ```mermaid
 classDiagram
@@ -86,27 +85,22 @@ classDiagram
 | `Tower`, `Creep`, `Projectile` | Einheiten auf einem Spielfeld. Ihre Typen und Werte (`TowerKind`, `CreepType`) stammen aus dem Original. | `Entities.swift`, `TowerType.swift`, `CreepType.swift` |
 | `ScheduledCommand`, `Command` | Eine Aktion eines Spielers mit dem Tick, in dem sie wirkt | `Command.swift` |
 
-Die Begriffe sind im Glossar (Abschnitt 12) erklärt. Warum alle Werte in diesem Modell ganze Zahlen sind,
-steht in Abschnitt 8.2.
+Begriffe: Glossar (Abschnitt 12). Warum alle Werte ganze Zahlen sind: Abschnitt 8.2.
 
 ## 8.2 Determinismus
 
-Lockstep (ADR-2) funktioniert nur, wenn jedes Gerät aus denselben Eingaben genau dasselbe Spiel berechnet.
-Dafür gelten im Kern diese Regeln:
+Lockstep (ADR-2) verlangt, dass jedes Gerät aus denselben Eingaben dasselbe Spiel berechnet. Regeln im Kern:
 
-- Der Kern rechnet nur mit ganzen Zahlen. Positionen sind in Milli-Pixeln angegeben (1 px = 1000).
-  Abstände nutzen die ganzzahlige Quadratwurzel `isqrt`. Winkel für die Anzeige berechnet die App, nie der
-  Kern.
-- `Game.step()` führt die Befehle eines Ticks sortiert nach Spieler und laufender Nummer aus, aktualisiert
-  dann Türme und Creeps Spielfeld für Spielfeld, gibt danach die Creeps weiter, die das Ende erreicht haben. Zuletzt wird das Einkommen gutgeschrieben. Die Reihenfolge gehört zu den Regeln.
-- Computergegner verwenden den Zufallsgenerator `SplitMix` mit einem Startwert vom Host. Der Sendemodus
-  „Zufall“ leitet den Empfänger aus dem Spielzustand ab. Den Zufallsgenerator des Systems verwendet die
-  Simulation nicht.
-- `Game.checksum()` bildet einen FNV-1a-Hash (64 Bit) über den Zustand. Die Geräte vergleichen ihn alle 20
-  Ticks.
+- Nur ganze Zahlen. Positionen in Milli-Pixeln (1 px = 1000), Abstände mit der ganzzahligen Quadratwurzel
+  `isqrt`. Winkel für die Anzeige berechnet die App, nie der Kern.
+- `Game.step()` hat eine feste Reihenfolge: Befehle des Ticks (nach Spieler und laufender Nummer), Türme
+  und Creeps Spielfeld für Spielfeld, Creeps am Ende des Wegs, Einkommen. Die Reihenfolge gehört zu den Regeln.
+- Zufall: Computergegner nutzen `SplitMix` mit einem Startwert vom Host. Der Sendemodus „Zufall“ leitet
+  den Empfänger aus dem Spielzustand ab. Nie der Zufallsgenerator des Systems.
+- `Game.checksum()` (FNV-1a, 64 Bit) wird alle 20 Ticks verglichen.
 - `NetMessage.simulationVersion` ändert sich bei jeder Änderung an Regeln oder Simulation. Gespeicherte
-  Spiele einer anderen Simulationsversion werden verworfen. Online-Runden bringen nur Geräte mit derselben
-  Protokollversion zusammen.
+  Spiele einer anderen Simulationsversion werden verworfen. Nur Geräte mit derselben Protokollversion
+  treffen sich.
 
 ```mermaid
 flowchart LR
@@ -124,9 +118,9 @@ flowchart LR
 
 ## 8.3 Prüfung externer Eingaben (Postels Gesetz)
 
-Nach einem Absturz durch einen unerwarteten Wert von Game Center gilt überall eine Regel: Jeder Wert von
-außen wird vor der Verwendung geprüft. „Von außen“ heißt: von anderen Geräten, aus Bonjour-TXT-Einträgen,
-von Game Center, aus gespeicherten Dateien und aus empfangenen Kartendateien.
+Seit einem Absturz durch einen unerwarteten Wert von Game Center wird jeder Wert von außen vor der
+Verwendung geprüft: andere Geräte, Bonjour-TXT-Einträge, Game Center, gespeicherte Dateien,
+empfangene Kartendateien.
 
 | Quelle | Prüfung |
 |---|---|
@@ -144,11 +138,11 @@ Die Robustheitstests (`RobustnessTests.swift`) schicken fehlerhafte Werte durch 
 
 ## 8.4 Pause, Verlassen und Verbindungsabbruch
 
-Ein Netzwerkspiel hat keinen Schiedsrichter. Der Host regelt alles, was nur einmal geregelt werden darf.
+Es gibt keinen Schiedsrichter. Der Host regelt alles, was nur einmal geregelt werden darf.
 
 | Ereignis | Regel |
 |---|---|
-| Ein Spieler pausiert (auch durch Wechsel in den Hintergrund) | Das Spiel pausiert auf allen Geräten. Nur wer pausiert hat, kann weitermachen. Danach läuft ein Countdown von 3 Sekunden, nach einer Pause unter 5 Sekunden von 1 Sekunde. |
+| Ein Spieler pausiert (auch durch Wechsel in den Hintergrund) | Pause auf allen Geräten. Nur wer pausiert hat, kann weitermachen. Dann ein Countdown von 3 s (1 s nach einer Pause unter 5 s). |
 | Pause länger als 2 Minuten | Der Host sendet `pauseExpired`. Wer pausiert hat, scheidet aus. |
 | Zwei Spieler pausieren im selben Moment | Es zählt die Pause, die zuerst beim Host ankam. |
 | Ein Gast verlässt das Spiel | Der Gast gibt im nächsten Bündel des Hosts auf. Die anderen spielen weiter. |
@@ -156,10 +150,10 @@ Ein Netzwerkspiel hat keinen Schiedsrichter. Der Host regelt alles, was nur einm
 | Verbindung zum letzten Gegner abgerissen | Game Center: Das Gerät, das online war, gewinnt (Abschnitt 6.4). In der Nähe: kein Sieger. |
 
 
-Pause und Host-Übergabe sind Zustandsautomaten im Kern. Ihre Übergänge sind reine Funktionen des
-aktuellen Zustands und der Zeit (`NetworkMatch.Pause` in `NetworkMatch+Pause.swift`, `Migration` in
-`NetworkMatch+Handover.swift`). `NetworkMatch` prüft nur, wer einen Übergang auslösen darf, zum Beispiel
-dass nur der Host festlegt, welche Pause zählt. `MatchStateTests` prüft jeden Übergang ohne Netz.
+Pause und Host-Übergabe sind Zustandsautomaten im Kern, ihre Übergänge reine Funktionen von Zustand und
+Zeit (`NetworkMatch.Pause` in `NetworkMatch+Pause.swift`, `Migration` in
+`NetworkMatch+Handover.swift`). `NetworkMatch` prüft nur, wer einen Übergang auslösen darf (z. B. legt nur
+der Host fest, welche Pause zählt). `MatchStateTests` prüft jeden Übergang ohne Netz.
 
 ```mermaid
 stateDiagram-v2
@@ -171,64 +165,56 @@ stateDiagram-v2
     Countdown --> läuft : Countdown vorbei
 ```
 
-Bei einer Übergabe wird der erste Kandidat neuer Host, jedes andere Gerät sein Gast. Ein Gast, der den
-Kandidaten nicht innerhalb von 6 s erreicht oder innerhalb von 15 s keine Antwort bekommt, streicht ihn
-und versucht den nächsten. Der neue Host wartet höchstens 12 s auf die anderen. Ist kein Kandidat mehr
-übrig, ist die Übergabe gescheitert.
+Übergabe: Der erste Kandidat wird Host, alle anderen seine Gäste. Erreicht ein Gast ihn nicht innerhalb
+von 6 s oder bekommt er in 15 s keine Antwort, versucht er den nächsten. Der neue Host wartet höchstens
+12 s auf die anderen. Kein Kandidat mehr übrig: Die Übergabe ist gescheitert.
 
 ## 8.5 Energieeffizienz
 
-Energie wird auf einem echten iPhone mit dem Power Profiler und dem Time Profiler von Instruments gemessen
-(`tools/energy/`). Alle Ergebnisse stehen in [`docs/energy.md`](../../energy.md). Das Konzept hat vier
-Teile:
+Gemessen auf einem echten iPhone mit Power Profiler und Time Profiler von Instruments (`tools/energy/`).
+Ergebnisse: [`docs/energy.md`](../../energy.md). Vier Regeln:
 
-1. Erst messen, dann ändern. Die größte Einsparung in Runde 1 kam von einer unerwarteten Stelle: Die
-   Beschriftungen von 22 Knöpfen wurden 20-mal pro Sekunde neu lokalisiert. Erst der Time Profiler hat das
-   gezeigt.
-2. Eine Optimierung am ganzen Gerät messen. 20 % weniger CPU für die App waren im Spiel nur etwa 4 % weniger
-   Leistung für das ganze iPhone, weil Display, Funk und die Grundlast des Systems den größten Teil
-   brauchen.
-3. Die Bildrate senken, wo sich nichts schnell bewegt. Die Animation des Startbildschirms läuft mit 30
-   statt 60 Bildern pro Sekunde. Der Spieltakt sinkt während einer Pause auf eine Leerlaufrate. Im
-   Stromsparmodus zeichnen die Spielfelder mit 30 Bildern pro Sekunde.
-4. Spielgefühl geht vor Energie. Ein Bündel nur alle 2 oder 4 Ticks sparte bis zu 61 % der WLAN-Bytes.
-   Mit einem Bündel alle 4 Ticks stockte das Spiel aber in mehr als der Hälfte aller Sekunden kurz. Mit
-   einem Bündel alle 2 Ticks stockte es immer noch ab und zu. Die App sendet deshalb in jedem Tick ein
-   Bündel (ADR-6).
+1. Erst messen, dann ändern. Die größte Einsparung in Runde 1 war unerwartet: 22 Knopfbeschriftungen
+   wurden 20-mal pro Sekunde neu lokalisiert. Erst der Time Profiler zeigte das.
+2. Am ganzen Gerät bewerten. 20 % weniger CPU der App waren im Spiel nur etwa 4 % weniger Leistung des
+   iPhones. Display, Funk und Grundlast des Systems brauchen den größten Teil.
+3. Bildrate senken, wo sich nichts schnell bewegt: Startbildschirm 30 statt 60 Bilder/s, Leerlauftakt
+   in der Pause, Spielfelder im Stromsparmodus mit 30 Bildern/s.
+4. Spielgefühl vor Energie. Ein Bündel alle 2 oder 4 Ticks sparte bis zu 61 % der WLAN-Bytes, aber das
+   Spiel stockte ab und zu (alle 4 Ticks: in mehr als der Hälfte aller Sekunden). Deshalb ein Bündel je
+   Tick (ADR-6).
 
-Die Auswertung nach dem Spiel greift das Thema auf. Sie bewertet die Abwehr jedes Spielers mit
-Abwehrquote, Auslastung und Abwehranteil.
+Die Auswertung nach dem Spiel bewertet jede Abwehr mit Abwehrquote, Auslastung und Abwehranteil.
 
 ## 8.6 Lokalisierung
 
-- Englisch ist die Ausgangssprache. Deutsch ist die Übersetzung im String-Katalog `Localizable.xcstrings`.
-- Der Spieler kann die Sprache mit einer Flagge auf dem Startbildschirm umschalten. Ohne eigene Wahl gilt
-  die Sprache des Geräts. `L("…")` in `AppLanguage.swift` sucht einen Text in der gewählten Sprache.
-- `tools/strings/normalize.swift` schreibt den Katalog in Xcodes eigenem Layout. So schreibt Xcode nach
-  einer Änderung durch ein Skript nicht die ganze Datei um.
+- Englisch ist die Ausgangssprache, Deutsch die Übersetzung in `Localizable.xcstrings`.
+- Eine Flagge auf dem Startbildschirm schaltet die Sprache um, Vorgabe ist die Gerätesprache. `L("…")` in
+  `AppLanguage.swift` sucht einen Text.
+- `tools/strings/normalize.swift` schreibt den Katalog in Xcodes Layout. Sonst schreibt Xcode nach einer
+  Skriptänderung die ganze Datei um.
 
 ## 8.7 Versionen und Kompatibilität
 
 | Nummer | Bedeutung | Beispiel |
 |---|---|---|
 | Major | 1 seit der Veröffentlichung im App Store | 1 |
-| Minor M | `NetMessage.protocolVersion` − 7. Ändert sich bei jeder Änderung, die das Netzwerkspiel mit älteren Versionen bricht. Geräte mit derselben Minor-Version spielen immer zusammen. | Protokoll 9 = 1.2 |
+| Minor M | `NetMessage.protocolVersion` − 7. Ändert sich, wenn das Netzwerkspiel bricht. Gleiche Minor-Version spielt immer zusammen. | Protokoll 9 = 1.2 |
 | Patch P | Zählt die Commits innerhalb einer Minor-Version, beginnend bei 0 | 1.2.3 |
 | Build B | Zählt alle Commits | 72 |
 
 `./build.sh commit` setzt alle vier Nummern und versieht den ersten Commit einer Minor-Version mit einem
-Tag. Game Center (`playerGroup`) und Bonjour (`CS<Protokoll>-…`) bringen nur Geräte mit derselben
-Protokollversion zusammen. Findet ein Gerät eine andere Version, sagt die App, ob das andere Gerät
-eine neuere oder eine ältere Version hat. Zum Aktualisieren fordert sie nicht auf, weil die neuere Version
-noch nicht im App Store sein kann.
+Tag. Game Center (`playerGroup`) und Bonjour (`CS<Protokoll>-…`) bringen nur dieselbe Protokollversion
+zusammen. Trifft die App eine andere Version, zeigt sie, welche Seite neuer ist. Zum Aktualisieren fordert
+sie nicht auf: Die neuere Version ist vielleicht noch nicht im App Store.
 
-Seit Protokollversion 9 (Version 1.2) spielen Online-Spiele mit denselben Computergegnern wie Spiele auf
-einem Gerät (Simulationsversion 10).
+Seit Protokoll 9 (Version 1.2) nutzen Online-Spiele dieselben Computergegner wie Spiele auf einem Gerät
+(Simulationsversion 10).
 
 ## 8.8 Funktionsschalter
 
-`Features.swift` enthält Schalter für Funktionen, die noch nicht fertig sind. Ihre Einstiege erscheinen nur,
-wo ein Schalter an ist.
+`Features.swift` enthält Schalter für unfertige Funktionen. Ihre Einstiege erscheinen nur, wenn der
+Schalter an ist.
 
 | Schalter | Wert |
 |---|---|
@@ -240,7 +226,7 @@ wo ein Schalter an ist.
 
 | Ebene | Werkzeug | Inhalt |
 |---|---|---|
-| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (214 Tests, davon 6 für `CreepSmashMapArt`) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Zustände von Pause und Übergabe, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
+| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (221 Tests, davon 6 für `CreepSmashMapArt`) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Zustände von Pause und Übergabe, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
 | Referenzspiele | `ReferenceGameTests` mit `ReferenceGames.json` | Ganze Spiele mit festen Eingaben. Verlauf und Prüfsummen dürfen sich innerhalb einer Simulationsversion nicht ändern. |
 | Nachrichtenformat | `MessageFormatTests` mit `MessageFormat.json` | Das aufgezeichnete Format jeder Netzwerknachricht. Eine Änderung lässt einen Test scheitern und braucht eine neue Protokollversion. |
 | App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD`, Startszenarien, Revanche, den Game-Center-Regeln und der Spielauswertung mit Testdiensten (`TestServices`), 3 XCUITest-Abläufe |
@@ -249,26 +235,25 @@ wo ein Schalter an ist.
 | Online-Spiele | TestFlight-Versionen mit `NETLOG=1` auf echten Geräten | Game Center läuft nur auf echten Geräten. Das Netzwerkprotokoll zeigt Wartezeit, Rundlauf, Eingabeverzögerung und Datenmenge pro Sekunde. |
 | Energie | `tools/energy/measure.sh`, `online.sh` | Jedes Mal dieselben Szenen auf demselben iPhone |
 
-Die Lockstep-Tests verbinden mehrere `NetworkMatch`-Instanzen über Verbindungen im Speicher und prüfen, dass
-alle dieselbe Prüfsumme erreichen, auch nach einer Host-Übergabe.
+Lockstep-Tests verbinden mehrere `NetworkMatch`-Instanzen über Verbindungen im Speicher. Alle müssen dieselbe
+Prüfsumme erreichen, auch nach einer Host-Übergabe.
 
 ## 8.10 Diagnose
 
-Ohne Server gibt es kein zentrales Log. Testversionen, die mit `NETLOG` übersetzt sind, schreiben je
-Ereignis und je Sekunde Spielzeit eine Zeile in `Documents/netlog.txt`: Tick, Wartezeit, Vorlauf der
-Pakete der anderen, Host, Rundlauf, Eingabeverzögerung, gesendete Nachrichten und Bytes. Tester schicken
-die Datei aus den Optionen. App-Store-Versionen schreiben nichts.
+Kein Server, also kein zentrales Log. Testversionen mit `NETLOG` schreiben je Ereignis und je Sekunde
+Spielzeit eine Zeile in `Documents/netlog.txt`: Tick, Wartezeit, Vorlauf der Pakete der anderen, Host,
+Rundlauf, Eingabeverzögerung, gesendete Nachrichten und Bytes. Tester schicken die Datei aus den Optionen.
+App-Store-Versionen schreiben nichts.
 
 ## 8.11 Datenschutz
 
-Die App erhebt keine Daten und trackt nicht. Ein eigenes Konto ist nicht nötig, weil Game Center den
-Spieler anmeldet. Das Privacy Manifest `PrivacyInfo.xcprivacy` gibt nur die Nutzung von `UserDefaults` an.
-Die einzige Anfrage an einen Server außer Game Center ist die Online-Prüfung aus Abschnitt 6.4. Sie
-überträgt keine Daten.
+Keine Datenerhebung, kein Tracking, kein eigenes Konto (Game Center meldet den Spieler an).
+`PrivacyInfo.xcprivacy` gibt nur `UserDefaults` an. Die einzige Serveranfrage außer Game Center ist die
+Online-Prüfung (6.4), ohne Daten.
 
 ## 8.12 Erzeugte Assets
 
-Grafiken, Töne, Musik und Karten erzeugen Skripte, niemand zeichnet sie von Hand:
+Grafiken, Töne, Musik und Karten stammen aus Skripten, nicht von Hand:
 
 | Asset | Skript |
 |---|---|
@@ -282,19 +267,18 @@ So steht jedes Asset unter der MIT-Lizenz. Jede Änderung lässt sich wiederhole
 
 ## 8.13 Dienste und Abhängigkeiten
 
-Game Center, die Rekorde, Ton, Musik, der Weg zur Kartenwerkstatt und der Eingang für empfangene Karten
-gibt es einmal pro App. `AppServices.live` in `Services.swift` erzeugt sie. Nur dort stehen die gemeinsamen
-Instanzen (`.shared`) im Code.
+Game Center, Rekorde, Ton, Musik, der Weg zur Kartenwerkstatt und der Eingang für empfangene Karten gibt
+es einmal pro App. `AppServices.live` in `Services.swift` erzeugt sie. Nur dort steht `.shared`.
 
 | Nutzer | Wie er die Dienste bekommt |
 |---|---|
 | Views | Aus dem SwiftUI-Environment, das `CreepSmashApp` mit `.services(.live)` füllt |
 | `GameController`, `Scorekeeper`, `OnlineRound`, `Matchmaker` | Über ihre Initialisierer, als kleine Protokolle: `RecordKeeping`, `GameCenterRounds`, `GameSounds` |
-| Tests | `TestServices`: ein Rekord im Speicher, kein Game Center, kein Ton. Was das Spiel meldet, bleibt erhalten, damit ein Test es prüfen kann. |
-| Vorschauen | Soundeffekte und Musik sind im Environment optional. Ohne sie bleibt eine Vorschau stumm. |
+| Tests | `TestServices`: Rekorde im Speicher, kein Game Center, kein Ton. Hält fest, was das Spiel meldet, zur Prüfung im Test. |
+| Vorschauen | Ton und Musik sind im Environment optional. Ohne sie bleibt eine Vorschau stumm. |
 
-Jedes Protokoll enthält nur, was seine Nutzer brauchen. `GameCenterRounds` bietet zum Beispiel das Melden
-eines Spiels, das Beenden einer Online-Runde und die Suche nach Spielern, aber nicht die Anmeldung.
+Jedes Protokoll enthält nur, was seine Nutzer brauchen. `GameCenterRounds` meldet zum Beispiel ein Spiel,
+beendet eine Online-Runde und sucht Spieler, kennt aber keine Anmeldung.
 
 ## 8.14 Schichten, Prinzipien und Muster
 

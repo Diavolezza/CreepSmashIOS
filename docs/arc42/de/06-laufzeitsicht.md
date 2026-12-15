@@ -1,12 +1,12 @@
 # 6 Laufzeitsicht
 
-Die Szenarien sind so gewählt, dass sie die Entscheidungen aus Abschnitt 9 im Ablauf zeigen: die Spielschleife, den Start eines Online-Spiels, einen Lockstep-Tick mit Host, zwei Arten von
-Verbindungsende sowie das Fortsetzen eines gespeicherten Spiels.
+Die Szenarien zeigen die Entscheidungen aus Abschnitt 9 im Ablauf: Spielschleife, Start eines
+Online-Spiels, ein Lockstep-Tick, zwei Arten von Verbindungsende, Fortsetzen eines gespeicherten Spiels.
 
 ## 6.1 Spielschleife auf einem Gerät
 
-`GameController` läuft auf dem Main Thread. Ein `CADisplayLink` ruft ihn bei jeder Bildwiederholung auf
-(60 Hz, im Stromsparmodus 30 Hz). Das Spiel selbst rückt in festen Ticks von 50 ms vor.
+`GameController` läuft auf dem Main Thread, aufgerufen von einem `CADisplayLink` je Bildwiederholung (60 Hz,
+im Stromsparmodus 30 Hz). Das Spiel rückt in festen Ticks von 50 ms vor.
 
 ```mermaid
 sequenceDiagram
@@ -34,12 +34,12 @@ sequenceDiagram
     Note over GC: BoardView zeichnet zwischen zwei Ticks<br/>mit interpolierten Positionen der Creeps
 ```
 
-Die Grenze von fünf Ticks pro Bild verhindert, dass ein langsames Bild ein langes Aufholen auslöst. Nach
-einem Stocken geht das Spiel im normalen Tempo weiter, statt zu rasen.
+Höchstens fünf Ticks pro Bild: Nach einem Stocken geht das Spiel im normalen Tempo weiter, statt
+aufzuholen.
 
 ## 6.2 Start eines Online-Spiels über Game Center
 
-Spieler A lädt einen Freund ein. Das Gerät von Spieler A eröffnet die Runde und wird Host.
+Spieler A lädt einen Freund ein. Das Gerät von A eröffnet die Runde und wird Host.
 
 ```mermaid
 sequenceDiagram
@@ -66,16 +66,16 @@ sequenceDiagram
     Note over AppA,AppB: beide erzeugen NetworkMatch und Game mit<br/>derselben Karte, denselben Regeln, Namen und Startwerten
 ```
 
-Das Setup enthält Karte, Regeln, Namen, die Computerplätze und den Startwert der Computergegner. Gäste
-prüfen jeden Wert daraus (`Rules.isPlausible`, `MatchSetup.cleanName`), bevor sie ihn verwenden.
+Das Setup enthält Karte, Regeln, Namen, Computerplätze und den Startwert der Bots. Gäste prüfen jeden Wert
+vor der Verwendung (`Rules.isPlausible`, `MatchSetup.cleanName`, `MatchMap.resolve`).
 
-Eine Runde in der Nähe nutzt dieselben Warteraum-Nachrichten über TCP. Nur die Suche ist anders: Der Host
-meldet einen Bonjour-Dienst mit dem Code im Namen an, die Gäste suchen danach.
+In der Nähe: dieselben Warteraum-Nachrichten über TCP. Nur die Suche ist anders: Der Host meldet einen
+Bonjour-Dienst mit dem Code im Namen an, die Gäste suchen danach.
 
 ## 6.3 Ein Lockstep-Tick mit drei Personen
 
-Spieler 0 ist der Host. Die Gäste sind nur mit dem Host verbunden. Jedes Gerät sendet pro Tick ein Bündel:
-„meine Befehle bis Tick T“. Die meisten Bündel sind leer.
+Spieler 0 ist Host, Gäste sind nur mit ihm verbunden. Jedes Gerät sendet pro Tick ein Bündel: „meine
+Befehle bis Tick T“. Die meisten Bündel sind leer.
 
 ```mermaid
 sequenceDiagram
@@ -94,18 +94,17 @@ sequenceDiagram
     Note over G1,G2: alle führen „Turm bauen“ in Tick 105 aus<br/>und prüfen Credits und Feld gleich
 ```
 
-Jedes Gerät wählt seine Eingabeverzögerung selbst aus dem Rundlauf, den es misst (Ping und Pong in den
-Bündeln). Zu zweit nimmt es den halben Rundlauf, ab drei Personen den ganzen, weil Nachrichten zwischen
-Gästen über den Host laufen. Die Verzögerung beträgt mindestens 4 und höchstens 8 Ticks. In den
-Testspielen waren es 4 bis 5 Ticks (0,2 bis 0,25 s).
+Eingabeverzögerung: Jedes Gerät leitet sie aus dem gemessenen Rundlauf ab (Ping und Pong in den Bündeln).
+Zu zweit: halber Rundlauf. Ab drei Personen: ganzer Rundlauf, weil Nachrichten zwischen Gästen über den
+Host laufen. Bereich 4 bis 8 Ticks. In Testspielen 4 bis 5 Ticks (0,2 bis 0,25 s).
 
-Alle 20 Ticks enthalten die Bündel eine Prüfsumme des Spielzustands. Weicht die Prüfsumme eines Gasts von
-der des Hosts ab, sendet der Host `desynced`. Das Spiel hält dann auf allen Geräten an.
+Alle 20 Ticks tragen die Bündel eine Prüfsumme. Weicht die eines Gasts von der des Hosts ab, sendet der
+Host `desynced`. Das Spiel hält auf allen Geräten an.
 
 ## 6.4 Die Verbindung zum letzten Gegner reißt ohne Abmeldung ab
 
-Ohne Server erkennen beide Geräte nur, dass das andere weg ist. Jedes würde die Aufgabe des anderen werten
-und einen Sieg anzeigen. In einer Game-Center-Runde gewinnt deshalb das Gerät, das durchgehend online war.
+Ohne Server sieht jedes Gerät nur, dass das andere weg ist. Beide würden gewinnen. In einer
+Game-Center-Runde gewinnt das Gerät, das durchgehend online war (ADR-8).
 
 ```mermaid
 sequenceDiagram
@@ -125,13 +124,13 @@ sequenceDiagram
     Note over B: B hat kein Netz oder war im Hintergrund:<br/>die Runde endet auf B ohne Sieger
 ```
 
-In einer Runde in der Nähe entfällt die Prüfung. Beide Geräte sind dann meist online, die Prüfung würde
-nicht zeigen, wer den Abbruch verursacht hat. Diese Runde endet ohne Sieger.
+In der Nähe gibt es keine Prüfung: Beide Geräte sind meist online, sie zeigte nicht, wer den Abbruch
+verursacht hat. Die Runde endet ohne Sieger.
 
 ## 6.5 Host-Übergabe
 
-Der Host verlässt das Spiel, während noch mindestens zwei andere Menschen spielen. Das Spiel hält auf allen
-Geräten an, mit der Meldung „… ist weg, die Verbindung wird neu aufgebaut“.
+Der Host geht, während mindestens zwei andere Menschen spielen. Das Spiel hält auf allen Geräten an: „… ist
+weg, die Verbindung wird neu aufgebaut“.
 
 ```mermaid
 sequenceDiagram
@@ -142,7 +141,7 @@ sequenceDiagram
     H--xN: Verbindung verloren
     H--xG: Verbindung verloren
     Note over N,G: der Mensch mit der kleinsten Spielernummer<br/>in der Runde übernimmt
-    N->>N: CS8-M-K7QX2-1 anmelden (in der Nähe, Code K7QX2)<br/>oder auf dem Übergabekanal warten (Game Center)
+    N->>N: CS9-M-K7QX2-1 anmelden (in der Nähe, Code K7QX2)<br/>oder auf dem Übergabekanal warten (Game Center)
     G->>N: verbinden (ein Kandidat, der in 6 s nicht erreichbar ist, wird übersprungen)
     G->>N: resync(nächster Tick, Pakete der letzten 200 Ticks)
     N->>N: Pakete aller Geräte zusammenführen
@@ -150,15 +149,14 @@ sequenceDiagram
     Note over N,G: 3 s Countdown, dann gehen beide<br/>vom selben Stand aus weiter
 ```
 
-Tick T liegt nach dem letzten Tick, für den irgendein Gerät ein Paket des alten Hosts hat. Er liegt nie vor
-einem Tick, den ein Gerät schon gerechnet hat. Ein Gerät, das innerhalb von 12 s niemanden findet, beendet
-die Runde für sich und gewinnt nicht. Rollen und Zeitgrenzen einer Übergabe sind ein Zustandsautomat
-(Abschnitt 8.4).
+Tick T: nach dem letzten Tick, von dem irgendein Gerät ein Paket des alten Hosts hat, nie vor einem Tick,
+den ein Gerät schon gerechnet hat. Wer innerhalb von 12 s niemanden findet, beendet die Runde für sich und
+gewinnt nicht. Rollen und Zeitgrenzen sind ein Zustandsautomat (Abschnitt 8.4).
 
 ## 6.6 Fortsetzen eines gespeicherten Spiels
 
-Ein Spiel gegen den Computer wird bei jeder Pause, alle 30 Sekunden und mit „Später weiterspielen“
-gespeichert. Gespeichert werden nur das Setup und die Eingaben des Spielers.
+Ein Spiel gegen den Computer wird bei jeder Pause, alle 30 s Spielzeit und mit „Später weiterspielen“
+gespeichert: Setup und Eingaben des Spielers (ADR-9).
 
 ```mermaid
 sequenceDiagram
@@ -183,5 +181,5 @@ sequenceDiagram
     end
 ```
 
-`build.sh` baut die App auch zum Debuggen mit `SWIFT_OPTIMIZATION_LEVEL=-O`. Das Nachspielen eines langen
-Spiels dauert deshalb nur einen Moment.
+`build.sh` baut Debug-Versionen mit `SWIFT_OPTIMIZATION_LEVEL=-O`. Das Nachspielen eines langen Spiels
+dauert so nur einen Moment.
