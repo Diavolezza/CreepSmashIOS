@@ -67,7 +67,6 @@ final class ReferenceGameTests: XCTestCase {
     }
 
     func testTwoDevicesWithComputersRunAsRecorded() {
-        // The computers of online games (`Bot.improved == false`) are covered only here and in NetworkTests.
         playOnline("net-2+2", guests: ["Bert"], computers: [.normal, .hard], latency: 3)
     }
 

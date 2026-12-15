@@ -243,23 +243,6 @@
     "lastTick" : 10629,
     "winner" : 0
   },
-  "net-2+2" : {
-    "checksums" : [
-      "f29ea30798223247",
-      "8843f5a1dfd107eb",
-      "4edbdcb68dcac4c7",
-      "28a0a527f3e096e3",
-      "8819c898c6a9d8a3",
-      "ca97edfd2c98a056",
-      "c0f424b36f7318ba",
-      "561e4bfd42cfeb92",
-      "a441a56211af9540",
-      "9d21ab34e404c008",
-      "5bcee6c764ec6a6d"
-    ],
-    "lastTick" : 11784,
-    "winner" : 0
-  },
   "net-4" : {
     "checksums" : [
       "b5053ac3551a1b46",

@@ -192,7 +192,8 @@ public enum NetMessage: Codable, Equatable, Sendable {
     /// Must be increased on every incompatible change to rules, simulation or messages – only identical
     /// versions compute identically. The app's minor version follows it (protocol 8 = 1.1), see build.sh.
     /// 8: bundles every few ticks instead of a packet per tick, input delay from the measured round trip.
-    public static let protocolVersion = 8
+    /// 9: online games play with the computer opponents of simulation version 10, as games on one device do.
+    public static let protocolVersion = 9
     /// Version of the simulation alone (saved games carry it): increase it, and the protocol version,
     /// when rules or simulation change. Protocol 8 changed only the messages.
     /// 8: smarter computer opponents in games on one device (online games keep the bots of version 7).

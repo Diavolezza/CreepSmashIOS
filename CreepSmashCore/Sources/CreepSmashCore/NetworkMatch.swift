@@ -159,8 +159,7 @@ public final class NetworkMatch: Match {
         let computers = setup.names.indices.filter { setup.computers[$0] != nil }
         let styles = Bot.Style.varied(count: computers.count, seed: setup.seed)
         bots = computers.enumerated().map { index, player in
-            // The bots of protocol 8: devices with an older 1.1 compute the same (see `Bot.improved`).
-            Bot(player: player, level: setup.computers[player]!, map: map, style: styles[index], improved: false)
+            Bot(player: player, level: setup.computers[player]!, map: map, style: styles[index])
         }
         attach(links)
     }

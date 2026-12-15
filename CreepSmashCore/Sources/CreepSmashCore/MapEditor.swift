@@ -339,7 +339,7 @@ public struct MapEditor: Sendable {
     public func towerValues() -> [GridPoint: Int] {
         guard let draft = draftGameMap else { return [:] }
         var values: [GridPoint: Int] = [:]
-        for entry in Bot.cellScores(map: draft, level: .normal, style: .standard, improved: true) {
+        for entry in Bot.cellScores(map: draft, level: .normal, style: .standard) {
             values[entry.cell] = max(1, (entry.score + 50) / 100)
         }
         return values

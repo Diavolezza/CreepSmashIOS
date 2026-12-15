@@ -118,10 +118,6 @@ public struct Bot: Sendable {
     /// Tick at which the bot last lost a life.
     private var lastLifeLostTick = Int.min / 2
     private var spentOnDefense = 0
-    /// Plays with the improvements of simulation version 8: it sizes its defense by the player whose creeps
-    /// actually arrive, saves for big waves (hard) and builds nearer the exit (hard). Online games keep the
-    /// earlier bots until the next protocol version, so every device of a game computes the same.
-    let improved: Bool
     /// Money saved for the next big wave.
     private var chest = 0
     /// Double wave: type, count and income round of the first half, sent just before the payment.
@@ -143,17 +139,16 @@ public struct Bot: Sendable {
     /// Score of each cell: how many path points lie within range (for a range of 50 px).
     private let cellScores: [(cell: GridPoint, score: Int)]
 
-    public init(player: Int, level: Level, map: GameMap, style: Style = .standard, improved: Bool = true) {
-        self.improved = improved
+    public init(player: Int, level: Level, map: GameMap, style: Style = .standard) {
         self.player = player
         self.level = level
         self.style = style
         self.rng = SplitMix(seed: style.seed)
-        cellScores = Bot.cellScores(map: map, level: level, style: style, improved: improved)
+        cellScores = Bot.cellScores(map: map, level: level, style: style)
     }
 
     /// The buildable cells in the order the bot builds on them, with their score (also used by `MapTempo`).
-    static func cellScores(map: GameMap, level: Level, style: Style, improved: Bool) -> [(cell: GridPoint, score: Int)] {
+    static func cellScores(map: GameMap, level: Level, style: Style) -> [(cell: GridPoint, score: Int)] {
         var scores: [(GridPoint, Int)] = []
         let range = 50 * Board.milli
         let last = max(1, map.path.count - 1)
@@ -169,7 +164,7 @@ public struct Bot: Sendable {
                 let position = covered.reduce(0, +) * 1_000 / covered.count / last   // 0 entry … 1000 exit
                 // Hard builds nearer the exit: there the towers reach creeps that got through the first ones,
                 // and early waves walk longer before they are shot at.
-                let bias = style.pathBias + (level == .hard && improved ? 2 : 0)
+                let bias = style.pathBias + (level == .hard ? 2 : 0)
                 scores.append((cell, covered.count * 100 + bias * (position - 500) / 5))
             }
         }
@@ -191,7 +186,7 @@ public struct Bot: Sendable {
         // from the second minute on) every credit goes out at once, without saving and without holding
         // back under fire. Such a player grows fastest and is caught only by pressure.
         allOut = false
-        if improved, level == .hard, let v = game.opponent(of: player), game.tick - game.rules.startTick >= 1_200 {
+        if level == .hard, let v = game.opponent(of: player), game.tick - game.rules.startTick >= 1_200 {
             let victim = game.players[v]
             let value = victim.towers.reduce(0) { sum, t in sum + (1...t.level).reduce(0) { $0 + t.kind.stats(level: $1).price } }
             allOut = victim.income >= 400 && value * 10 < victim.income * 25
@@ -205,15 +200,12 @@ public struct Bot: Sendable {
         // 1. Defense – only as much as needed. Requirement: the damage our own towers deal to a creep
         //    of medium speed during one pass must cover what is already on the board plus one wave
         //    from one income round of the opponent (roughly 7 health per credit).
-        var opponentIncome = game.opponent(of: player).map { game.players[$0].income } ?? 0
-        if improved {
-            // The creeps come from the previous player in the ring; creeps that got through elsewhere
-            // walk on, so the strongest other player counts half.
-            let attacker = self.attacker(game: game)
-            let direct = attacker.map { game.players[$0].income } ?? 0
-            let others = game.opponents(of: player).filter { $0 != attacker }.map { game.players[$0].income }.max() ?? 0
-            opponentIncome = max(direct, others / 2)
-        }
+        // The creeps come from the previous player in the ring; creeps that got through elsewhere
+        // walk on, so the strongest other player counts half.
+        let attacker = self.attacker(game: game)
+        let direct = attacker.map { game.players[$0].income } ?? 0
+        let others = game.opponents(of: player).filter { $0 != attacker }.map { game.players[$0].income }.max() ?? 0
+        let opponentIncome = max(direct, others / 2)
         let threat = board.creeps.reduce(0) { $0 + $1.health }
         let damage = Self.damagePerPass(towers: board.towers, map: game.map, speed: 70)
         let wanted = 300 + (opponentIncome * 7 * level.caution / 100 + threat) * 6 / 5
@@ -228,7 +220,7 @@ public struct Bot: Sendable {
         }
         // Hard: in the first three minutes lives are cheap. As long as at most five are lost, only creeps
         // already on the board count, so the money goes into income early.
-        let early = improved && level == .hard && game.tick - game.rules.startTick < 3_600
+        let early = level == .hard && game.tick - game.rules.startTick < 3_600
             && board.lives > game.rules.startLives - 5
         if early { defenseNeeded = threat > 0 && damage < threat * 6 / 5 }
         // Under fire (a life lost in the last 20 seconds and creeps on the board): defend first.
@@ -370,7 +362,7 @@ public struct Bot: Sendable {
             }
             return best.map { ($0.type, $0.count, $0.leaks) }
         }
-        if improved, level == .hard, income >= 300, !allOut, game.alivePlayers.count > 2 {
+        if level == .hard, income >= 300, !allOut, game.alivePlayers.count > 2 {
             // Hard with more than two players: double wave. Hold the money for one round, send it just before
             // the payment and the new income right after it, so both waves arrive together.
             let interval = game.rules.incomeIntervalTicks
@@ -393,7 +385,7 @@ public struct Bot: Sendable {
         }
         guard let plan = bestPlan(fund) else { return nil }
         if allOut { return (plan.type, plan.count) }
-        if improved, level == .hard, income >= 500 {
+        if level == .hard, income >= 500 {
             chest = min(chest, fund)
             // Big wave: when it gets creeps through and waiting does not get clearly more through per credit,
             // or when the chest holds two income rounds anyway.
