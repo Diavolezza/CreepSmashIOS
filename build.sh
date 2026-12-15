@@ -317,6 +317,8 @@ OSA
     scen_start() {
       for ((i = 0; i < $1; i++)); do
         xcrun simctl boot "${sims[$i]}" >/dev/null 2>&1
+        # Installing before the simulator has finished booting can fail silently.
+        xcrun simctl bootstatus "${sims[$i]}" -b >/dev/null 2>&1
         xcrun simctl uninstall "${sims[$i]}" $bundle >/dev/null 2>&1
         xcrun simctl install "${sims[$i]}" "$APP"
       done
