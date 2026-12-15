@@ -777,7 +777,7 @@ struct IncomeTimer: View {
         let soon = running && seconds <= 3
         // The last three seconds blink: gold disc with a dark number, alternating four times a second.
         TimelineView(.animation(minimumInterval: 0.05, paused: !soon)) { timeline in
-            let on = !soon || Int(timeline.date.timeIntervalSinceReferenceDate * 4) % 2 == 0
+            let on = !soon || Int(RenderClock.date(timeline.date).timeIntervalSinceReferenceDate * 4) % 2 == 0
             ZStack {
                 Circle().fill(soon && on ? Theme.gold : Color.black)
                 Circle().stroke(Color.gray.opacity(0.4), lineWidth: Theme.s(4))
