@@ -32,7 +32,7 @@ flowchart LR
 | Mitspieler | Ihre Befehle, über ihre eigene CreepSmash-App | Die eigenen Befehle |
 | Game Center | Angemeldeter Spieler, gefundene Gegner, Nachrichten der anderen, Stand der Erfolge | Spielanfragen, Nachrichten, Punkte, Erfolge |
 | App Store und TestFlight | Die App und ihre Updates | keine |
-| Dateien, AirDrop, Nachrichten, Mail | Empfangene Kartendateien (TestFlight-Versionen) | Geteilte Kartendateien; Netzwerkprotokoll (Testversionen) |
+| Dateien, AirDrop, Nachrichten, Mail | Empfangene Kartendateien | Geteilte Kartendateien; Netzwerkprotokoll (Testversionen) |
 | GitHub Pages | keine | keine. Der App-Store-Eintrag verlinkt auf die Supportseite und die Datenschutzerklärung |
 
 Das Original von 2008 hatte einen weiteren Partner: seinen eigenen Spielserver. Die Neuauflage hat keinen
@@ -63,7 +63,7 @@ flowchart LR
 | Spiel in der Nähe | Network-Framework: `NWListener`, `NWBrowser`, `NWConnection` (TCP), Bonjour-Dienst `_creepsmash._tcp` | Dieselbe `NetMessage` als JSON, jeweils mit einer 4-Byte-Länge davor. Nachrichten über 1 MB trennen die Verbindung. |
 | Suche in der Nähe | Bonjour-Dienstname und TXT-Eintrag | `CS<Protokoll>-Q-<id>` (schnelles Spiel), `CS<Protokoll>-C-<Code>` (Runde mit Code), `CS<Protokoll>-M-<Code>-<Spieler>` (Host-Übergabe). TXT: Name des Hosts, Karte, Plätze. |
 | Online-Prüfung | HTTPS-GET von `www.apple.com/library/test/success.html` | Nur in einer Game-Center-Runde, nachdem die Verbindung zum letzten Gegner abgerissen ist (siehe Abschnitt 6.4). |
-| Kartendateien | Uniform Type `de.wanner-it.creepsmash.map`, Endung `.creepmap` | Textformat, gelesen werden höchstens 64 KB. |
+| Kartendateien | Uniform Type `de.wanner-it.creepsmash.map`, Endung `.creepmap` | Textformat, gelesen werden höchstens 64 KB. In einer Runde reist derselbe Text in `LobbyInfo` und `MatchSetup` mit. |
 | Bestenlisten und Erfolge | GameKit | Schnellste Siege je Stärke und Gegnerzahl, 17 Erfolge. |
 
 ### Zuordnung fachlicher Partner zu Kanälen

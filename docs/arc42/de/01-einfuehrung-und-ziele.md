@@ -24,7 +24,7 @@ Die Neuauflage übernimmt Regeln und Werte des Java-Originals von 2008 (siehe
 | Später weiterspielen | Ein Spiel gegen den Computer lässt sich unterbrechen und fortsetzen, auch nachdem die App geschlossen wurde |
 | Rekorde | Statistik, schnellste Siege und Erfolge auf dem Gerät, gespiegelt in Bestenlisten und Erfolge von Game Center |
 | Auswertung nach dem Spiel | Bewertung der Abwehr jedes Spielers mit Begriffen aus Green IT (Abwehrquote, Auslastung, Abwehranteil) |
-| Eigene Karten (nur TestFlight) | Karteneditor, Testspiel, Teilen von Karten als Datei |
+| Eigene Karten | Karteneditor, Testspiel, Teilen von Karten als Datei, Spielen in Runden mit Code oder Einladung |
 | Zwei Sprachen | Englisch und Deutsch, umschaltbar auf dem Startbildschirm |
 
 ## 1.2 Qualitätsziele

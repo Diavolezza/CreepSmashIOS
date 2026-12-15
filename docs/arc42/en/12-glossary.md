@@ -21,7 +21,7 @@ contains the term used in the German version of this documentation.
 | Input delay | Eingabeverzögerung | Number of ticks between a tap and the tick in which the command takes effect. 4 to 8 ticks. |
 | Lobby | Warteraum | The waiting room before a network game: seats for people and computers. |
 | Lockstep | Lockstep | Network method in which all devices compute the same game and exchange only commands (ADR-2). |
-| Map | Karte | Path points and blocked cells. 14 built-in maps, plus own maps in TestFlight builds. |
+| Map | Karte | Path points and blocked cells. 14 built-in maps plus own maps. |
 | `Match` | `Match` | The protocol in the core for a running game. `LocalMatch` against the computer, `NetworkMatch` over the network. |
 | Party code | Party-Code | A code of Game Center activities (iOS 26) that friends enter to join a round. |
 | Postel's law | Postels Gesetz | "Be conservative in what you send, be liberal in what you accept." In CreepSmash: check every value from outside, never crash on it (section 8.3). |

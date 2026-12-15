@@ -137,7 +137,8 @@ von Game Center, aus gespeicherten Dateien und aus empfangenen Kartendateien.
 | Rundlaufmessung | Pings außerhalb eines plausiblen Uhrenbereichs werden nicht beantwortet. Rundläufe außerhalb von 0 bis 30 s werden verworfen. |
 | Werte von Game Center | Prozente und Punkte werden auf ihren Bereich begrenzt. |
 | Kartendateien | Gelesen werden höchstens 64 KB. Eine Karte muss jede Regel von `CustomMap` erfüllen (Weg am Rand, 20 bis 120 Felder, höchstens 4 Sprünge …). Eine defekte Datei im Speicher wird übersprungen und protokolliert. |
-| Gespeichertes Spiel | Simulationsversion und plausible Regeln werden geprüft. Das Nachspielen muss mit allen Eingaben aufgehen. |
+| Karte einer Runde | `MatchMap.resolve` prüft den Kartentext wie eine empfangene Datei. Der Text muss außerdem die angekündigte `u:`-ID ergeben. Sonst verlässt der Gast die Runde (`invalidMap`, `mapMismatch`). |
+| Gespeichertes Spiel |  Simulationsversion und plausible Regeln werden geprüft. Das Nachspielen muss mit allen Eingaben aufgehen. |
 
 Die Robustheitstests (`RobustnessTests.swift`) schicken fehlerhafte Werte durch diese Prüfungen.
 
@@ -211,8 +212,8 @@ Abwehrquote, Auslastung und Abwehranteil.
 | Nummer | Bedeutung | Beispiel |
 |---|---|---|
 | Major | 1 seit der Veröffentlichung im App Store | 1 |
-| Minor M | `NetMessage.protocolVersion` − 7. Ändert sich bei jeder Änderung, die das Netzwerkspiel mit älteren Versionen bricht. Geräte mit derselben Minor-Version spielen immer zusammen. | Protokoll 8 = 1.1 |
-| Patch P | Zählt die Commits innerhalb einer Minor-Version, beginnend bei 0 | 1.1.14 |
+| Minor M | `NetMessage.protocolVersion` − 7. Ändert sich bei jeder Änderung, die das Netzwerkspiel mit älteren Versionen bricht. Geräte mit derselben Minor-Version spielen immer zusammen. | Protokoll 9 = 1.2 |
+| Patch P | Zählt die Commits innerhalb einer Minor-Version, beginnend bei 0 | 1.2.3 |
 | Build B | Zählt alle Commits | 72 |
 
 `./build.sh commit` setzt alle vier Nummern und versieht den ersten Commit einer Minor-Version mit einem
@@ -294,3 +295,41 @@ Instanzen (`.shared`) im Code.
 
 Jedes Protokoll enthält nur, was seine Nutzer brauchen. `GameCenterRounds` bietet zum Beispiel das Melden
 eines Spiels, das Beenden einer Online-Runde und die Suche nach Spielern, aber nicht die Anmeldung.
+
+## 8.14 Schichten, Prinzipien und Muster
+
+Der Code folgt der Abhängigkeitsregel der Clean Architecture: Abhängigkeiten zeigen nur nach innen.
+
+| Schicht | Inhalt | Darf nutzen |
+|---|---|---|
+| Domäne | `CreepSmashCore`: `Game`, Regeln, Bots, Lockstep, Karten | Foundation, CryptoKit |
+| Anwendung | `Match`, `LocalMatch`, `NetworkMatch`, Warteraum | Domäne |
+| Adapter | `CreepSmashMapArt`, Views, `GameController`, GameKit, Bonjour, Speicher | alles weiter innen |
+| Zusammenbau | `AppServices.live` | alles |
+
+Vereinfachung: Domäne und Anwendung liegen in einem Paket. Ports des Kerns, umgesetzt von der App:
+`Transport`, `CloudKeyValueStore`. Ports innerhalb der App: `RecordKeeping`, `GameCenterRounds`, `GameSounds`.
+
+| Prinzip oder Muster | Wo |
+|---|---|
+| Single Responsibility | Ein Änderungsgrund je Datei: `NetMessages`, `Lobby`, `NetworkMatch+Pause` …, `GameHUD`, `Scorekeeper` (11.3) |
+| Interface Segregation | Kleine Dienst-Protokolle statt ganzer Klassen (8.13) |
+| Dependency Inversion | Der Kern definiert `Transport`, die App setzt es um (ADR-4, ADR-5) |
+| Composition Root, Dependency Injection | `AppServices.live`, Initialisierer, SwiftUI-Environment (ADR-11) |
+| Command | `Command` mit Ausführungstick: Lockstep, gespeicherte Spiele, Wiederholungen (ADR-2, ADR-9) |
+| Zustandsautomat | Pause, Host-Übergabe (8.4), `Matchmaker` |
+| Strategy | `TargetStrategy` der Türme, Spielstile der Bots |
+| Ereignisse | `Game.step()` sammelt `GameEvent`s in `game.events` für Ton und Effekte. Der Kern kennt keine Oberfläche. |
+| Observer | `@Observable`-Modelle (`GameController`, `OnlineRound`, `GameCenter` …), Views zeichnen bei Änderung neu |
+| Werttypen, reine Funktionen | `GameHUD`, `LaunchScenario`, Übergänge von `Pause.Phase`: ohne Gerät testbar |
+| Golden Master | `ReferenceGames.json`, `MessageFormat.json` (8.9) |
+
+CUPID-Eigenschaften:
+
+| Eigenschaft | Wo |
+|---|---|
+| Composable | Kern ohne App nutzbar (Tests, Erweiterungen) |
+| Unix-Philosophie | Kleine Typen mit einer Aufgabe, zum Beispiel `RoundTripMeter`, `ConnectionCheck` |
+| Predictable | Deterministische Simulation, Prüfsummen, Referenzspiele |
+| Idiomatic | Swift-Werttypen, SwiftUI, Observation, Swift-Paket |
+| Domain-based | Namen aus dem Spiel: `Creep`, `Tower`, `PlayerBoard`, `sendMode` |

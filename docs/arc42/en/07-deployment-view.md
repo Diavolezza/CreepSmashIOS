@@ -79,6 +79,6 @@ flowchart TB
 
 | Variant | Built by | Differences |
 |---|---|---|
-| Debug | Xcode, `./build.sh` | Map workshop on. `build.sh` sets `SWIFT_OPTIMIZATION_LEVEL=-O`, so that saved games replay quickly. |
-| TestFlight | `release.sh`, optionally with `NETLOG=1` | Map workshop on (detected by the sandbox receipt). With `NETLOG=1` the network log is compiled in. A `NETLOG` build is never submitted for App Store review. |
-| App Store | `release.sh` | Map workshop off. No network log. |
+| Debug | Xcode, `./build.sh` | `build.sh` sets `SWIFT_OPTIMIZATION_LEVEL=-O`, so that saved games replay quickly. |
+| TestFlight | `release.sh`, optionally with `NETLOG=1` | With `NETLOG=1` the network log is compiled in. A `NETLOG` build is never submitted for App Store review. |
+| App Store | `release.sh` | No network log. |

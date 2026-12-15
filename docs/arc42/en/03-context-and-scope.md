@@ -32,7 +32,7 @@ flowchart LR
 | Other players | Their commands, through their own CreepSmash app | The own commands |
 | Game Center | Signed-in player, found opponents, messages of the others, achievement values | Match requests, messages, scores, achievements |
 | App Store and TestFlight | The app and its updates | none |
-| Files, AirDrop, Messages, Mail | Received map files (TestFlight builds) | Shared map files; network log (test builds) |
+| Files, AirDrop, Messages, Mail | Received map files | Shared map files; network log (test builds) |
 | GitHub Pages | none | none. The App Store entry links to the support page and the privacy policy |
 
 The original from 2008 had one more partner: its own game server. The remake has none (see ADR-1 in
@@ -63,7 +63,7 @@ flowchart LR
 | Game nearby | Network framework: `NWListener`, `NWBrowser`, `NWConnection` (TCP), Bonjour service `_creepsmash._tcp` | The same `NetMessage` as JSON, each with a 4-byte length in front. Messages larger than 1 MB drop the connection. |
 | Discovery nearby | Bonjour service name and TXT record | `CS<protocol>-Q-<id>` (quick game), `CS<protocol>-C-<code>` (round with a code), `CS<protocol>-M-<code>-<player>` (host handover). TXT: host name, map, seats. |
 | Online check | HTTPS GET of `www.apple.com/library/test/success.html` | Only in a Game Center round after the connection to the last opponent dropped (see section 6.4). |
-| Map files | Uniform Type `de.wanner-it.creepsmash.map`, extension `.creepmap` | Text format, at most 64 KB are read. |
+| Map files | Uniform Type `de.wanner-it.creepsmash.map`, extension `.creepmap` | Text format, at most 64 KB are read. In a round the same text travels in `LobbyInfo` and `MatchSetup`. |
 | Leaderboards and achievements | GameKit | Fastest wins per difficulty and number of opponents, 17 achievements. |
 
 ### Mapping of business partners to channels

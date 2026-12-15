@@ -18,7 +18,7 @@ Spalte Englisch steht der Begriff, den die englische Dokumentation und der Code 
 | Gast | guest | Ein Gerät in einer Runde, das nicht Host ist. Es ist nur mit dem Host verbunden. |
 | Host | host | Das Gerät, das eine Runde eröffnet (Gastgeber). Es leitet die Bündel der Gäste weiter und regelt Pause und Aufgabe. Zu Beginn Spieler 0. |
 | Host-Übergabe | handover | Übergabe der Host-Rolle an ein anderes Gerät, wenn der Host weg ist (ADR-7). |
-| Karte | map | Wegpunkte und gesperrte Felder. 14 eingebaute Karten, dazu eigene Karten in TestFlight-Versionen. |
+| Karte | map | Wegpunkte und gesperrte Felder. 14 eingebaute Karten und eigene Karten. |
 | Lockstep | lockstep | Netzwerkverfahren, bei dem alle Geräte dasselbe Spiel berechnen und nur Befehle austauschen (ADR-2). |
 | `Match` | `Match` | Das Protokoll im Kern für ein laufendes Spiel. `LocalMatch` gegen den Computer, `NetworkMatch` über das Netz. |
 | Party-Code | party code | Ein Code der Game-Center-Aktivitäten (iOS 26), mit dem Freunde einer Runde beitreten. |

@@ -136,6 +136,7 @@ saved files and received map files.
 | Round trip measurement | Pings outside a plausible clock range are not answered. Round trips outside 0 to 30 s are dropped. |
 | Game Center values | Percentages and scores are limited to their range. |
 | Map files | At most 64 KB are read. A map must pass every rule of `CustomMap` (path on the edge, 20 to 120 cells, at most 4 jumps …). A broken file in the store is skipped and logged. |
+| Map of a round | `MatchMap.resolve` checks the map text like a received file. The text must also give the announced `u:` ID. Otherwise the guest leaves the round (`invalidMap`, `mapMismatch`). |
 | Saved game | Simulation version and plausible rules are checked. The replay must end with all inputs used. |
 
 The robustness tests (`RobustnessTests.swift`) feed broken values into these checks.
@@ -205,8 +206,8 @@ utilization and defense share.
 | Number | Meaning | Example |
 |---|---|---|
 | Major | 1 since the App Store release | 1 |
-| Minor M | `NetMessage.protocolVersion` − 7. Changes with every change that breaks network play. Devices with the same minor version always play together. | Protocol 8 = 1.1 |
-| Patch P | Counts the commits within a minor version, starting at 0 | 1.1.14 |
+| Minor M | `NetMessage.protocolVersion` − 7. Changes with every change that breaks network play. Devices with the same minor version always play together. | Protocol 9 = 1.2 |
+| Patch P | Counts the commits within a minor version, starting at 0 | 1.2.3 |
 | Build B | Counts all commits | 72 |
 
 `./build.sh commit` sets all four numbers and tags the first commit of a minor version. Game Center
@@ -286,3 +287,41 @@ appear only there.
 
 Each protocol contains only what its consumers need. `GameCenterRounds`, for example, offers reporting a
 game, ending an online round and looking for players, but not the sign-in.
+
+## 8.14 Layers, principles and patterns
+
+The code follows the dependency rule of Clean Architecture: dependencies point inward only.
+
+| Layer | Contents | May use |
+|---|---|---|
+| Domain | `CreepSmashCore`: `Game`, rules, bots, lockstep, maps | Foundation, CryptoKit |
+| Application | `Match`, `LocalMatch`, `NetworkMatch`, lobby | Domain |
+| Adapters | `CreepSmashMapArt`, views, `GameController`, GameKit, Bonjour, stores | everything inside |
+| Composition | `AppServices.live` | everything |
+
+Simplification: domain and application share one package. Ports of the core, implemented by the app:
+`Transport`, `CloudKeyValueStore`. Ports inside the app: `RecordKeeping`, `GameCenterRounds`, `GameSounds`.
+
+| Principle or pattern | Where |
+|---|---|
+| Single responsibility | One reason to change per file: `NetMessages`, `Lobby`, `NetworkMatch+Pause` …, `GameHUD`, `Scorekeeper` (11.3) |
+| Interface segregation | Small service protocols instead of whole classes (8.13) |
+| Dependency inversion | Core defines `Transport`, app implements it (ADR-4, ADR-5) |
+| Composition root, dependency injection | `AppServices.live`, initializers, SwiftUI environment (ADR-11) |
+| Command | `Command` with execution tick: lockstep, saved games, replays (ADR-2, ADR-9) |
+| State machine | Pause, host handover (8.4), `Matchmaker` |
+| Strategy | `TargetStrategy` of towers, playing styles of bots |
+| Events | `Game.step()` collects `GameEvent`s in `game.events` for sound and effects. The core knows no UI. |
+| Observer | `@Observable` models (`GameController`, `OnlineRound`, `GameCenter` …), views redraw on change |
+| Value types, pure functions | `GameHUD`, `LaunchScenario`, `Pause.Phase` transitions: testable without a device |
+| Golden master | `ReferenceGames.json`, `MessageFormat.json` (8.9) |
+
+CUPID properties:
+
+| Property | Where |
+|---|---|
+| Composable | Core usable without the app (tests, extensions) |
+| Unix philosophy | Small types with one task, for example `RoundTripMeter`, `ConnectionCheck` |
+| Predictable | Deterministic simulation, checksums, reference games |
+| Idiomatic | Swift value types, SwiftUI, Observation, Swift package |
+| Domain-based | Names from the game: `Creep`, `Tower`, `PlayerBoard`, `sendMode` |

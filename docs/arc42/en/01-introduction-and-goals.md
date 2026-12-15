@@ -23,7 +23,7 @@ The main functions are:
 | Continue later | A game against the computer can be interrupted and continued, also after the app was closed |
 | Records | Statistics, fastest wins and achievements on the device, mirrored to Game Center leaderboards and achievements |
 | Evaluation after the game | Each player's defense rated in Green IT terms (defense rate, utilization, defense share) |
-| Own maps (TestFlight only) | Map editor, test game, sharing maps as files |
+| Own maps | Map editor, test game, sharing maps as files, playing them in rounds with a code or invitation |
 | Two languages | English and German, switchable on the start screen |
 
 ## 1.2 Quality goals

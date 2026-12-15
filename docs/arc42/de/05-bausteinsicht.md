@@ -99,7 +99,7 @@ flowchart TB
     bot[Bot<br/>Computergegner]
     subgraph maps["Karten"]
         gm[GameMap, BuiltInMaps]
-                cm[CustomMap, MapFile, MapEditor,<br/>MapTempo, CustomMapStore]
+        cm[CustomMap, MapFile, MapEditor,<br/>MapTempo, CustomMapStore]
     end
     saved[SavedGame]
     prog[Progress<br/>Statistik, Rekorde, Erfolge]
