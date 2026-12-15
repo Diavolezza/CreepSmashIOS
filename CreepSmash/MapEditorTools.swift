@@ -1,5 +1,6 @@
 import SwiftUI
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// Names and symbols of the editor tools.
 extension MapEditor.Tool {
