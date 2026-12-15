@@ -1,6 +1,7 @@
 import UIKit
 import QuickLookThumbnailing
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// The icon of a map file in Files: the map itself. Files that are no readable map keep the system icon.
 final class ThumbnailProvider: QLThumbnailProvider {

@@ -111,8 +111,8 @@ struct FinishedOverlay: View {
                 Text(L("Without \(rematch.without.joined(separator: ", ")) (left)"))
                     .font(Theme.mono(12)).foregroundStyle(.gray)
             }
-            if !rematch.possible {
-                Text(L("The others have left.")).font(Theme.mono(12)).foregroundStyle(.gray)
+            if let note = rematch.unavailableNote {
+                Text(note).font(Theme.mono(12)).foregroundStyle(.gray)
             } else if mine {
                 Text(L("Waiting for the others …")).font(Theme.mono(12)).foregroundStyle(Theme.text)
             } else if let other = rematch.votes.sorted().first {

@@ -2,9 +2,26 @@ import XCTest
 import CoreGraphics
 import ImageIO
 @testable import CreepSmashCore
+@testable import CreepSmashMapArt
 
 /// Pictures of own maps.
 final class MapRendererTests: XCTestCase {
+    /// The sample map of `CustomMapTests`.
+    private func sampleMap(name: String = "Annas Wiese") -> CustomMap {
+        var path: [GridPoint] = []
+        for (row, y) in [1, 4, 7, 10, 13].enumerated() {
+            let xs = row % 2 == 0 ? Array(0...12) : Array((0...12).reversed())
+            if row > 0 {   // connect to the previous row along the end column
+                let x = xs[0]
+                path.append(GridPoint(x: x, y: y - 2))
+                path.append(GridPoint(x: x, y: y - 1))
+            }
+            path += xs.map { GridPoint(x: $0, y: y) }
+        }
+        return CustomMap(name: name, world: .space, path: path, blocked: [GridPoint(x: 15, y: 15), GridPoint(x: 14, y: 0)],
+                         decorations: [GridPoint(x: 5, y: 2): 1, GridPoint(x: 9, y: 5): 3])
+    }
+
     func testSameMapGivesTheSamePicture() throws {
         let map = CustomMap(copying: .wurmloch, world: .space)
         let a = try XCTUnwrap(MapRenderer.render(map, size: 240))
@@ -31,7 +48,7 @@ final class MapRendererTests: XCTestCase {
     }
 
     func testStartAndFinishOnlyInTheEditorPicture() throws {
-        let map = CustomMapTests.sampleMap()
+        let map = sampleMap()
         let plain = try XCTUnwrap(MapRenderer.render(map, size: 240))
         let marked = try XCTUnwrap(MapRenderer.render(map, size: 240, startAndFinish: true))
         XCTAssertNotEqual(MapRenderer.pngData(plain), MapRenderer.pngData(marked))
@@ -54,8 +71,8 @@ final class MapRendererTests: XCTestCase {
     }
 
     func testSizesAndBrokenMapsDoNotCrash() {
-        XCTAssertNil(MapRenderer.render(CustomMapTests.sampleMap(), size: 0))
-        XCTAssertNil(MapRenderer.render(CustomMapTests.sampleMap(), size: 100_000))
+        XCTAssertNil(MapRenderer.render(sampleMap(), size: 0))
+        XCTAssertNil(MapRenderer.render(sampleMap(), size: 100_000))
         XCTAssertNotNil(MapRenderer.render(CustomMap(name: "", path: []), size: 64))
         XCTAssertNotNil(MapRenderer.render(CustomMap(name: "x", path: [GridPoint(x: -999, y: 999), GridPoint(x: 999, y: -999)],
                                                      decorations: [GridPoint(x: 500, y: 2): 2]), size: 64))

@@ -1,6 +1,7 @@
 import SwiftUI
 import QuartzCore
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// A board (16 × 16 cells). The player's own board is interactive; the opponent's is only a preview.
 struct BoardView: View {

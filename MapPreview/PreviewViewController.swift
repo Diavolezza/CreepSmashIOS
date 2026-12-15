@@ -1,6 +1,7 @@
 import UIKit
 import QuickLook
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// Quick Look preview of a map file (`.creepmap`): the map as in the lists (no start and finish marks),
 /// its name, world and path length, and how to take it over. Anything that is not a readable map gets a

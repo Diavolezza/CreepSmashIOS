@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// Sharing own maps as files (`<name>.creepmap`) and receiving them (AirDrop, Messages, Mail, Files).
 /// Only with `Features.customMaps`; where it is off (App Store builds) opened files are ignored.
