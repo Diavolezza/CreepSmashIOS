@@ -17,14 +17,14 @@ final class GameCenter: NSObject {
         || ProcessInfo.processInfo.arguments.contains("-gameCenter")
 
     /// Signed in to Game Center: online games, leaderboards and achievements are available.
-    internal(set) var isAuthenticated = false
+    private(set) var isAuthenticated = false
     /// The player's Game Center name while signed in; it is then the player's name everywhere in the app.
     var playerName: String? {
         isAuthenticated ? GKLocalPlayer.local.displayName : nil
     }
     /// Progress of every app achievement as Game Center knows it (all devices of the player), by app
     /// achievement id; the records show the larger of this and the device's own value.
-    internal(set) var achievementValues: [String: Int] = [:]
+    var achievementValues: [String: Int] = [:]
     /// A game against the computer asked for from outside (an activity in the Games app or a challenge):
     /// the menu opens the setup page with it and then sets it back to nil.
     var requestedSetup: RequestedSetup?
@@ -64,7 +64,7 @@ final class GameCenter: NSObject {
 
     /// Why the last `loadBoard` brought nothing (shown instead of the leaderboard).
     enum BoardProblem { case unreachable, missing }
-    internal(set) var boardProblem: BoardProblem?
+    var boardProblem: BoardProblem?
 
     // MARK: Online games
 
