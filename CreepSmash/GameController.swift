@@ -101,7 +101,8 @@ final class GameController {
         set { online?.onRematch = newValue }
     }
     /// The others still play (online, the own player is out): watching is possible.
-    var canWatch: Bool { isOnline && !game.isFinished && game.players[me].isDead }
+    /// Out, but the others still play: watch them – only while this device is still connected to the round.
+    var canWatch: Bool { isOnline && rematch.connected && !game.isFinished && game.players[me].isDead }
 
     // The books of the game as the views read them.
     /// The own map of a test game from the map workshop (nil: a normal game).
