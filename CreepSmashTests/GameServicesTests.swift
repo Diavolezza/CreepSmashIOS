@@ -11,6 +11,9 @@ final class GameServicesTests: XCTestCase {
         controller.runsByItself = false
         controller.autopilot = Bot(player: match.localPlayer, level: .hard, map: .blue)
         controller.fastForward(ticks: 60_000)
+        // Fast-forwarding skips the frame loop, which records a finished game: do its step here.
+        controller.scorekeeper.recordIfFinished(game: controller.game, me: controller.me,
+                                                match: controller.match, opponentName: "Computer")
         return controller
     }
 
