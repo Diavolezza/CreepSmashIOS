@@ -1,6 +1,7 @@
 import UIKit
 import os
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// The player's own maps and the maps from friends (files in Application Support), and their pictures
 /// (drawn once, then kept in Caches).

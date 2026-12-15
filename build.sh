@@ -185,7 +185,9 @@ OSA
   fi
   echo "▸ testing the game core"
   # Optimized (release) build of the core with @testable: replays and reference games run 13 times faster.
-  (cd CreepSmashCore && swift test -c release -Xswiftc -enable-testing 2>&1 | grep -E "error|failed|Executed .* tests" | tail -3)
+  # One result line per test bundle (core, map pictures), plus every error and failure.
+  (cd CreepSmashCore && swift test -c release -Xswiftc -enable-testing 2>&1 |
+    awk '/error|failed/ { print } /\.xctest. (passed|failed)/ { bundle = $3; next } bundle && /Executed/ { print "  " bundle ": " $0; bundle = "" }')
   normalize_strings
   echo "▸ building the app for the simulator"
   # Debug (launch arguments, feature switches) but optimized: a command-line setting also reaches the

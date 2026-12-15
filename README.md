@@ -10,7 +10,7 @@ Blog post on how this remake was built with AI and where the limits were: [Rebui
 
 | Folder | Contents |
 |---|---|
-| `CreepSmashCore/` | Game core as a Swift package without UI: rules, values, deterministic simulation, network lockstep, computer opponent, tests |
+| `CreepSmashCore/` | Swift package without UI. `CreepSmashCore`: rules, values, deterministic simulation, network lockstep, computer opponent; `CreepSmashMapArt`: pictures of own maps (Core Graphics), used by the app and its Quick Look extensions; tests for both |
 | `CreepSmash/` | iOS app (SwiftUI): menu, boards, controls, effects, sound, matchmaking |
 | `CreepSmash.xcodeproj` | Xcode project (Xcode 16 or later; files in `CreepSmash/` are picked up automatically) |
 | `Config/Info.plist` | Info.plist keys Xcode cannot generate (local network / Bonjour) |
