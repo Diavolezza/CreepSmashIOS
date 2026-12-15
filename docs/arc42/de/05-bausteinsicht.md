@@ -55,12 +55,12 @@ beiden Bibliotheken importiert SwiftUI, GameKit oder das Network-Framework.
 
 | Baustein | Verantwortung | Schnittstellen | Ort |
 |---|---|---|---|
-| CreepSmashCore | Spielregeln und Werte, deterministische Simulation aller Spielfelder, Computergegner, Lockstep-Protokoll, Warteraum, Host-Übergabe, Karten und Karteneditor, gespeicherte Spiele, Statistik und Erfolge. 27 Quelldateien, etwa 6.400 Zeilen, 194 Tests. | Bietet `Match`, `Game`, `CustomMap`. Erwartet `Transport` und `CloudKeyValueStore`. | `CreepSmashCore/Sources/CreepSmashCore/`, Tests in `CreepSmashCore/Tests/`. App-Tests in `CreepSmashTests/` und `CreepSmashUITests/`. |
+| CreepSmashCore | Spielregeln und Werte, deterministische Simulation aller Spielfelder, Computergegner, Lockstep-Protokoll, Warteraum, Host-Übergabe, Karten und Karteneditor, gespeicherte Spiele, Statistik und Erfolge. 27 Quelldateien, etwa 6.500 Zeilen, 207 Tests. | Bietet `Match`, `Game`, `CustomMap`. Erwartet `Transport` und `CloudKeyValueStore`. | `CreepSmashCore/Sources/CreepSmashCore/`, Tests in `CreepSmashCore/Tests/`. App-Tests in `CreepSmashTests/` und `CreepSmashUITests/`. |
 | CreepSmashMapArt | Zeichnet Kartenbilder mit Core Graphics für die Werkstatt, die Spielfelder eigener Karten und die Quick-Look-Erweiterungen. Die App hält die Bilder im Cache. | Bietet `MapRenderer`. Nutzt `CustomMap` aus dem Kern. | `CreepSmashCore/Sources/CreepSmashMapArt/`, 6 Tests |
 | Oberfläche | Startbildschirm, Spieleinstellungen, Mehrspieler-Seite, Spielbildschirm mit Spielfeldern und Bedienelementen, Ergebnis und Auswertung, Rekorde, Kartenwerkstatt und Editor, Optionen, Credits. | Eingaben des Spielers über Touch, Tastatur und Zeiger | `CreepSmash/*View.swift`, `GameScreen.swift`, `GameLayouts.swift`, `*Overlay*.swift`, `BoardView.swift`, `ControlPanel.swift` |
 | Spielsteuerung | Führt ein Spiel im Takt der Anzeige aus, macht aus Tipps Befehle, sammelt Ereignisse für Effekte und Ton, bereitet die angezeigten Werte (HUD) auf, speichert Spiele. | Nutzt `Match` | `CreepSmash/GameController.swift`, `GameHUD.swift`, `OnlineRound.swift`, `ConnectionMonitor.swift`, `Scorekeeper.swift`, `Effects.swift` |
 | Spielersuche | Findet andere Spieler in der Nähe (Bonjour) oder über Game Center und führt den Warteraum bis zum Spielstart. | GameKit, Network-Framework. Liefert die `Transport`-Implementierungen. | `CreepSmash/Matchmaker.swift`, `Nearby.swift`, `GameCenter*.swift`, `GameCenterSession.swift` |
-| Gerätedienste | Dauerhafte Rekorde (`ProgressStore`), gespeichertes Spiel (`SavedGameStore`), eigene Karten und ihr Austausch (`CustomMapLibrary`, `MapSharing`), Ton und Musik (`SoundManager`), Sprache (`AppLanguage`), Prüfung nach einem Verbindungsabbruch (`ConnectionCheck`), Netzwerkprotokoll für Testversionen (`NetLog`), Schalter für unfertige Funktionen (`Features`). | `UserDefaults`, Dateien, Teilen-Dialog, `NWPathMonitor`, HTTPS | `CreepSmash/*Store.swift`, `CustomMapLibrary.swift`, `MapSharing.swift`, `SoundManager.swift`, `AppLanguage.swift`, `ConnectionCheck.swift`, `NetLog.swift`, `Features.swift` |
+| Gerätedienste | Dauerhafte Rekorde (`ProgressStore`), gespeichertes Spiel (`SavedGameStore`), eigene Karten und ihr Austausch (`CustomMapLibrary`, `MapSharing`), Ton und Musik (`SoundManager`), Sprache (`AppLanguage`), Prüfung nach einem Verbindungsabbruch (`ConnectionCheck`), Netzwerkprotokoll für Testversionen (`NetLog`), Schalter für unfertige Funktionen (`Features`). | `UserDefaults`, Dateien, Teilen-Dialog, `NWPathMonitor`, HTTPS | `CreepSmash/*Store.swift`, `CustomMapLibrary.swift`, `MapSharing.swift`, `SoundManager.swift`, `AppLanguage.swift`, `ConnectionCheck.swift`, `NetLog.swift`, `Features.swift`, `Services.swift` |
 | App-Erweiterungen | `MapPreview` zeigt eine `.creepmap`-Datei in Quick Look. `MapThumbnail` zeichnet ihr Symbol in der Dateien-App. | Quick-Look-Erweiterungspunkte von iOS. Nutzen `MapRenderer` und `CustomMap`. | `MapPreview/`, `MapThumbnail/` |
 | tools/ | Erzeugt die 14 Karten, die Sprites der Türme und Creeps, die Soundeffekte, die Musik, das Logo und das App-Icon. Enthält die Skripte für Energiemessungen sowie die Einrichtung von App Store und Game Center. | Schreibt in `CreepSmash/Assets.xcassets`, `CreepSmash/Sounds/` und `BuiltInMaps.swift`. App Store Connect API. | `tools/`, `build.sh` |
 
@@ -141,17 +141,21 @@ Begründung: Views zeigen Zustand an und geben Eingaben weiter. Selbst speichern
 Anzeigeeinstellungen, etwa den zuletzt gezeigten Reiter. `CreepSmashApp` erzeugt das `Match`,
 `GameController` führt es aus. Die Spielersuche ist vom Spielbildschirm getrennt, weil sie mit dem
 Spielstart endet. GameKit, Netz, Spieldaten und Ton haben je einen eigenen Typ. Die Views bleiben davon
-frei.
+frei. `AppServices.live` in `Services.swift` ist die Composition Root: Nur dort stehen die gemeinsamen
+Instanzen (`.shared`) im Code. Views lesen die Dienste aus dem SwiftUI-Environment.
+`GameController`, `Scorekeeper`, `OnlineRound` und `Matchmaker` bekommen sie über ihre Initialisierer als
+kleine Protokolle (`RecordKeeping`, `GameCenterRounds`, `GameSounds`). Tests können so eigene übergeben.
 
 
 ```mermaid
 flowchart TB
     root[CreepSmashApp, RootView]
-    menu[MenuView, SetupView]
-    mp[MultiplayerView, OnlineView]
-        gs[GameScreen, GameLayouts, Overlays,<br/>BoardView, ControlPanel, GroupViews]
-    rep[GameReportView, HallOfFameView]
-    ws[MapWorkshopView, MapEditorView]
+        menu[MenuView, SetupView,<br/>MapCard, RulesView]
+        mp[MultiplayerView, MatchmakingStatus,<br/>OnlineView]
+    gs[GameScreen, GameLayouts, Overlays,<br/>BoardView, ControlPanel, GroupViews]
+        rep[GameReportView, GameReportCharts,<br/>HallOfFameView]
+        ws[MapWorkshopView, MapEditorView,<br/>MapEditorSidePanel, MapEditorTools]
+    svcs[AppServices]
 
         gctl[GameController, GameHUD]
     round[OnlineRound, ConnectionMonitor]
@@ -164,7 +168,12 @@ flowchart TB
     stores[ProgressStore, SavedGameStore,<br/>CustomMapLibrary]
     sound[SoundManager]
 
+        root --> svcs
+    svcs -. "Environment" .-> gcs
+    svcs -. "Environment" .-> stores
+    svcs -. "Environment" .-> sound
     root --> menu
+
     root --> mp
     root --> gs
     root --> rep
@@ -185,6 +194,7 @@ flowchart TB
 
 | Baustein | Verantwortung |
 |---|---|
+| `AppServices` | Erzeugt die Dienste einmal (Game Center, Rekorde, Ton, Musik, Weg zur Werkstatt, Karteneingang) und gibt sie an Views und Modelle weiter. Abschnitt 8.13. |
 | `GameController`, `GameHUD` | Besitzt das `Match`. Bei jeder Bildwiederholung rechnet er so viele Ticks, wie fällig sind (höchstens 5 pro Bild), merkt sich Positionen für die Interpolation, gibt Ereignisse an Effekte und Ton weiter und speichert alle 30 s Spielzeit. `GameHUD` enthält die Werte für Kopfzeile und Bedienfeld und ändert sich höchstens einmal pro Tick. |
 | `OnlineRound`, `ConnectionMonitor` | Die Online-Seite eines Spiels: Zustand und Ereignisse des `NetworkMatch`, gemeinsame Pause, Host-Übergabe, Revanche und die Texte bei Verbindungsproblemen. `ConnectionMonitor` meldet, auf wen das Spiel wartet und ob die Verbindung langsam ist. |
 | `Scorekeeper` | Statistik während des Spiels und das gespeicherte Spiel für „Später weiterspielen“. Am Ende eines Spiels speichert er Rekorde, Erfolge und Einträge in den Bestenlisten. |

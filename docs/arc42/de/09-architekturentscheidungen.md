@@ -16,6 +16,7 @@ prägen.
 | [ADR-8](#adr-8-nach-einem-verbindungsabbruch-gewinnt-das-gerät-das-online-ist) | Nach einem Verbindungsabbruch gewinnt das Gerät, das online ist | angenommen | 2026-11-09 |
 | [ADR-9](#adr-9-gespeicherte-spiele-enthalten-eingaben-keinen-zustand) | Gespeicherte Spiele enthalten Eingaben, keinen Zustand | angenommen | 2026-10-09 |
 | [ADR-10](#adr-10-alle-assets-neu-unter-der-mit-lizenz) | Alle Assets neu, unter der MIT-Lizenz | angenommen | 2026-10-07 |
+| [ADR-11](#adr-11-dienste-über-eine-composition-root) | Dienste über eine Composition Root | angenommen | 2026-12-15 |
 
 ---
 
@@ -117,7 +118,7 @@ Xcode-Framework-Target: dieselbe Trennung, aber auch dann laufen die Tests nur �
 
 **Konsequenzen.**
 
-- (+) `swift test` führt 200 Tests in wenigen Sekunden auf dem Mac aus. Netzwerkspiele mehrerer Geräte
+- (+) `swift test` führt 213 Tests in wenigen Sekunden auf dem Mac aus. Netzwerkspiele mehrerer Geräte
   laufen in einem einzigen Test mit Verbindungen im Speicher.
 - (+) Die Karten-Erweiterungen `MapPreview` und `MapThumbnail` verwenden das Lesen und Zeichnen der Karten
   mit.
@@ -264,3 +265,25 @@ zu prüfen.
 - (+) Jedes Asset lässt sich neu erzeugen und durch Ändern eines Skripts anpassen.
 - (−) Das Aussehen weicht vom Original ab. Die Bedeutung der Farben (Turmstufe, Creeps, die sich nicht
   verlangsamen lassen) ist geblieben, damit Spieler des Originals die Einheiten wiedererkennen.
+
+## ADR-11: Dienste über eine Composition Root
+
+Status: angenommen, 2026-12-15
+
+**Kontext.** Game Center, Rekorde, Ton und der Karteneingang gibt es einmal pro App. Bis Dezember 2026
+griffen Views und Modelle über `.shared` darauf zu, wo immer sie sie brauchten. Tests der Spielauswertung
+liefen nicht ohne das echte Game Center und den echten Rekord des Geräts.
+
+**Entscheidung.** `AppServices.live` erzeugt die Dienste. Nur dort steht `.shared` im Code.
+Views lesen sie aus dem SwiftUI-Environment. Modelle bekommen sie über ihre Initialisierer als kleine
+Protokolle (`RecordKeeping`, `GameCenterRounds`, `GameSounds`). Einzelheiten in Abschnitt 8.13.
+
+**Alternativen.** Die Singletons behalten: am wenigsten Code, aber keine Tests der Modelle ohne
+Nebenwirkungen. Ein Framework für Dependency Injection: mehr, als eine App mit sechs Diensten braucht.
+Dazu käme eine weitere Abhängigkeit.
+
+**Konsequenzen.**
+
+- (+) `GameController`, `Scorekeeper`, `OnlineRound` und `Matchmaker` lassen sich mit `TestServices` testen.
+- (+) Welches Modell welchen Dienst nutzt, steht in seinem Initialisierer.
+- (−) Ein neuer Dienst braucht einen Eintrag in `AppServices` und für Views in `.services(_:)`.
