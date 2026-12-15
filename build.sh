@@ -12,6 +12,8 @@
 #          ./build.sh push    push again after a failed push
 #          ./build.sh script  run the one-off script build/script.sh
 #          ./build.sh about   set the GitHub description from build/about.txt (needs gh)
+#          ./build.sh uitest  app tests (screen snapshots, UI flows) on an iPhone and an iPad simulator;
+#                             "uitest record" records the snapshots anew, "uitest snapshots" skips the UI flows
 #          ./build.sh watch   waits for build requests from Claude (file build/request) and runs them;
 #                             stop with Ctrl-C
 set -uo pipefail
@@ -137,6 +139,41 @@ OSA
     find /Applications/Xcode.app -maxdepth 6 -name "Simulator*.app" -type d 2>/dev/null
     ls /Applications /Library/Developer 2>/dev/null | grep -i -E "xcode|simul|coresim"
     return 0
+  fi
+  if [ "$mode" = "uitest" ]; then
+    # Snapshot tests (CreepSmashTests) and UI flows (CreepSmashUITests) on two simulators of their own,
+    # created when missing: the snapshots depend on the device and its iOS version, so these stay fixed.
+    # Small and large iPhone run on the iPhone simulator, the iPad on the iPad simulator.
+    local runtime="com.apple.CoreSimulator.SimRuntime.iOS-${UITEST_IOS:-26-5}" sim id failed=0
+    local only=()
+    [[ "$extra" == *snapshots* ]] && only=(-only-testing:CreepSmashTests)
+    if [[ "$extra" == *record* ]]; then
+      export TEST_RUNNER_SNAPSHOT_RECORD=1
+      echo "▸ recording the snapshots anew"
+    fi
+    rm -rf build/snapshot-failures
+    for sim in "CreepSmash Test iPhone:iPhone-17-Pro-Max" "CreepSmash Test iPad:iPad-Pro-13-inch-M5-12GB"; do
+      local name="${sim%%:*}" type="com.apple.CoreSimulator.SimDeviceType.${sim##*:}"
+      id=$(xcrun simctl list devices | grep -F "$name (" | grep -oE '[0-9A-F-]{36}' | head -1)
+      if [ -z "$id" ]; then
+        id=$(xcrun simctl create "$name" "$type" "$runtime") || { echo "** could not create $name **"; return 1; }
+        echo "▸ created simulator $name"
+      fi
+      echo "▸ app tests on $name"
+      local result="build/uitest-${name##* }.xcresult"
+      rm -rf "$result"
+      xcodebuild -project CreepSmash.xcodeproj -scheme CreepSmash -configuration Debug \
+          -destination "id=$id" -derivedDataPath "$DERIVED" -resultBundlePath "$result" \
+          test SWIFT_OPTIMIZATION_LEVEL=-O ${only[@]+"${only[@]}"} 2>&1 \
+        | grep -E "error:|warning: .*CreepSmash(UI)?Tests/|Test [Cc]ase .*(passed|failed)|Executed [0-9]+ test|TEST (SUCCEEDED|FAILED)" \
+        | grep -vE "^Test Suite|\[Account\]"
+      [ "${PIPESTATUS[0]}" = 0 ] || failed=1
+    done
+    if [ -d build/snapshot-failures ]; then
+      echo "▸ snapshot differences (reference, actual, diff): $PWD/build/snapshot-failures"
+    fi
+    if [ "$failed" = 0 ]; then echo "✓ app tests passed"; else echo "** APP TESTS FAILED ** (results: build/uitest-*.xcresult)"; fi
+    return $failed
   fi
   if [ "$mode" = "info" ]; then
     xcrun simctl list runtimes
