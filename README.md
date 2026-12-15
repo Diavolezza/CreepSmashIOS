@@ -15,7 +15,7 @@ Blog post on how this remake was built with AI and where the limits were: [Rebui
 | `CreepSmash.xcodeproj` | Xcode project (Xcode 16 or later; files in `CreepSmash/` are picked up automatically) |
 | `Config/Info.plist` | Info.plist keys Xcode cannot generate (local network / Bonjour) |
 | `docs/SPEC.md` | Game rules and values from the original, deliberate deviations |
-| `docs/arc42/` | Architecture documentation following the arc42 template, diagrams in Mermaid |
+| `docs/arc42/` | Architecture documentation following the arc42 template, in English and German, diagrams in Mermaid |
 | `docs/energy.md` | Energy efficiency: what was measured, what was changed and what it brought (running record, rounds 1–4) |
 | `docs/appstore/` | App Store texts (English, German), privacy policy and support page (`web/`), Game Center identifiers |
 | `tools/` | Python scripts that generate the maps, the tower and creep sprites, the sound effects, the music, the logo and the app icon; App Store and Game Center setup (`appstore/`) |

@@ -1,10 +1,5 @@
 # 7 Deployment view
 
-> **arc42:** Describes the technical infrastructure used to execute your system, with infrastructure
-> elements like geographical locations, environments, computers, processors, channels and net topologies,
-> and the mapping of (software) building blocks to that infrastructure elements.
-> ([docs.arc42.org/section-7](https://docs.arc42.org/section-7/))
-
 ## 7.1 Infrastructure level 1
 
 CreepSmash has no infrastructure of its own. Everything runs on the players' devices or at Apple and

@@ -1,8 +1,5 @@
 # 3 Context and scope
 
-> **arc42:** Delimits your system from all its communication partners (neighboring systems and users).
-> It specifies the external interfaces. ([docs.arc42.org/section-3](https://docs.arc42.org/section-3/))
-
 ## 3.1 Business context
 
 ```mermaid
@@ -16,7 +13,6 @@ flowchart LR
     gc[Game Center]
     store[App Store and TestFlight]
     files[Files, AirDrop, Messages, Mail]
-    icloud[iCloud key-value store]
     pages[Support and privacy pages<br/>on GitHub Pages]
 
     player -- "taps, plays, invites" --> cs
@@ -25,7 +21,6 @@ flowchart LR
     cs <-- "sign-in, matchmaking, messages,<br/>leaderboards, achievements" --> gc
     store -- "app installation and updates" --> cs
     cs <-- "map files (.creepmap)" --> files
-    cs -. "own maps, not active yet" .-> icloud
     cs -- "network log<br/>(test builds only)" --> dev
     dev -- "builds" --> store
     player -. "help, privacy policy" .-> pages
@@ -38,7 +33,6 @@ flowchart LR
 | Game Center | Signed-in player, found opponents, messages of the others, achievement values | Match requests, messages, scores, achievements |
 | App Store and TestFlight | The app and its updates | none |
 | Files, AirDrop, Messages, Mail | Received map files (TestFlight builds) | Shared map files; network log (test builds) |
-| iCloud key-value store | Own maps from other devices of the player | Own maps. Switched off until the iCloud capability is set up |
 | GitHub Pages | none | none. The App Store entry links to the support page and the privacy policy |
 
 The original from 2008 had one more partner: its own game server. The remake has none (see ADR-1 in

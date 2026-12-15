@@ -1,8 +1,5 @@
 # 12 Glossary
 
-> **arc42:** The most important domain and technical terms that your stakeholders use when discussing the
-> system. ([docs.arc42.org/section-12](https://docs.arc42.org/section-12/))
-
 ## Game terms
 
 | Term | Definition |

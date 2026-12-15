@@ -1,8 +1,5 @@
 # 1 Introduction and goals
 
-> **arc42:** Describes the relevant requirements and the driving forces that software architects and the
-> development team must consider. ([docs.arc42.org/section-1](https://docs.arc42.org/section-1/))
-
 ## 1.1 Requirements overview
 
 CreepSmash is a multiplayer tower defense game for iPhone, iPad and Mac. Each player has a board of
@@ -15,7 +12,7 @@ owner of the board one life. Players spend credits in two ways:
 
 A player with no lives left is out. The last player still in the game wins.
 
-The remake follows the rules and values of the Java original from 2008 (see [`docs/SPEC.md`](../SPEC.md)).
+The remake follows the rules and values of the Java original from 2008 (see [`docs/SPEC.md`](../../SPEC.md)).
 The main functions are:
 
 | Function | Description |
@@ -50,6 +47,6 @@ Section 10 refines these goals into scenarios with measured values.
 | Players | A fast, fair game with friends or alone. No account of its own, no ads, no tracking. |
 | Developer and maintainer (one person, Prof. Dr.-Ing. Gerhard Wanner) | Little effort for operations. Changes that can be tested on simulators. Clear rules for versions that play together. |
 | Testers (friends and family with TestFlight builds) | A way to send a network log after a failed game. |
-| Students of software architecture and Green IT at HFT Stuttgart | A complete, small example of arc42, of lockstep networking and of energy measurement on a mobile device. |
+| Lecturers and students at HFT Stuttgart (software architecture, Green IT) | An example of network play without a server and of energy measurement on a mobile device, with code, measurements and decisions in one place. |
 | Authors of the original (ten students, 2008) | Credit in the app. None of their code, graphics or sounds is used. |
 | Apple (App Store review, Game Center) | Compliance with the App Store Review Guidelines and the privacy rules. |

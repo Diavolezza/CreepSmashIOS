@@ -1,10 +1,5 @@
 # 5 Building block view
 
-> **arc42:** The static decomposition of the system into building blocks (modules, components,
-> subsystems, classes, interfaces, packages, libraries, frameworks, layers, partitions, tiers, functions,
-> macros, operations, data structures, …) as well as their dependencies.
-> ([docs.arc42.org/section-5](https://docs.arc42.org/section-5/))
-
 ## 5.1 Whitebox overall system (level 1)
 
 ```mermaid

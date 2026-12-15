@@ -1,13 +1,10 @@
 # 11 Risks and technical debt
 
-> **arc42:** A list of identified technical risks or technical debts, ordered by priority.
-> ([docs.arc42.org/section-11](https://docs.arc42.org/section-11/))
-
 ## 11.1 Risks
 
 | No. | Risk | Probability / impact | Measure |
 |---|---|---|---|
-| R1 | Apple changes or removes Game Center functions that online play needs (`GKMatch`, `GKGameActivity`). | low / high | `Transport` keeps Game Center out of the core. Another transport could be added without changing lobby, game or handover. |
+| R1 | Apple changes or removes Game Center functions that online play needs (`GKMatch`, `GKGameActivity`). | low / high | Because of the `Transport` interface, the core does not depend on Game Center. Another transport could be added without changing lobby, game or handover. |
 | R2 | The network splits into two groups during a game of three or four people. Each group continues its own game. | low / medium | Known limit. The results of the two groups differ. There is no referee who could settle it (ADR-1). |
 | R3 | A player who loses the connection cannot rejoin. | medium / medium | Rejoining is planned but postponed because of the effort. A rejoining device would need the missing packets, as in a handover. |
 | R4 | Random opponents are rarely found, because Game Center only matches players who search at the same moment. | high / medium | Invitations and party codes work without luck. Free seats can be given to computers. |
@@ -26,5 +23,5 @@
 | D4 | There are no UI tests. | Layout errors on iPhone, iPad and Mac are only found by hand and by screenshots from `./build.sh shot`. | Snapshot tests for the main screens. |
 | D5 | Game Center cannot be tested in the simulator. | Every change to online play needs a test with two people on real devices. | Keep the Game Center code thin. Test everything behind `Transport` with in-memory transports. |
 | D6 | The core package uses `unsafeFlags(["-O"])` for debug builds. | The package cannot be used as a dependency by other packages. Debugging the core is harder. | Acceptable as long as only this app uses the core. |
-| D7 | Own maps (`customMaps`) and iCloud sync (`customMapCloudSync`) are behind feature switches. | Code paths that App Store users do not reach. | Release or remove after the TestFlight phase. |
-| D8 | The README still lists Game Center under "Open". | Outdated documentation. | Update the README. |
+| D7 | Own maps (`customMaps`) and iCloud sync (`customMapCloudSync`) are behind feature switches. Network games on own maps are not built yet. | Code paths that App Store users do not reach. | Release or remove after the TestFlight phase. Set up the iCloud capability. |
+| D8 | In the README, Game Center is still listed under "Open". | Outdated documentation. | Update the README. |

@@ -1,12 +1,9 @@
 # 8 Crosscutting concepts
 
-> **arc42:** Describes overall, principal regulations and solution ideas that are relevant in multiple
-> parts (= cross-cutting) of your system. ([docs.arc42.org/section-8](https://docs.arc42.org/section-8/))
-
 ## 8.1 Determinism
 
 Lockstep (ADR-2) only works if every device computes exactly the same game from the same inputs. The core
-follows these rules:
+is built on these rules:
 
 - The core computes with integers only. Positions are in milli-pixels (1 px = 1000). Distances use the integer square root
   `isqrt`. Angles for the display are computed in the app, never in the core.
@@ -71,7 +68,7 @@ A network game has no referee. The host settles everything that must be settled 
 ## 8.4 Energy efficiency
 
 Energy is measured on a real iPhone with the Instruments Power Profiler and Time Profiler
-(`tools/energy/`). All results are in [`docs/energy.md`](../energy.md). The concept has four parts:
+(`tools/energy/`). All results are in [`docs/energy.md`](../../energy.md). The concept has four parts:
 
 1. Measure before changing. The largest saving in round 1 came from a place nobody expected: the
    labels of 22 buttons were localized again 20 times a second. Only the Time Profiler showed it.
@@ -81,10 +78,10 @@ Energy is measured on a real iPhone with the Instruments Power Profiler and Time
    second. The game clock drops to an idle rate during a pause. In Low Power Mode the boards draw at 30
    frames per second.
 4. Game feel comes before energy. Sending a bundle only every 2 or 4 ticks saved up to 61 % of the Wi-Fi
-   bytes. But the game stalled for a moment in more than half of all seconds. The app sends a bundle every
-   tick (ADR-6).
+   bytes. But with a bundle every 4 ticks the game stalled for a moment in more than half of all seconds.
+   With every 2 ticks it still stalled now and then. The app sends a bundle every tick (ADR-6).
 
-The game also uses the topic: the evaluation after a game rates each player's defense with defense rate,
+The evaluation after a game takes up the topic. It rates each player's defense with defense rate,
 utilization and defense share.
 
 ## 8.5 Localization

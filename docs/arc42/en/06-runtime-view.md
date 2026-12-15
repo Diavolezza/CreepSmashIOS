@@ -1,8 +1,5 @@
 # 6 Runtime view
 
-> **arc42:** Describes concrete behavior and interactions of the system's building blocks in form of
-> scenarios. ([docs.arc42.org/section-6](https://docs.arc42.org/section-6/))
-
 The scenarios were chosen because they show the decisions from section 9 at work: the game loop, the
 start of an online game, a lockstep tick with a host, two ways a connection can end and continuing a
 saved game.
