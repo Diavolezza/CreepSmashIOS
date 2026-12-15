@@ -89,10 +89,7 @@ final class Matchmaker {
     private static var launchRules: Rules {
         var rules = Rules.standard
         #if DEBUG
-        let args = ProcessInfo.processInfo.arguments
-        if let i = args.firstIndex(of: "-startLives"), i + 1 < args.count, let lives = Int(args[i + 1]) {
-            rules.startLives = lives
-        }
+        if let lives = LaunchScenario.current.startLives { rules.startLives = lives }
         #endif
         return rules
     }
