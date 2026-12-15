@@ -159,33 +159,44 @@ CreepSmash entstand 2008 in Java als Projekt von zehn Informatik-Studierenden an
 Keine Werbung, keine In-App-Käufe, kein Tracking. Auf Deutsch und Englisch.
 ```
 
-## What's new in version 1.1.14
+## What's new in version 1.2
 
 **What's new** (max. 4000)
 
 ```
-Stronger computers on Hard: they size their defense by the attacker, send big waves (double waves with more than two players) and attack a weakly defended player with everything they have.
+Your own maps: In the map workshop you draw paths, fast lanes, jumps and obstacles in six worlds. Before you share a map, you play it once against the computer.
 
-On the iPad in landscape with more than two players, the opponent you are watching is now as large as your own board.
+Play with friends: When you invite friends, share a code or play nearby, you can pick one of your own maps. The others get it with the round and keep it under "From friends". You can also send maps as a file, for example via AirDrop.
 
-Also new: a click sound for the buttons in the menus, and the pixel font no longer joins letters.
+Random opponents: The search now takes at most 30 seconds and shows the time left. If nobody is found, you can keep searching or play against the computer.
+
+Online games now use the same computer players as games on one device.
+
+Important: Version 1.2 only plays online with 1.2. Please ask your friends to update.
 ```
 
 **Neuerungen** (max. 4000)
 
 ```
-Stärkere Computer auf „Schwer“: Sie richten ihre Abwehr nach dem Angreifer aus, schicken große Wellen (bei mehr als zwei Spielern Doppelwellen) und greifen einen schwach verteidigten Spieler mit allem an, was sie haben.
+Eigene Karten: In der Kartenwerkstatt zeichnest du Bahnen, Schnellspuren, Sprünge und Hindernisse in sechs Welten. Vor dem Teilen spielst du jede Karte einmal gegen den Computer.
 
-Auf dem iPad im Querformat mit mehr als zwei Spielern ist der Gegner, den du gerade siehst, jetzt so groß wie dein eigenes Spielfeld.
+Mit Freunden spielen: Bei Einladung, Code oder in der Nähe wählst du eine eigene Karte. Die anderen bekommen sie mit der Runde und behalten sie unter „Von Freunden“. Karten lassen sich auch als Datei verschicken, etwa per AirDrop.
 
-Außerdem neu: ein Klickgeräusch für die Tasten in den Menüs, und die Pixelschrift verbindet keine Buchstaben mehr.
+Zufällige Gegner: Die Suche dauert jetzt höchstens 30 Sekunden und zeigt die Restzeit. Findet sie niemanden, kannst du weitersuchen oder gegen den Computer spielen.
+
+Online spielen jetzt dieselben Computer wie auf dem Gerät.
+
+Wichtig: Version 1.2 spielt online nur mit 1.2 zusammen. Bitte sagt euren Mitspielern, dass sie aktualisieren sollen.
 ```
 
 ## Notes for App Review
 
 ```
+0. New in 1.2: player-made maps
+Version 1.2 adds player-made maps. A map is only geometry on a 16x16 grid (path cells, fast lanes, jumps, obstacles from a fixed set) plus a name of at most 24 characters. There is no public gallery, no server and no accounts. Maps only reach other players who deliberately join a round (Game Center invitation or code, or local network) or open a .creepmap file someone sent them. Received maps can be deleted at any time. To see the feature: Main menu > Map workshop (fourth button at the top left) > New map.
+
 1. Screen recording
-A screen recording of the typical flow on an iPhone was attached to the reply for version 1.0 (Guideline 2.1). The app has no account registration, no login of its own, no user-generated content and no paid content.
+A screen recording of the typical flow on an iPhone was attached to the reply for version 1.0 (Guideline 2.1). The app has no account registration, no login of its own and no paid content; the only user-generated content are the maps described in 0.
 
 2. Purpose and target audience
 CreepSmash is a free strategy game (tower defense) for one to four players, for everyone who likes short strategic matches, from about 9 years. Each player defends a board with towers and sends "creeps" to the next player; every creep sent raises the player's income, so each decision weighs defense against growth. It can be played alone against one to three computer opponents, or with friends online through Game Center or on devices nearby. It is a new version of a game that ten students at HFT Stuttgart wrote in 2008 under my supervision. An evaluation after each game rates the defense in Green IT terms, which makes the game useful in teaching.
@@ -195,7 +206,7 @@ No account, login or sample files are needed. After launching:
 - "Vs computer": choose a map, 1 to 3 computer opponents and the difficulty, then "Start game". Tap a tower on the left and a free cell to build; tap a built tower to upgrade, sell or change its target; tap a creep on the right to send it. The pause button pauses; a game against the computer can be continued later.
 - Trophy button (top left): records with best times (worldwide and friends from Game Center when the player is signed in, otherwise the records on the device), statistics and achievements; "Evaluate the last game" shows the evaluation.
 - "?" button: how to play; "i" button: credits; gear: options (sound, music, and the name when not signed in to Game Center); flag: language (English or German).
-- "Multiplayer" > "Online" (new in 1.1; needs Game Center and a second device signed in with another Game Center account): "Invite friends" opens Apple's invitation screen, then the inviter chooses the map and taps "Start" in the waiting room; "Random opponents" finds 2 to 4 people, looks for more for 30 seconds and gives free seats to computers; "Share a code" (iOS 26) creates a Game Center party code that the others enter under "Share a code". After the game, "Rematch" starts the next round with the same people; a player who is out can tap "Watch". Without Game Center the page explains how to sign in.
+- "Multiplayer" > "Online" (new in 1.1; needs Game Center and a second device signed in with another Game Center account): "Invite friends" opens Apple's invitation screen, then the inviter chooses the map and taps "Start" in the waiting room; "Random opponents" searches for 30 seconds; with at least one other person found the round starts and computers take the free seats, with nobody found the player can search again or play against the computer; "Share a code" (iOS 26) creates a Game Center party code that the others enter under "Share a code". After the game, "Rematch" starts the next round with the same people; a player who is out can tap "Watch". Without Game Center the page explains how to sign in.
 - "Multiplayer" > "Nearby": games for 2 to 4 people on the local network (needs a second device with the app): one device taps "Open a round" > "Open", the other selects the round in the list > "Join", then the first taps "Start". "Quick game for two" pairs two devices that both tap it. The app asks for permission to use the local network the first time.
 
 4. External services
