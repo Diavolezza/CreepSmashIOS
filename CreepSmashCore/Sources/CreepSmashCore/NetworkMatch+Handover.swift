@@ -31,6 +31,41 @@ extension NetworkMatch {
         var guests: [Int: (transport: Transport, resync: NetResync)] = [:]
         /// New host: connected, not reported yet.
         var pending: [ObjectIdentifier: Transport] = [:]
+
+        // The roles of a handover as a state machine: the first candidate is the new host, every other
+        // device a guest of it. A guest that cannot reach it (or gets no answer in time) drops it and
+        // takes the role for the next candidate; with no candidate left the handover has failed.
+        // The new host finishes when every other candidate has reported or its waiting time is up.
+
+        /// This device's role: nil when no candidate is left.
+        func role(of localPlayer: Int) -> Handover? {
+            guard let first = candidates.first else { return nil }
+            return first == localPlayer ? .host : .guest(of: first)
+        }
+
+        /// The candidate cannot be reached: the next one is tried.
+        mutating func drop(_ candidate: Int) {
+            candidates.removeAll { $0 == candidate }
+        }
+
+        /// New host: every other candidate has reported.
+        func everyoneReported(besides localPlayer: Int) -> Bool {
+            Set(guests.keys) == Set(candidates.filter { $0 != localPlayer })
+        }
+
+        /// The time this role may take: waiting for the guests (host), reaching the new host or, once
+        /// connected, its answer (guest).
+        static func timeLimit(of role: Handover, connected: Bool) -> TimeInterval {
+            switch role {
+            case .host: NetworkMatch.handoverWaitTimeout
+            case .guest: connected ? NetworkMatch.handoverResumeTimeout : NetworkMatch.handoverConnectTimeout
+            }
+        }
+
+        /// The role has taken longer than its time limit.
+        func isOverTime(as role: Handover, at now: Date) -> Bool {
+            now.timeIntervalSince(since) >= Self.timeLimit(of: role, connected: link != nil)
+        }
     }
 
     /// Guest during a handover: the connection to the new host is established.
@@ -72,29 +107,24 @@ extension NetworkMatch {
         }
         m.since = clock()
         migration = m
-        guard let first = m.candidates.first else { return handoverFailed() }
-        let role: Handover = first == localPlayer ? .host : .guest(of: first)
+        guard let role = m.role(of: localPlayer) else { return handoverFailed() }
         handover = role
         onHandover?(role)
         if role == .host && m.candidates.count == 1 { finishHandover() }   // nobody else to wait for
     }
 
     func updateHandover(_ m: Migration) {
-        let waited = clock().timeIntervalSince(m.since)
-        switch handover {
-        case .host:
-            if waited >= Self.handoverWaitTimeout { finishHandover() }
-        case let .guest(host):
-            if waited >= (m.link == nil ? Self.handoverConnectTimeout : Self.handoverResumeTimeout) { handoverLost(host) }
-        case nil:
-            break
+        guard let role = handover, m.isOverTime(as: role, at: clock()) else { return }
+        switch role {
+        case .host: finishHandover()
+        case let .guest(host): handoverLost(host)
         }
     }
 
     /// Guest: the candidate cannot be reached (or did not answer): try the next one.
     private func handoverLost(_ candidate: Int) {
         guard migration != nil else { return }
-        migration?.candidates.removeAll { $0 == candidate }
+        migration?.drop(candidate)
         nextHandoverRole()
     }
 
@@ -127,7 +157,7 @@ extension NetworkMatch {
         transport.onClose = { [weak self] in self?.migration?.guests[player] = nil }
         m.guests[player] = (transport, resync)
         migration = m
-        if Set(m.guests.keys) == Set(m.candidates.filter { $0 != localPlayer }) { finishHandover() }
+        if m.everyoneReported(besides: localPlayer) { finishHandover() }
     }
 
     /// New host: everybody is there (or the time is up). Puts together the last packets of all devices
@@ -191,8 +221,7 @@ extension NetworkMatch {
             }
         }
         remoteHashes = [:]
-        let now = clock()
-        pause = Pause(player: host, since: now, resumesAt: now.addingTimeInterval(Self.resumeCountdown))
+        pause = Pause.handedOver(to: host, at: clock())
         handover = nil
         onHandover?(nil)
         for player in left { onEvent?(.playerLeft(player)) }

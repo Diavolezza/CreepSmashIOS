@@ -92,8 +92,7 @@ extension NetworkMatch {
         let now = clock()
         // Back from a pause that was too long (the app was in the background, the connection has dropped
         // meanwhile): it is not the others who have lost, but we.
-        if let current = pause, current.player == localPlayer, current.resumesAt == nil,
-           now.timeIntervalSince(current.since) >= Self.pauseLimit {
+        if let current = pause, current.player == localPlayer, current.isOverLimit(at: now) {
             return outForPause()
         }
         guard !game.isFinished else { return }
@@ -109,7 +108,7 @@ extension NetworkMatch {
         }
         // Only the host was left besides us and the computers.
         let hostPauseExpired = pause.map {
-            $0.player == host && $0.resumesAt == nil && now.timeIntervalSince($0.since) >= Self.pauseLimit - 5
+            $0.player == host && $0.isOverLimit(at: now, grace: -5)
         } ?? false
         // Lost without a goodbye: nobody wins. Otherwise the host gives up, the game goes on here.
         if !explicit && !hostPauseExpired && !game.players[host].isDead { return lostConnection() }
