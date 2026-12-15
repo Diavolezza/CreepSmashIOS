@@ -3,6 +3,7 @@ import CreepSmashCore
 
 /// End of a test game from the map workshop: the map is now marked as played (won or lost).
 struct TestFinishedOverlay: View {
+    @Environment(WorkshopRoute.self) private var workshopRoute
     let controller: GameController
     let won: Bool
     let onExit: () -> Void
@@ -26,7 +27,7 @@ struct TestFinishedOverlay: View {
                         .buttonStyle(MenuButtonStyle(minWidth: Theme.s(200), shrinks: false))
                 }
                 Button(L("To the map workshop")) {
-                    WorkshopRoute.shared.toListAfterTest = true
+                    workshopRoute.toListAfterTest = true
                     exit()
                 }
                 .buttonStyle(MenuButtonStyle(color: Theme.text, minWidth: Theme.s(200), shrinks: false))

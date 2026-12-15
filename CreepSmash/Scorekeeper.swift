@@ -20,10 +20,15 @@ final class Scorekeeper {
     /// Statistics of this game for the record; nil for games that do not count (demo with autopilot).
     @ObservationIgnored private var stats: GameStats?
     @ObservationIgnored private let playerName: String
+    @ObservationIgnored private let records: any RecordKeeping
+    @ObservationIgnored private let gameCenter: any GameCenterRounds
 
     /// - Parameter stats: statistics collected so far (a continued game); otherwise they start empty.
-    init(me: Int, playerName: String, mode: GameMode?, stats: GameStats? = nil) {
+    init(me: Int, playerName: String, mode: GameMode?, stats: GameStats? = nil,
+         records: any RecordKeeping, gameCenter: any GameCenterRounds) {
         self.playerName = playerName
+        self.records = records
+        self.gameCenter = gameCenter
         if let mode { self.stats = stats ?? GameStats(me: me, mode: mode) }
     }
 
@@ -65,8 +70,8 @@ final class Scorekeeper {
         self.summary = summary
         // Games on own maps count for nothing: no records, achievements or leaderboards.
         guard !game.map.isCustom else { return }
-        outcome = ProgressStore.shared.add(summary, playerName: playerName)
-        GameCenter.shared.report(summary, record: ProgressStore.shared.record)
+        outcome = records.add(summary, playerName: playerName)
+        gameCenter.report(summary, record: records.record)
     }
 
     /// Test builds: a finished game against the computer goes into the log as one line (setup and the

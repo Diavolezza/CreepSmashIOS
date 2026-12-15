@@ -18,7 +18,7 @@ struct CreepSmashApp: App {
             Self.styleBars(UINavigationBar.appearance(for: regular), UISegmentedControl.appearance(for: regular),
                            large: true)
         }
-        SoundManager.shared.prepareSession()
+        AppServices.live.sounds.prepareSession()
         MapThumbnails.preload()
         CustomMapLibrary.prepare()
         NetLog.log("app start")
@@ -47,6 +47,7 @@ struct CreepSmashApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .services(.live)
                 .preferredColorScheme(.dark)
                 .tint(Theme.green)
         }
@@ -55,7 +56,9 @@ struct CreepSmashApp: App {
 
 struct RootView: View {
     @State private var controller: GameController?
-    @State private var matchmaker = Matchmaker()
+    /// The composition root: all services come from here.
+    private let services = AppServices.live
+    @State private var matchmaker = Matchmaker(gameCenter: AppServices.live.gameCenter)
     @State private var showMultiplayer = false
     @State private var showRecords = false
     @State private var showReport = false
@@ -86,7 +89,7 @@ struct RootView: View {
         .background(Theme.background.ignoresSafeArea())
         // Background music only while the app is in front.
         .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .active { MusicPlayer.shared.update() } else if phase == .background { MusicPlayer.shared.stop() }
+            if phase == .active { services.music.update() } else if phase == .background { services.music.stop() }
         }
     }
 
@@ -98,7 +101,7 @@ struct RootView: View {
                            onExit: {
                                // From a test game back to the editor of that map.
                                if let map = controller.testMap {
-                                   let route = WorkshopRoute.shared
+                                   let route = services.workshopRoute
                                    route.reopenWithMap = route.toListAfterTest ? nil : map.id
                                    route.toListAfterTest = false
                                    // Straight back: the workshop covers the menu as it takes the game's place.
@@ -120,11 +123,11 @@ struct RootView: View {
         }
         .environment(\.locale, AppLanguage.current.locale)
         // Map files (own maps): checked at once, shown when no game is running.
-        .onOpenURL { url in MapInbox.shared.open(url) }
+        .onOpenURL { url in services.mapInbox.open(url) }
         // An opened file goes to the window that is there (iPad): no second window with a new menu.
         .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
-        .onChange(of: controller == nil, initial: true) { _, menu in MapInbox.shared.gameRunning = !menu }
-        .fullScreenCover(isPresented: $showRecords) { HallOfFameView() }
+        .onChange(of: controller == nil, initial: true) { _, menu in services.mapInbox.gameRunning = !menu }
+        .fullScreenCover(isPresented: $showRecords) { HallOfFameView(lastMode: services.records.record.lastGame?.mode) }
         // The workshop sits above menu and game alike, so going to a test game and back never shows the
         // start screen in between: the game starts under the workshop, then the workshop closes.
         .fullScreenCover(isPresented: $showWorkshop) {
@@ -134,37 +137,37 @@ struct RootView: View {
             }
         }
         .fullScreenCover(isPresented: $showReport) {
-            if let last = ProgressStore.shared.record.lastGame { GameReportView(summary: last, myName: displayName) }
+            if let last = services.records.record.lastGame { GameReportView(summary: last, myName: displayName) }
         }
         .onAppear {
             matchmaker.onMatch = { match, session in startOnline(match, gameCenter: session) }
             // A round found through Game Center: its lobby runs like one nearby.
-            GameCenter.shared.onMatch = { session in
+            services.gameCenter.onMatch = { session in
                 withoutSliding { showMultiplayer = true }
                 matchmaker.gameCenter(session, name: networkName)
             }
             // Game Center looks for players (random opponents, a code): the multiplayer page shows it.
-            GameCenter.shared.onSearching = { kind in
+            services.gameCenter.onSearching = { kind in
                 withoutSliding { showMultiplayer = true }
                 matchmaker.searchingOnline(kind)
             }
-            GameCenter.shared.onSearchFailed = { message in matchmaker.onlineFailed(message) }
+            services.gameCenter.onSearchFailed = { message in matchmaker.onlineFailed(message) }
             // onAppear fires again after a language switch; launch arguments count only once.
             guard !handledLaunchArguments else { return }
             handledLaunchArguments = true
-            GameCenter.shared.authenticate()
+            services.gameCenter.authenticate()
             handleLaunchArguments()
         }
     }
 
     private var displayName: String {
-        let name = PlayerName.current(typed: playerName)
+        let name = PlayerName.current(typed: playerName, gameCenterName: services.gameCenter.playerName)
         return name.isEmpty ? L("You") : name
     }
 
     /// Name sent to the other device (the Game Center name when signed in); empty without a name, it then
     /// shows "Opponent".
-    private var networkName: String { PlayerName.current(typed: playerName) }
+    private var networkName: String { PlayerName.current(typed: playerName, gameCenterName: services.gameCenter.playerName) }
 
     /// Continues the saved game: replays it in the background (a few seconds for a long game), then shows it paused.
     private func resumeGame() {
@@ -187,7 +190,7 @@ struct RootView: View {
             await MainActor.run {
                 resumeProgress = nil
                 guard let match else { SavedGameStore.clear(); return }
-                let controller = GameController(match: match, mode: mode, stats: collected)
+                let controller = GameController(match: match, mode: mode, stats: collected, services: services.game)
                 controller.isPaused = true
                 self.controller = controller
             }
@@ -224,7 +227,7 @@ struct RootView: View {
                                mapText: map.isCustom ? CustomMapLibrary.customMap(for: map).canonicalText : nil)
         // Demo games (autopilot) do not count for statistics and achievements.
         let mode: GameMode = count == 1 ? .computer(level) : .computerGroup(level, opponents: count)
-        let controller = GameController(match: match, mode: demo ? nil : mode)
+        let controller = GameController(match: match, mode: demo ? nil : mode, services: services.game)
         if demo {
             controller.autopilot = Bot(player: match.localPlayer, level: .normal, map: map)
             // "-demoFromStart": no fast-forward, the game starts at tick 0 (energy measurement, comparable to an online game).
@@ -255,7 +258,7 @@ struct RootView: View {
         let match = LocalMatch(map: map, playerName: displayName, opponents: [.normal],
                                opponentNames: ["Computer · " + Bot.Level.normal.label],
                                seed: UInt64.random(in: 1...UInt64.max), mapText: custom.canonicalText)
-        let controller = GameController(match: match, mode: .computer(.normal))
+        let controller = GameController(match: match, mode: .computer(.normal), services: services.game)
         controller.testMap = custom
         self.controller = controller
     }
@@ -267,7 +270,7 @@ struct RootView: View {
         let autopilot = launch.autopilot
         // Energy measurements: "-bundleTicks N" sends a bundle every N ticks instead of the default.
         if let n = launch.bundleTicks { match.bundleTicks = n }
-        let controller = GameController(match: match, mode: autopilot ? nil : .online)
+        let controller = GameController(match: match, mode: autopilot ? nil : .online, services: services.game)
         controller.gameCenter = gameCenter
         // Rematch: the new game replaces this one on the same connections.
         controller.onRematch = { next, session in startOnline(next, gameCenter: session) }
@@ -347,13 +350,13 @@ struct RootView: View {
         }
         #if DEBUG
         // A map file as if opened from Files or AirDrop (path in the app's container or on the Mac).
-        if let path = launch.openMapFile { MapInbox.shared.open(URL(fileURLWithPath: path)) }
+        if let path = launch.openMapFile { services.mapInbox.open(URL(fileURLWithPath: path)) }
         #endif
         // Screenshots of the records page: a few made-up games (simulator only).
-        if launch.sampleProgress { LaunchSamples.addMadeUpGames(playerName: displayName) }
+        if launch.sampleProgress { LaunchSamples.addMadeUpGames(playerName: displayName, to: services.records) }
         // Screenshots of the evaluation with a real course (takes some seconds).
         if launch.simulatedReport {
-            LaunchSamples.addSimulatedGame(map: GameMap.named(launch.mapID ?? "") ?? .rennbahn, playerName: displayName)
+            LaunchSamples.addSimulatedGame(map: GameMap.named(launch.mapID ?? "") ?? .rennbahn, playerName: displayName, to: services.records)
         }
         if let id = launch.mapID, GameMap.named(id) != nil { mapID = id }
         if launch.showRecords { showRecords = true }

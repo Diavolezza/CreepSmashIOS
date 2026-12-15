@@ -6,6 +6,7 @@ struct GameScreen: View {
     let onRestart: () -> Void
     let onExit: () -> Void
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(ProgressStore.self) private var records
     @State private var showOptions = false
     @State private var showReport = false
     @State private var showRecords = false
@@ -55,7 +56,7 @@ struct GameScreen: View {
         }
         .sheet(isPresented: $showOptions) { OptionsView() }
         // Records and evaluation fill the screen: over the game behind them they were hard to read.
-        .fullScreenCover(isPresented: $showRecords) { HallOfFameView(tab: .statistics) }
+        .fullScreenCover(isPresented: $showRecords) { HallOfFameView(tab: .statistics, lastMode: records.record.lastGame?.mode) }
         .fullScreenCover(isPresented: $showReport) {
             if let summary = controller.summary {
                 GameReportView(summary: summary, myName: controller.hud.myName)

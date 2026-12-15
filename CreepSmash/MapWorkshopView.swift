@@ -5,6 +5,8 @@ import CreepSmashMapArt
 /// "Map workshop": the player's own maps and the maps from friends; new maps, copies, the editor and
 /// test games start here. Only with `Features.customMaps`.
 struct MapWorkshopView: View {
+    @Environment(MapInbox.self) private var mapInbox
+    @Environment(WorkshopRoute.self) private var workshopRoute
     @Environment(\.dismiss) private var dismiss
     /// Starts a test game on a saved, valid own map (the workshop closes).
     let onTestGame: (CustomMap) -> Void
@@ -65,8 +67,8 @@ struct MapWorkshopView: View {
         .onAppear {
             reload()
             // Back from a test game: straight into the editor again.
-            if let id = WorkshopRoute.shared.reopenWithMap {
-                WorkshopRoute.shared.reopenWithMap = nil
+            if let id = workshopRoute.reopenWithMap {
+                workshopRoute.reopenWithMap = nil
                 if let entry = own.first(where: { $0.id == id }) { edit(entry.id, entry.map) }
             }
             #if DEBUG
@@ -76,14 +78,14 @@ struct MapWorkshopView: View {
             #endif
         }
         // A map taken over from a file: show the list of friends' maps.
-        .onChange(of: MapInbox.shared.taken) {
+        .onChange(of: mapInbox.taken) {
             reload()
             list = .friends
         }
         .fullScreenCover(item: $editing, onDismiss: {
             reload()
-            if let id = WorkshopRoute.shared.lastSaved {
-                WorkshopRoute.shared.lastSaved = nil
+            if let id = workshopRoute.lastSaved {
+                workshopRoute.lastSaved = nil
                 list = .own
                 scrollTarget = id
             }

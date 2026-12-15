@@ -6,6 +6,7 @@ import CreepSmashMapArt
 /// The map editor of the workshop: tools on the left, the board in the middle, world, obstacles, rules
 /// and information on the right. Drawn with `MapRenderer`, so the board looks as it will in the game.
 struct MapEditorView: View {
+    @Environment(WorkshopRoute.self) private var workshopRoute
     @Environment(\.dismiss) private var dismiss
     /// Starts a test game on the saved map.
     let onTestGame: (CustomMap) -> Void
@@ -166,7 +167,7 @@ struct MapEditorView: View {
             let id = try CustomMapLibrary.store.replace(savedID, with: editor.map)
             savedID = id
             savedText = editor.map.canonicalText
-            WorkshopRoute.shared.lastSaved = id
+            workshopRoute.lastSaved = id
             return true
         } catch {
             saveFailed = true

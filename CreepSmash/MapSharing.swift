@@ -46,6 +46,9 @@ enum MapSharing {
 final class MapInbox {
     static let shared = MapInbox()
 
+    /// The button clicks of the page that shows a received map (it is presented outside the root view).
+    @ObservationIgnored var soundEffects: SoundManager?
+
     enum Received {
         case map(CustomMap)
         /// The same map (same content) is in a list already.
@@ -94,6 +97,7 @@ final class MapInbox {
                 ReceivedMapView(received: received, onTake: { [weak self] map in self?.take(map) },
                                 onClose: { [weak self] in self?.close() })
                     .environment(\.locale, AppLanguage.current.locale)
+                    .environment(\.soundEffects, soundEffects)
                     .preferredColorScheme(.dark)
                     .tint(Theme.green))
             page.overrideUserInterfaceStyle = .dark

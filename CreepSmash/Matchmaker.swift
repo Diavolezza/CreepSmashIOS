@@ -56,12 +56,18 @@ final class Matchmaker {
     @ObservationIgnored private var hostLobby: HostLobby?
     @ObservationIgnored private var guestLobby: GuestLobby?
     @ObservationIgnored private var gameCenterSession: GameCenterSession?
+    /// Game Center: more players for a round, the end of a round, a search to stop.
+    @ObservationIgnored private let gameCenterRounds: any GameCenterRounds
     @ObservationIgnored private var code = ""
     @ObservationIgnored private var playerName = ""
     /// Kind of the Game Center round being set up (nil: nearby).
     @ObservationIgnored private var onlineKind: OnlineKind?
     /// Random opponents: when the host starts the round by itself.
     @ObservationIgnored private var startsAt: Date?
+
+    init(gameCenter: any GameCenterRounds) {
+        gameCenterRounds = gameCenter
+    }
 
     /// Characters that cannot be confused (no 0/O, 1/I).
     nonisolated static let codeAlphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
@@ -151,7 +157,7 @@ final class Matchmaker {
 
     /// Cancel by the player: also stops a Game Center search.
     func cancel() {
-        GameCenter.shared.endOnlineRound()
+        gameCenterRounds.endOnlineRound()
         reset()
     }
 
@@ -249,7 +255,7 @@ final class Matchmaker {
     }
 
     private func failed(_ message: String) {
-        GameCenter.shared.endOnlineRound()
+        gameCenterRounds.endOnlineRound()
         onlineKind = nil
         startsAt = nil
         gameCenterSession?.disconnect()
@@ -348,7 +354,7 @@ final class Matchmaker {
         case .random:
             // Game Center looks for more for a while; then the free seats get computers and the round starts.
             session.keepRound()
-            GameCenter.shared.addPlayers(to: session)
+            gameCenterRounds.addPlayers(to: session)
             let at = Date().addingTimeInterval(GameCenter.searchTime)
             startsAt = at
             Task { [weak self, weak lobby] in
@@ -358,7 +364,7 @@ final class Matchmaker {
             }
         case .party:
             session.keepRound()
-            GameCenter.shared.addPlayers(to: session)
+            gameCenterRounds.addPlayers(to: session)
         case .invite:
             break
         }
@@ -404,7 +410,7 @@ final class Matchmaker {
         let session = gameCenterSession
         gameCenterSession = nil
         // No more players are looked for; a code round's activity ends with the game.
-        if let session { GameCenter.shared.cancelSearch(session) }
+        if let session { gameCenterRounds.cancelSearch(session) }
         onlineKind = nil
         startsAt = nil
         nearby?.stop()

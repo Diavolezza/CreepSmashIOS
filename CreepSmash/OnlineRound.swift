@@ -77,7 +77,11 @@ final class OnlineRound {
     /// The pause came from the opponent.
     var pausedByOpponent: Bool { pause.map { !$0.byMe } ?? false }
 
-    init(network: NetworkMatch) {
+    /// Game Center, told when an online round ends.
+    @ObservationIgnored private let gameCenterRounds: any GameCenterRounds
+
+    init(network: NetworkMatch, gameCenter: any GameCenterRounds) {
+        gameCenterRounds = gameCenter
         self.network = network
         monitor = ConnectionMonitor(network: network)
         network.onStatusChange = { [weak self] status in
@@ -139,7 +143,7 @@ final class OnlineRound {
         // The goodbye (surrender, leave) must still go out: Game Center drops unsent data on disconnect.
         if let session = gameCenter {
             gameCenter = nil
-            GameCenter.shared.endOnlineRound()
+            gameCenterRounds.endOnlineRound()
             Task {
                 try? await Task.sleep(for: .seconds(2))
                 session.disconnect()
