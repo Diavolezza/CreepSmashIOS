@@ -7,6 +7,8 @@
 #          ./build.sh shot    start the app invisibly (with launch arguments), screenshot, quit
 #          ./build.sh duo     two simulators play each other (autopilot), screenshots
 #          ./build.sh quad    three or four simulators play one round (autopilot), screenshots
+#          ./build.sh scenario  online paths played through: rematch, pause, pause limit, lost connection,
+#                             a guest leaves (on simulators of its own; "scenario pause": only that one)
 #          ./build.sh mac     let Xcode build and start the iPad app on this Mac ("Designed for iPad", Apple silicon)
 #          ./build.sh commit  commit everything with the message in build/commit-msg.txt and push
 #          ./build.sh push    push again after a failed push
@@ -190,7 +192,7 @@ OSA
   # core package, so continuing a saved game stays fast.
   # "… netlog" (e.g. "duo netlog"): with the network log (NETLOG), copied to build/ after duo.
   local flags=()
-  [[ "$extra" == *netlog* ]] && flags=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) NETLOG')
+  [[ "$extra" == *netlog* || "$mode" = scenario ]] && flags=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) NETLOG')
   if ! xcodebuild -project CreepSmash.xcodeproj -scheme CreepSmash \
       -configuration Debug -destination 'generic/platform=iOS Simulator' \
       -derivedDataPath "$DERIVED" -quiet build SWIFT_OPTIMIZATION_LEVEL=-O ${flags[@]+"${flags[@]}"}; then
@@ -273,6 +275,141 @@ OSA
     xcrun simctl shutdown "$a" >/dev/null 2>&1 || true
     xcrun simctl shutdown "$b" >/dev/null 2>&1 || true
     echo "✓ duo finished, simulators shut down"
+    return 0
+  fi
+  if [ "$mode" = "scenario" ]; then
+    # Online paths played through automatically, on three simulators of their own ("CreepSmash Scenario
+    # 1…3", created on first use; no other simulator is started or shut down). Always with the network log.
+    # "scenario" plays all; single ones: "scenario rematch pause". Screenshots and network logs:
+    # build/scenario-<name>-<player>.png / …-netlog.txt; a short summary per device follows each scenario.
+    #   rematch   two devices, 3 lives: Bert does not play and loses, both ask for a rematch, a new round starts
+    #   pause     Bert pauses after 20 s and goes on after 8 s: pause panel, countdown, the game goes on
+    #   pauseout  three devices: Cleo pauses after 15 s and does not go on – after 2 minutes Cleo is out,
+    #             Anna and Bert play on
+    #   lost      two devices: Bert's app is terminated after 30 s – Anna sees the lost connection (nearby:
+    #             the round ends without a winner)
+    #   guestquit three devices: Cleo gives up after 30 s, Anna and Bert play on
+    local runtime="com.apple.CoreSimulator.SimRuntime.iOS-${UITEST_IOS:-26-5}"
+    local devtype="com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro"
+    local bundle=de.wanner-it.creepsmash.game names=(Anna Bert Cleo) sims=() i id code s list
+    list=$(echo ${extra//netlog/})
+    [ -n "$list" ] || list="rematch pause pauseout lost guestquit"
+    for i in 1 2 3; do
+      id=$(xcrun simctl list devices | grep -F "CreepSmash Scenario $i (" | grep -oE '[0-9A-F-]{36}' | head -1)
+      if [ -z "$id" ]; then
+        id=$(xcrun simctl create "CreepSmash Scenario $i" "$devtype" "$runtime") || { echo "** could not create a simulator **"; return 1; }
+        echo "▸ created simulator CreepSmash Scenario $i"
+      fi
+      sims+=("$id")
+    done
+    scen_log() { echo "$(xcrun simctl get_app_container "${sims[$1]}" $bundle data 2>/dev/null)/Documents/netlog.txt"; }
+    # Waits until the network log of device $1 contains $2, at most $3 seconds.
+    scen_wait() {
+      local t=0
+      while [ $t -lt "$3" ]; do grep -q -- "$2" "$(scen_log "$1")" 2>/dev/null && return 0; sleep 2; t=$((t + 2)); done
+      echo "  ✗ ${names[$1]}: \"$2\" not within $3 s"; return 1
+    }
+    scen_shot() {
+      xcrun simctl io "${sims[$2]}" screenshot "build/scenario-$1-${names[$2]}.png" >/dev/null 2>&1 \
+        && echo "  ✓ screenshot build/scenario-$1-${names[$2]}.png"
+    }
+    # Boots the first $1 simulators and installs the app afresh (empty network log, no records).
+    scen_start() {
+      for ((i = 0; i < $1; i++)); do
+        xcrun simctl boot "${sims[$i]}" >/dev/null 2>&1
+        xcrun simctl uninstall "${sims[$i]}" $bundle >/dev/null 2>&1
+        xcrun simctl install "${sims[$i]}" "$APP"
+      done
+      code=$(LC_ALL=C tr -dc 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' </dev/urandom | head -c5)
+    }
+    scen_launch() { local d=$1; shift; xcrun simctl launch "${sims[$d]}" $bundle -playerName "${names[$d]}" -musicEnabled NO "$@" >/dev/null; }
+    # Copies the network logs, ends the apps and prints per device: rounds, longest wait, desyncs, events.
+    scen_end() {
+      local f
+      # First all logs, then end the apps: otherwise the last ones log the end of the first ones.
+      for ((i = 0; i < $2; i++)); do
+        cp "$(scen_log $i)" "build/scenario-$1-${names[$i]}-netlog.txt" 2>/dev/null || : > "build/scenario-$1-${names[$i]}-netlog.txt"
+      done
+      for ((i = 0; i < $2; i++)); do xcrun simctl terminate "${sims[$i]}" $bundle >/dev/null 2>&1; done
+      for ((i = 0; i < $2; i++)); do
+        f="build/scenario-$1-${names[$i]}-netlog.txt"
+        echo "  ${names[$i]}: $(grep -c 'game start' "$f") round(s), last tick $(grep -oE '^.*tick [0-9]+ waited' "$f" | tail -1 | grep -oE 'tick [0-9]+' | grep -oE '[0-9]+'),"\
+" longest wait $(grep -oE 'waited [0-9]+' "$f" | awk '$2 > m { m = $2 } END { print m + 0 }') ms per second, desyncs $(grep -c 'desync' "$f")"
+        grep -E "game start|status|event|rematch|paused by|pause over|connection check|scenario:|net: " "$f" | sed -E 's/^/      /' | head -14
+      done
+    }
+    for s in $list; do
+      echo "▸ scenario $s"
+      case "$s" in
+        rematch)
+          scen_start 2
+          scen_launch 0 -host "$code" -startWhen 2 -startLives 3 -autopilot -rematch
+          sleep 3
+          scen_launch 1 -join "$code" -rematch
+          if scen_wait 1 "scenario: round over" 420; then
+            sleep 1; scen_shot rematch-end 0; scen_shot rematch-end 1
+            scen_wait 0 "rematch:" 60; scen_wait 1 "rematch:" 60
+            sleep 10
+            scen_shot rematch-new 0; scen_shot rematch-new 1
+          fi
+          scen_end rematch 2 ;;
+        pause)
+          scen_start 2
+          scen_launch 0 -host "$code" -startWhen 2 -autopilot
+          sleep 3
+          scen_launch 1 -join "$code" -autopilot -pauseAfter 20 -resumeAfter 8
+          if scen_wait 1 "game start" 60; then
+            scen_wait 0 "paused by" 40
+            sleep 1; scen_shot pause-paused 0; scen_shot pause-paused 1
+            # Bert goes on 8 s after the pause: then the countdown runs for three seconds on both devices.
+            sleep 5; scen_shot pause-countdown 0; scen_shot pause-countdown 1
+            scen_wait 0 "pause over" 20
+            sleep 10; scen_shot pause-after 0; scen_shot pause-after 1
+          fi
+          scen_end pause 2 ;;
+        pauseout)
+          scen_start 3
+          scen_launch 0 -host "$code" -startWhen 3 -autopilot
+          sleep 3; scen_launch 1 -join "$code" -autopilot
+          sleep 2; scen_launch 2 -join "$code" -autopilot -pauseAfter 15
+          if scen_wait 2 "game start" 60; then
+            sleep 30; scen_shot pauseout-paused 0; scen_shot pauseout-paused 2
+            scen_wait 0 "pauseExpired" 150
+            sleep 8; scen_shot pauseout-out 0; scen_shot pauseout-out 1; scen_shot pauseout-out 2
+            sleep 15; scen_shot pauseout-later 0
+          fi
+          scen_end pauseout 3 ;;
+        lost)
+          scen_start 2
+          scen_launch 0 -host "$code" -startWhen 2 -autopilot
+          sleep 3
+          scen_launch 1 -join "$code" -autopilot
+          if scen_wait 1 "game start" 60; then
+            sleep 30
+            xcrun simctl terminate "${sims[1]}" $bundle >/dev/null 2>&1 && echo "  ▸ Bert's app terminated"
+            sleep 3; scen_shot lost-3s 0
+            # Nearby rounds end without a winner; Game Center rounds first check whether the device is online.
+            scen_wait 0 "status connectionLost" 60
+            sleep 3; scen_shot lost-after 0
+          fi
+          scen_end lost 2 ;;
+        guestquit)
+          scen_start 3
+          scen_launch 0 -host "$code" -startWhen 3 -autopilot
+          sleep 3; scen_launch 1 -join "$code" -autopilot
+          sleep 2; scen_launch 2 -join "$code" -autopilot -quitAfter 30
+          if scen_wait 2 "game start" 60; then
+            sleep 40; scen_shot guestquit 0; scen_shot guestquit 1; scen_shot guestquit 2
+            sleep 15; scen_shot guestquit-later 0
+          fi
+          scen_end guestquit 3 ;;
+        *) echo "** unknown scenario $s **" ;;
+      esac
+    done
+    echo "▸ crash reports of the last 10 minutes:"
+    find ~/Library/Logs/DiagnosticReports -mmin -10 -type f -name "CreepSmash*" 2>/dev/null | sed 's|.*/||' | head
+    for id in "${sims[@]}"; do xcrun simctl shutdown "$id" >/dev/null 2>&1; done
+    echo "✓ scenarios finished, the scenario simulators shut down"
     return 0
   fi
   if [ "$mode" = "quad" ]; then
