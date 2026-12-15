@@ -11,6 +11,6 @@ let package = Package(
         // Optimized also in Debug builds: continuing a saved game replays it, which takes many times
         // longer without optimization (and the tests run faster).
         .target(name: "CreepSmashCore", swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]),
-        .testTarget(name: "CreepSmashCoreTests", dependencies: ["CreepSmashCore"])
+        .testTarget(name: "CreepSmashCoreTests", dependencies: ["CreepSmashCore"], exclude: ["ReferenceGames.json"])
     ]
 )
