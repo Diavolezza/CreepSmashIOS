@@ -22,6 +22,15 @@ final class OnlineRound {
         var votes: Set<Int> = []
         /// People who left the round: the rematch is without them.
         var without: [String] = []
+        /// This device still belongs to the round. False after its own pause ran out or its own connection
+        /// was dropped: the others may still play, but this device can neither watch nor ask for a rematch.
+        var connected = true
+
+        /// Why no rematch can be asked for (nil: it can).
+        var unavailableNote: String? {
+            if possible { return nil }
+            return connected ? L("The others have left.") : L("You are no longer connected.")
+        }
     }
 
     let network: NetworkMatch
@@ -142,6 +151,7 @@ final class OnlineRound {
 
     private func statusChanged(_ status: NetworkMatch.Status) {
         NetLog.log("status \(status) at tick \(game.tick)")
+        defer { refreshRematch() }
         switch status {
         case .running, .left:
             break
@@ -228,7 +238,7 @@ final class OnlineRound {
 
     func refreshRematch() {
         let now = Rematch(possible: network.canRematch, votes: network.rematchVotes,
-                          without: network.absentHumans.map(name))
+                          without: network.absentHumans.map(name), connected: network.status == .running)
         if now != rematch { rematch = now }
     }
 
