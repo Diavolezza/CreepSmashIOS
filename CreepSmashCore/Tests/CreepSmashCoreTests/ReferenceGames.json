@@ -1,0 +1,281 @@
+{
+  "local-asteroiden" : {
+    "checksums" : [
+      "236667e8a11189ba"
+    ],
+    "lastTick" : 1254,
+    "winner" : 2
+  },
+  "local-blue" : {
+    "checksums" : [
+      "bf93a83ca7ec0895",
+      "b9d55e1b89dc91f",
+      "19a1d69f79bd8c6",
+      "c656c71f3de52aef",
+      "64e6c35e9c0a5fb2",
+      "54cf4cde281c7325",
+      "4da5b6961922a9b8",
+      "e250c281420bd1dc",
+      "6fc57d3bbae5b232",
+      "e76b7b390d6cdd45",
+      "f9661da5a9b472cc",
+      "9bf5275a104a3cf3"
+    ],
+    "lastTick" : 12318,
+    "winner" : 3
+  },
+  "local-blue-duel" : {
+    "checksums" : [
+      "65b8d5d9411d63f8",
+      "8a0a51d511f8d0fb",
+      "e5e646135a8dc3b",
+      "449c297cf0e1f036",
+      "9b1aaf59338c93c",
+      "9dd68150da2643c5",
+      "22ceba767aad170",
+      "31ab3784a8b08d63",
+      "a544913f97e062a8",
+      "a8aeaa61b10d10c4",
+      "ff59d5614376d1ae",
+      "a514384a2f8fedf6"
+    ],
+    "lastTick" : 12999,
+    "winner" : 1
+  },
+  "local-canyon" : {
+    "checksums" : [
+      "8a079034cc01ccc"
+    ],
+    "lastTick" : 1255,
+    "winner" : 2
+  },
+  "local-kreuzung" : {
+    "checksums" : [
+      "e4405c451984664f",
+      "c83bb81439192d8",
+      "7c96b90de99b7d4f",
+      "2365635f2f2a2588",
+      "eacc46a363ce039f",
+      "a33822ef8b99fddb",
+      "5fd01911788765de",
+      "5fe0b4c2a293b7a1",
+      "8fbf0b8c0a4e8f6e",
+      "ee1717e2fc196cd5",
+      "77e0695d67d18ef8",
+      "61681cb6747d886"
+    ],
+    "lastTick" : 12403,
+    "winner" : 2
+  },
+  "local-mahlstrom" : {
+    "checksums" : [
+      "8de4fa4bbdca336c",
+      "b553d8e3738d7809",
+      "c4d5fa7e55c77817",
+      "4fb92b658603dccb",
+      "165b3cf3eeac8891",
+      "47f59edc27b029ca",
+      "a66d2cffe00543d",
+      "835c37d9f40a1ae4",
+      "f4f112555561e24a",
+      "125683bdd276f243",
+      "71ad13e52d026aef",
+      "32f6bc4a85381185"
+    ],
+    "lastTick" : 12906,
+    "winner" : 3
+  },
+  "local-neon" : {
+    "checksums" : [
+      "dc82932781aa077c",
+      "f8bce24486fbdf82",
+      "c93cb90ce0f3e9f8",
+      "de3a586010727125",
+      "c6380f93043f0a24",
+      "adc6161908036bc9",
+      "85ab553cdd2a8601",
+      "de5bc7d1dc9ffa46",
+      "97d2106dd4d097bf",
+      "eb9c4779ae73f0d9",
+      "c72287cecde736b4"
+    ],
+    "lastTick" : 11693,
+    "winner" : 3
+  },
+  "local-pendel" : {
+    "checksums" : [
+      "41846be36f992eda",
+      "2b82b41cef5a14c",
+      "818a78b6f17063bd",
+      "b9c2092572887ba0",
+      "9e51abaa436613ac",
+      "3f4b5af1e271c457",
+      "3b8e69c33c4e5a4a",
+      "63d408c1ed88f707",
+      "b345603048da4f71",
+      "f277c4a0a5334ec6",
+      "1109aba10d1824f",
+      "6c37728c1a3983d7"
+    ],
+    "lastTick" : 12394,
+    "winner" : 3
+  },
+  "local-platine" : {
+    "checksums" : [
+      "320b8dd426495f90",
+      "adf5136373b73e5b",
+      "fe2e3a02cfdd89fe",
+      "7bf6dca71d01dc97",
+      "82937b7fb3c26b38",
+      "b92db27ff8a4401b",
+      "6801f6ac0d81cf3a",
+      "4397d4fe9857562e",
+      "fcec17c7a9d61f07",
+      "5237a00eb75f41d3",
+      "70c0ad701a5d9c0e"
+    ],
+    "lastTick" : 11236,
+    "winner" : 3
+  },
+  "local-polarlicht" : {
+    "checksums" : [
+      "cfd318f0a43831c9",
+      "139ef4dd56332b88",
+      "7f41dfb111117e2e",
+      "933234735331378a",
+      "9ed5b51220783b3a",
+      "4000e6e62358c7ab",
+      "b1e7624fc61fcb58",
+      "6a3230524cef28ad",
+      "4cf9da256498b2ed",
+      "8bc2c34f523f816d",
+      "1055736b86122922"
+    ],
+    "lastTick" : 11914,
+    "winner" : 2
+  },
+  "local-rennbahn" : {
+    "checksums" : [
+      "6d861048566455b5",
+      "f3a7acc4304dd14a",
+      "506860e321d28bae",
+      "58f649068edb1421",
+      "f5b201b687a698a3",
+      "18b2810f54bd8bd6",
+      "173f702e5d12e46a",
+      "5d933802c757737f",
+      "9f0a5fdd9228618d",
+      "6ce307df52907ecc",
+      "75408954369456f6",
+      "4f6fc5d10a56d4ef"
+    ],
+    "lastTick" : 12200,
+    "winner" : 3
+  },
+  "local-spirale" : {
+    "checksums" : [
+      "b50d7cb91c3c4a86",
+      "b003af5d07f54ab3",
+      "42843efe2daeda40",
+      "870010873196c919",
+      "6e7ebfb2a4c02197",
+      "194800e18619b551",
+      "bb854046dd80008f"
+    ],
+    "lastTick" : 7972,
+    "winner" : 0
+  },
+  "local-stromschnellen" : {
+    "checksums" : [
+      "8bf643cfc968b303",
+      "c5ec388f1bc943f3",
+      "ebe80a87f5fdec56",
+      "8c80a4b0cb32bc7",
+      "97befe665974b2e4",
+      "85ebdc6b7a5ac667",
+      "23f98a87252a1495",
+      "2660a1ec79df74f6",
+      "1b70e9d6c1713505",
+      "cddaf021ee13bbf2",
+      "1b6a4cf9e726e3f9"
+    ],
+    "lastTick" : 11806,
+    "winner" : 3
+  },
+  "local-vulkan" : {
+    "checksums" : [
+      "fed851f9847b48e6",
+      "5549689135a30155",
+      "858200111102f0f2",
+      "94d395f65b230b76",
+      "694543cd8718cdee",
+      "104c5b74677ec6d6",
+      "6c1d17ad36e25359",
+      "d7da58ccb49889e5",
+      "57b236370b98c55d",
+      "dd40c3ff06a88193",
+      "da88959e7c82da73"
+    ],
+    "lastTick" : 11941,
+    "winner" : 0
+  },
+  "local-wurmloch" : {
+    "checksums" : [
+      "92a8dca196155a86",
+      "4f4bd987c886ef95"
+    ],
+    "lastTick" : 2278,
+    "winner" : 3
+  },
+  "net-2" : {
+    "checksums" : [
+      "a8cc8cf328edd8aa",
+      "ed90a6c2b3dfd5c0",
+      "42c56dadda278f8a",
+      "381acb825f86bfe5",
+      "27f418f0c2c7ef03",
+      "f81081b3b587cc86",
+      "1bb4112a3574d783",
+      "f001520d78f66737",
+      "22238034ee1ec258",
+      "d8c37d86fd11d502"
+    ],
+    "lastTick" : 10629,
+    "winner" : 0
+  },
+  "net-2+2" : {
+    "checksums" : [
+      "f29ea30798223247",
+      "8843f5a1dfd107eb",
+      "4edbdcb68dcac4c7",
+      "28a0a527f3e096e3",
+      "8819c898c6a9d8a3",
+      "ca97edfd2c98a056",
+      "c0f424b36f7318ba",
+      "561e4bfd42cfeb92",
+      "a441a56211af9540",
+      "9d21ab34e404c008",
+      "5bcee6c764ec6a6d"
+    ],
+    "lastTick" : 11784,
+    "winner" : 0
+  },
+  "net-4" : {
+    "checksums" : [
+      "b5053ac3551a1b46",
+      "f7213a9f81a052d",
+      "2d8234e9181c14b7",
+      "26d993b8bf18b09e",
+      "5917cfb9a23ffc55",
+      "26162cac27ad6501",
+      "929d661bbbcf36b5",
+      "959201a31746fc0b",
+      "1fbee754c6cf1d9a",
+      "666e50dea0a261d8",
+      "818afd060fcfa184",
+      "9a4803e03bbd13d6"
+    ],
+    "lastTick" : 12248,
+    "winner" : 3
+  }
+}

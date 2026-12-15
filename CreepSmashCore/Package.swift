@@ -8,9 +8,10 @@ let package = Package(
         .library(name: "CreepSmashCore", targets: ["CreepSmashCore"])
     ],
     targets: [
-        // Optimized also in Debug builds: continuing a saved game replays it, which takes many times
-        // longer without optimization (and the tests run faster).
-        .target(name: "CreepSmashCore", swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]),
-        .testTarget(name: "CreepSmashCoreTests", dependencies: ["CreepSmashCore"])
+        // Continuing a saved game replays it, which takes about 13 times longer without optimization.
+        // So build.sh tests with `-c release` and builds the app with SWIFT_OPTIMIZATION_LEVEL=-O
+        // (no unsafe flags here: they would keep other packages from depending on this one).
+        .target(name: "CreepSmashCore"),
+        .testTarget(name: "CreepSmashCoreTests", dependencies: ["CreepSmashCore"], exclude: ["ReferenceGames.json", "MessageFormat.json"])
     ]
 )

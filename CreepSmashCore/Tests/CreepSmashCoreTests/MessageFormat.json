@@ -1,0 +1,16 @@
+{
+  "desynced" : "{\"desynced\":{\"tick\":400}}",
+  "dropped" : "{\"dropped\":{\"player\":3}}",
+  "hello" : "{\"hello\":{\"name\":\"Anna\",\"protocolVersion\":8}}",
+  "inputs" : "{\"inputs\":{\"_0\":{\"h\":[{\"t\":20,\"v\":1234567890123}],\"t\":15,\"o\":{\"0\":123456},\"p\":1,\"i\":987654321,\"c\":[{\"tick\":10,\"sequence\":1,\"player\":1,\"command\":{\"buildTower\":{\"kind\":3,\"cell\":{\"x\":3,\"y\":7}}}},{\"tick\":10,\"sequence\":2,\"player\":1,\"command\":{\"upgradeTower\":{\"id\":4}}},{\"tick\":11,\"sequence\":3,\"player\":1,\"command\":{\"sellTower\":{\"id\":4}}},{\"tick\":12,\"sequence\":4,\"player\":1,\"command\":{\"setStrategy\":{\"locked\":true,\"strategy\":\"strongest\",\"towerId\":5}}},{\"tick\":13,\"sequence\":5,\"player\":1,\"command\":{\"sendCreeps\":{\"type\":1,\"count\":3}}},{\"tick\":14,\"sequence\":6,\"player\":1,\"command\":{\"setSendMode\":{\"_0\":\"random\"}}},{\"tick\":15,\"sequence\":9223372036854775807,\"player\":1,\"command\":{\"surrender\":{}}}]}}}",
+  "inputs-empty" : "{\"inputs\":{\"_0\":{\"t\":16,\"p\":2}}}",
+  "leave" : "{\"leave\":{}}",
+  "lobby" : "{\"lobby\":{\"_0\":{\"seats\":[{\"human\":{\"name\":\"Anna\"}},{\"open\":{}},{\"computer\":{\"_0\":\"hard\"}}],\"mapID\":\"canyon\",\"you\":1}}}",
+  "pause" : "{\"pause\":{\"on\":true,\"player\":2}}",
+  "pauseExpired" : "{\"pauseExpired\":{\"player\":2}}",
+  "reject" : "{\"reject\":{\"reason\":\"full\"}}",
+  "rematch" : "{\"rematch\":{\"player\":1}}",
+  "resume" : "{\"resume\":{\"packets\":[{\"tick\":30,\"commands\":[],\"player\":1}],\"ended\":[{\"tick\":31,\"player\":0}]}}",
+  "resync" : "{\"resync\":{\"_0\":{\"nextTick\":30,\"player\":2,\"packets\":[{\"player\":2,\"commands\":[{\"sequence\":1,\"command\":{\"buildTower\":{\"kind\":3,\"cell\":{\"y\":7,\"x\":3}}},\"tick\":10,\"player\":1},{\"sequence\":2,\"command\":{\"upgradeTower\":{\"id\":4}},\"tick\":10,\"player\":1}],\"tick\":29}]}}}",
+  "welcome" : "{\"welcome\":{\"_0\":{\"code\":\"ROUND\",\"seed\":42,\"names\":[\"Anna\",\"Bert\",\"CPU1\"],\"rules\":{\"actionTicks\":40,\"startTick\":100,\"waveSize\":20,\"incomeIntervalTicks\":160,\"waveSpacingTicks\":3,\"tickMilliseconds\":50,\"startCredits\":500,\"startLives\":20,\"startIncome\":200,\"inputDelayTicks\":4,\"sellRefundPercent\":75},\"computers\":[null,null,\"easy\"],\"mapID\":\"neon\"},\"player\":1}}"
+}
