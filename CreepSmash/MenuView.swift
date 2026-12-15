@@ -10,6 +10,8 @@ func withoutSliding(_ change: () -> Void) {
 }
 
 struct MenuView: View {
+    @Environment(ProgressStore.self) private var records
+    @Environment(GameCenter.self) private var gameCenter
     @Binding var level: Bot.Level
     @Binding var mapID: String
     @Binding var playerName: String
@@ -98,7 +100,7 @@ struct MenuView: View {
             .padding(.top, Theme.s(12))
             .padding(.trailing, Theme.s(20))
         }
-        .fullScreenCover(isPresented: $showRecords) { HallOfFameView() }
+        .fullScreenCover(isPresented: $showRecords) { HallOfFameView(lastMode: records.record.lastGame?.mode) }
         .sheet(isPresented: $showRules) { RulesView() }
         .fullScreenCover(isPresented: $showTour) { TourView() }
         .sheet(isPresented: $showCredits) { CreditsView() }
@@ -119,7 +121,7 @@ struct MenuView: View {
             openRequestedSetup()
         }
         // A game asked for from the Games app or a challenge (also one that came during a game: when it ends).
-        .onChange(of: GameCenter.shared.requestedSetup) { openRequestedSetup() }
+        .onChange(of: gameCenter.requestedSetup) { openRequestedSetup() }
         .overlay(alignment: .bottomTrailing) {
             // Store screenshots ("-hideVersion") would otherwise show an old version number.
             Text(ProcessInfo.processInfo.arguments.contains("-hideVersion") ? "" : "v" + AppVersion.text)
@@ -146,8 +148,8 @@ extension MenuView {
     /// Opens the setup page with the difficulty and number of opponents of an activity or a challenge;
     /// whatever else is open on top of the menu closes.
     private func openRequestedSetup() {
-        guard let request = GameCenter.shared.requestedSetup else { return }
-        GameCenter.shared.requestedSetup = nil
+        guard let request = gameCenter.requestedSetup else { return }
+        gameCenter.requestedSetup = nil
         if let requested = request.level { level = requested }
         if let requested = request.opponents { opponents = requested }
         let covered = showRecords || showRules || showCredits || showOptions || showMultiplayer

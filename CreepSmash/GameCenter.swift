@@ -13,6 +13,11 @@ import CreepSmashCore
 final class GameCenter: NSObject {
     static let shared = GameCenter()
 
+    /// The record on this device: what was reached before signing in is reported then.
+    @ObservationIgnored var records: (any RecordKeeping)?
+    /// Activities from the Games app (iOS 26 on).
+    @ObservationIgnored private var activityListener: NSObject?
+
     static let isEnabled = (Bundle.main.object(forInfoDictionaryKey: "CSGameCenter") as? Bool ?? false)
         || ProcessInfo.processInfo.arguments.contains("-gameCenter")
 
@@ -51,11 +56,16 @@ final class GameCenter: NSObject {
                 self.isAuthenticated = GKLocalPlayer.local.isAuthenticated
                 if self.isAuthenticated {
                     GKLocalPlayer.local.register(self)
-                    if #available(iOS 26.0, *) { GKLocalPlayer.local.register(GameActivityListener.shared) }
-                    let record = ProgressStore.shared.record
-                    self.submitBestTimes(record)
-                    // Catching up with what was reached before signing in: no banner for each of them.
-                    self.reportAchievements(record, banners: false)
+                    if #available(iOS 26.0, *) {
+                        let listener = self.activityListener ?? GameActivityListener(gameCenter: self)
+                        self.activityListener = listener
+                        GKLocalPlayer.local.register(listener as! GKLocalPlayerListener)
+                    }
+                    if let record = self.records?.record {
+                        self.submitBestTimes(record)
+                        // Catching up with what was reached before signing in: no banner for each of them.
+                        self.reportAchievements(record, banners: false)
+                    }
                     self.loadAchievementValues()
                 }
             }

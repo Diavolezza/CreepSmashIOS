@@ -3,6 +3,8 @@ import CreepSmashCore
 
 /// "Records": leaderboard against the computer, statistics and achievements.
 struct HallOfFameView: View {
+    @Environment(GameCenter.self) private var gameCenter
+    @Environment(ProgressStore.self) private var records
     @Environment(\.dismiss) private var dismiss
     // Launch argument "-recordsTab statistics|achievements" opens another tab (screenshots).
     @State private var tab: Tab
@@ -14,14 +16,15 @@ struct HallOfFameView: View {
     @State private var scope: GameCenter.BoardScope = .worldwide
     @State private var page: GameCenter.BoardPage?
     @State private var loading = false
-    private var record: PlayerRecord { ProgressStore.shared.record }
+    private var record: PlayerRecord { records.record }
 
     enum Tab: String, CaseIterable { case leaderboard, statistics, achievements }
 
-    init(tab: Tab? = nil) {
+    /// - Parameter lastMode: the kind of the last game; the leaderboard opens where it belongs.
+    init(tab: Tab? = nil, lastMode: GameMode?) {
         _tab = State(initialValue: tab ?? Tab(rawValue: UserDefaults.standard.string(forKey: "recordsTab") ?? "") ?? .leaderboard)
         // The leaderboard opens where the last game against the computer belongs.
-        switch ProgressStore.shared.record.lastGame?.mode {
+        switch lastMode {
         case let .computer(level)?: (_level, _opponents) = (State(initialValue: level), State(initialValue: 1))
         case let .computerGroup(level, opponents)?: (_level, _opponents) = (State(initialValue: level), State(initialValue: opponents))
         default: (_level, _opponents) = (State(initialValue: .normal), State(initialValue: 1))
@@ -32,8 +35,8 @@ struct HallOfFameView: View {
         VStack(spacing: 0) {
             PageHeader(L("Records"), onBack: { withoutSliding { dismiss() } }) {
                 // Game Center's own leaderboards and achievements, when signed in.
-                if GameCenter.shared.isAuthenticated {
-                    Button(L("Game Center")) { GameCenter.shared.showDashboard() }
+                if gameCenter.isAuthenticated {
+                    Button(L("Game Center")) { gameCenter.showDashboard() }
                         .font(Theme.mono(14)).foregroundStyle(Theme.green)
                 }
             }
@@ -83,7 +86,7 @@ struct HallOfFameView: View {
             .frame(maxWidth: Theme.s(360))
             // Signed in to Game Center: its leaderboard (all the player's devices, everyone or friends);
             // otherwise, or when Game Center cannot be reached, the best times of this device.
-            if GameCenter.shared.isAuthenticated {
+            if gameCenter.isAuthenticated {
                 Picker("", selection: $scope) {
                     Text(L("Worldwide")).tag(GameCenter.BoardScope.worldwide)
                     Text(L("Friends")).tag(GameCenter.BoardScope.friends)
@@ -95,7 +98,7 @@ struct HallOfFameView: View {
                 } else if let page {
                     gameCenterBoard(page)
                 } else {
-                    Text(GameCenter.shared.boardProblem == .missing
+                    Text(gameCenter.boardProblem == .missing
                          ? L("This leaderboard is not available in Game Center yet. Your best times on this device:")
                          : L("Game Center cannot be reached right now. Your best times on this device:"))
                         .font(Theme.mono(14)).foregroundStyle(.gray)
@@ -107,10 +110,10 @@ struct HallOfFameView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .task(id: BoardKey(level: level, opponents: opponents, scope: scope, signedIn: GameCenter.shared.isAuthenticated)) {
-            guard GameCenter.shared.isAuthenticated else { page = nil; return }
+        .task(id: BoardKey(level: level, opponents: opponents, scope: scope, signedIn: gameCenter.isAuthenticated)) {
+            guard gameCenter.isAuthenticated else { page = nil; return }
             loading = true
-            page = await GameCenter.shared.loadBoard(level: level, opponents: opponents, scope: scope)
+            page = await gameCenter.loadBoard(level: level, opponents: opponents, scope: scope)
             loading = false
         }
     }
@@ -218,7 +221,7 @@ struct HallOfFameView: View {
 
     /// Progress of an achievement: the larger of this device's and Game Center's (all the player's devices).
     private func value(_ achievement: Achievement) -> Int {
-        max(achievement.progress(in: record), GameCenter.shared.achievementValues[achievement.id] ?? 0)
+        max(achievement.progress(in: record), gameCenter.achievementValues[achievement.id] ?? 0)
     }
 
     private var achievements: some View {

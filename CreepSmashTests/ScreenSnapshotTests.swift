@@ -117,7 +117,7 @@ final class ScreenSnapshotTests: XCTestCase {
 
     private var menu: some View {
         MenuView(level: .constant(.normal), mapID: .constant(GameMap.blue.id), playerName: .constant("Tester"),
-                 showMultiplayer: .constant(false), matchmaker: Matchmaker(), onStart: {}, onResume: {},
+                 showMultiplayer: .constant(false), matchmaker: Matchmaker(gameCenter: TestServices()), onStart: {}, onResume: {},
                  showWorkshop: .constant(false))
     }
 
@@ -131,7 +131,7 @@ final class ScreenSnapshotTests: XCTestCase {
         let names = opponents.count == 1 ? ["Computer"] : opponents.indices.map { "CPU\($0 + 1)" }
         let match = LocalMatch(map: .blue, playerName: "Tester", opponents: opponents, opponentNames: names, seed: 7)
         let mode: GameMode = opponents.count == 1 ? .computer(opponents[0]) : .computerGroup(opponents[0], opponents: opponents.count)
-        let controller = GameController(match: match, mode: mode)
+        let controller = GameController(match: match, mode: mode, services: TestServices().game)
         controller.runsByItself = false
         controller.autopilot = Bot(player: match.localPlayer, level: pilot, map: .blue)
         controller.fastForward(ticks: ticks)

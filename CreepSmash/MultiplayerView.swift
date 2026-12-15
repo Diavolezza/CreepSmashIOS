@@ -5,6 +5,7 @@ import CreepSmashCore
 /// (local network): quick game for two, open a round for two to four (with a code), join a round from the
 /// list or with its code.
 struct MultiplayerView: View {
+    @Environment(GameCenter.self) private var gameCenter
     enum Tab { case online, nearby }
 
     let matchmaker: Matchmaker
@@ -15,13 +16,17 @@ struct MultiplayerView: View {
     /// The code is being typed: a small panel at the top with the field, above the keyboard.
     @State private var enteringCode = false
     /// Online or nearby; online first while signed in to Game Center.
-    @State private var tab: Tab = GameCenter.shared.isAuthenticated || Self.onlinePreview ? .online : .nearby
+    @State private var chosenTab: Tab?
+    private var tab: Tab {
+        get { chosenTab ?? (gameCenter.isAuthenticated || Self.onlinePreview ? .online : .nearby) }
+        nonmutating set { chosenTab = newValue }
+    }
     /// Screenshots in the Simulator (not signed in to Game Center there): "-onlinePreview" shows the online part.
     static var onlinePreview: Bool { ProcessInfo.processInfo.arguments.contains("-onlinePreview") }
     @FocusState private var codeFocused: Bool
 
     /// Without a name an empty one is sent; the other devices then show "Opponent" or "Player n".
-    private var name: String { PlayerName.current(typed: playerName) }
+    private var name: String { PlayerName.current(typed: playerName, gameCenterName: gameCenter.playerName) }
 
     var body: some View {
         ZStack {
@@ -35,7 +40,7 @@ struct MultiplayerView: View {
                 }
                 tabs
                 if tab == .online {
-                    if GameCenter.shared.isAuthenticated || Self.onlinePreview {
+                    if gameCenter.isAuthenticated || Self.onlinePreview {
                         OnlinePanels(matchmaker: matchmaker, mapID: $mapID, name: name,
                                      enterCode: startCodeEntry, code: code)
                     } else {
@@ -58,6 +63,7 @@ struct MultiplayerView: View {
             }
         }
         .onAppear {
+            if chosenTab == nil { chosenTab = tab }      // fixed from now on, as when the page opened
             if GameMap.named(mapID) == nil { mapID = GameMap.all[0].id }
             matchmaker.listGames()
             // Screenshots: "-enterCode" opens the code entry, "-sampleRounds" fills the list with made-up rounds,
@@ -295,7 +301,7 @@ struct MultiplayerView: View {
         guard codeComplete else { return }
         endCodeEntry()
         if tab == .online {
-            GameCenter.shared.joinPartyCode(code)
+            gameCenter.joinPartyCode(code)
         } else {
             matchmaker.join(code: code, name: name)
         }

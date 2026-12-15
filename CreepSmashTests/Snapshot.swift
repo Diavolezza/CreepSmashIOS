@@ -68,6 +68,7 @@ enum Snapshot {
             }
             .background(Theme.background.ignoresSafeArea())
             .environment(\.locale, AppLanguage.current.locale)
+            .services(.live)
             .transaction { $0.disablesAnimations = true }
             .preferredColorScheme(.dark)
             .tint(Theme.green)

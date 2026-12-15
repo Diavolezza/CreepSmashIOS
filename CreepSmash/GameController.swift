@@ -27,6 +27,7 @@ final class GameController {
     let online: OnlineRound?
     /// Statistics, saved game and record of this game.
     let scorekeeper: Scorekeeper
+    @ObservationIgnored private let sounds: any GameSounds
     @ObservationIgnored private var link: DisplayLinkProxy?
     @ObservationIgnored private var lastTimestamp: CFTimeInterval?
     /// Time elapsed since the last tick, for interpolating creep movement.
@@ -117,12 +118,13 @@ final class GameController {
     var summary: GameSummary? { scorekeeper.summary }
 
     /// - Parameter stats: statistics collected so far (a continued game); otherwise they start empty.
-    init(match: any Match, mode: GameMode? = nil, stats: GameStats? = nil) {
+    init(match: any Match, mode: GameMode? = nil, stats: GameStats? = nil, services: GameServices) {
         self.match = match
+        sounds = services.sounds
         let name = match.game.players[match.localPlayer].name
         scorekeeper = Scorekeeper(me: match.localPlayer, playerName: name.isEmpty ? L("You") : name,
-                                  mode: mode, stats: stats)
-        online = (match as? NetworkMatch).map(OnlineRound.init)
+                                  mode: mode, stats: stats, records: services.records, gameCenter: services.gameCenter)
+        online = (match as? NetworkMatch).map { OnlineRound(network: $0, gameCenter: services.gameCenter) }
         updateHUD()
         online?.show = { [weak self] text in self?.show(text) }
         online?.pauseChanged = { [weak self] paused in
@@ -287,7 +289,7 @@ final class GameController {
         }
         effects.add(events: events, game: game, now: now)
         effects.track(game: game, now: now)
-        SoundManager.shared.handle(events, game: game, me: me)
+        sounds.handle(events, game: game, me: me)
     }
 
     private func updateHUD() {

@@ -6,7 +6,7 @@ import CreepSmashCore
 @MainActor
 enum LaunchSamples {
     /// "-sampleProgress": a few made-up games (simulator only).
-    static func addMadeUpGames(playerName displayName: String) {
+    static func addMadeUpGames(playerName displayName: String, to records: any RecordKeeping) {
         // The course of the last made-up game: income grows, lives drop towards the end.
         // The game ends 80 % into the last round (as real games do).
         let course = (0...37).map { k in
@@ -43,13 +43,13 @@ enum LaunchSamples {
                                           DefenseRecord(healthArrived: 1_980_000, healthStopped: 1_610_000, towerSpent: 47_900,
                                                         earned: 380_000, zombieTowers: 0, zombieValue: 0, capacity: 2_900_000),
                                       ] : nil)
-            _ = ProgressStore.shared.add(summary, playerName: displayName)
+            _ = records.add(summary, playerName: displayName)
         }
     }
 
     /// "-simReport": the autopilot plays a whole game against a hard computer before the app shows anything
     /// (takes some seconds); the evaluation then shows a real course.
-    static func addSimulatedGame(map: GameMap, playerName displayName: String) {
+    static func addSimulatedGame(map: GameMap, playerName displayName: String, to records: any RecordKeeping) {
         let match = LocalMatch(map: map, playerName: displayName, opponents: [.hard], seed: 2)
         var pilot = Bot(player: 0, level: .hard, map: map, style: Bot.Style.varied(count: 2, seed: 3)[1])
         var stats = GameStats(me: 0, mode: .computer(.hard))
@@ -58,7 +58,7 @@ enum LaunchSamples {
             match.advance()
             stats.observe(match.game)
         }
-        _ = ProgressStore.shared.add(stats.summary(game: match.game, won: match.game.winner == 0,
+        _ = records.add(stats.summary(game: match.game, won: match.game.winner == 0,
                                                    opponentName: "Computer · " + Bot.Level.hard.label),
                                      playerName: displayName)
     }

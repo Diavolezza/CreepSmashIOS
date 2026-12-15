@@ -5,6 +5,7 @@ import CreepSmashCore
 /// lobby before the start, computers for free seats), random opponents (Game Center looks for up to three for 30 s), share a code (party
 /// code, iOS 26 and later). Shown on the multiplayer page under "Online".
 struct OnlinePanels: View {
+    @Environment(GameCenter.self) private var gameCenter
     let matchmaker: Matchmaker
     @Binding var mapID: String
     let name: String
@@ -53,7 +54,7 @@ struct OnlinePanels: View {
                 }
             }
             Spacer(minLength: 0)
-            Button(L("Invite")) { GameCenter.shared.inviteFriends(mapID: mapID) }
+            Button(L("Invite")) { gameCenter.inviteFriends(mapID: mapID) }
                 .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
                 .layoutPriority(1)
         }
@@ -76,7 +77,7 @@ struct OnlinePanels: View {
     }
 
     private var findButton: some View {
-        Button(L("Find opponents")) { GameCenter.shared.findRandomOpponents() }
+        Button(L("Find opponents")) { gameCenter.findRandomOpponents() }
             .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
     }
 
@@ -103,7 +104,7 @@ struct OnlinePanels: View {
             }
             .buttonStyle(ClickButtonStyle())
             .layoutPriority(1)
-            Button(L("Create code")) { GameCenter.shared.createPartyCode(mapID: mapID) }
+            Button(L("Create code")) { gameCenter.createPartyCode(mapID: mapID) }
                 .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
                 .layoutPriority(1)
         }
@@ -117,6 +118,7 @@ struct OnlinePanels: View {
 /// Asked when shown and every 30 s while visible.
 /// `ownSearch`: shown while the player searches too; their own request is not counted.
 struct SearchActivityLine: View {
+    @Environment(GameCenter.self) private var gameCenter
     let ownSearch: Bool
     /// nil while loading; the line stays empty if Game Center does not answer.
     @State private var count: Int?
@@ -140,7 +142,7 @@ struct SearchActivityLine: View {
         .accessibilityElement(children: .combine)
         .task {
             while !Task.isCancelled {
-                if let total = await GameCenter.shared.recentSearches() {
+                if let total = await gameCenter.recentSearches() {
                     count = ownSearch ? max(0, total - 1) : total
                     failed = false
                 } else if count == nil {
