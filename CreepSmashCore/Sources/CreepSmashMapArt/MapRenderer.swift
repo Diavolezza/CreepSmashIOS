@@ -1,5 +1,6 @@
 #if canImport(CoreGraphics)
 import CoreGraphics
+import CreepSmashCore
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers

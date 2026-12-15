@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// The map editor of the workshop: tools on the left, the board in the middle, world, obstacles, rules
 /// and information on the right. Drawn with `MapRenderer`, so the board looks as it will in the game.
