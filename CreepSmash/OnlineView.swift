@@ -88,7 +88,7 @@ struct OnlinePanels: View {
             Spacer(minLength: 0)
             // Two buttons of the same kind: the entry opens above the keyboard.
             Button(L("Enter code"), action: enterCode)
-                .buttonStyle(MenuButtonStyle(minWidth: 0))
+                .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true))
                 .layoutPriority(1)
             Button(L("Create code")) { gameCenter.createPartyCode(mapID: mapID) }
                 .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true))
