@@ -22,7 +22,8 @@ flowchart TB
         mm[Spielersuche<br/>Matchmaker, NearbyFinder, GameCenter]
         svc[Gerätedienste<br/>Speicher, Ton, Sprache,<br/>ConnectionCheck, NetLog]
     end
-    core[["CreepSmashCore<br/>(Swift-Paket, ohne Oberfläche)"]]
+        core[["CreepSmashCore<br/>(Swift-Paket, ohne Oberfläche)"]]
+    art[["CreepSmashMapArt<br/>(dasselbe Paket)"]]
     ext["App-Erweiterungen<br/>MapPreview, MapThumbnail"]
     tools["tools/<br/>(Python und Shell, nur auf dem Mac)"]
 
@@ -33,7 +34,10 @@ flowchart TB
     ctrl --> core
     mm --> core
     svc --> core
-    ext --> core
+        ext --> art
+    svc --> art
+    ui --> art
+    art --> core
     mm <-- "GameKit" --> gc
     mm <-- "TCP über Bonjour" --> others
     gc <--> others
@@ -45,12 +49,14 @@ flowchart TB
     tools -. "erzeugt BuiltInMaps.swift" .-> core
 ```
 
-Der Kern importiert Foundation und für Kartendateien und Kartenbilder CryptoKit, Core Graphics, ImageIO und
-UniformTypeIdentifiers. SwiftUI, GameKit und das Network-Framework importiert er nicht.
+Der Kern importiert nur Foundation und für die IDs eigener Karten CryptoKit. Kartenbilder brauchen Core
+Graphics und ImageIO. Sie entstehen in der zweiten Bibliothek des Pakets, `CreepSmashMapArt`. Keine der
+beiden Bibliotheken importiert SwiftUI, GameKit oder das Network-Framework.
 
 | Baustein | Verantwortung | Schnittstellen | Ort |
 |---|---|---|---|
-| CreepSmashCore | Spielregeln und Werte, deterministische Simulation aller Spielfelder, Computergegner, Lockstep-Protokoll, Warteraum, Host-Übergabe, Karten und Karteneditor, gespeicherte Spiele, Statistik und Erfolge. 28 Quelldateien, etwa 7.400 Zeilen, 200 Tests. | Bietet `Match`, `Game`, `CustomMap`, `MapRenderer`. Erwartet `Transport` und `CloudKeyValueStore`. | `CreepSmashCore/Sources/CreepSmashCore/`, Tests in `CreepSmashCore/Tests/`. App-Tests in `CreepSmashTests/` und `CreepSmashUITests/`. |
+| CreepSmashCore | Spielregeln und Werte, deterministische Simulation aller Spielfelder, Computergegner, Lockstep-Protokoll, Warteraum, Host-Übergabe, Karten und Karteneditor, gespeicherte Spiele, Statistik und Erfolge. 27 Quelldateien, etwa 6.400 Zeilen, 194 Tests. | Bietet `Match`, `Game`, `CustomMap`. Erwartet `Transport` und `CloudKeyValueStore`. | `CreepSmashCore/Sources/CreepSmashCore/`, Tests in `CreepSmashCore/Tests/`. App-Tests in `CreepSmashTests/` und `CreepSmashUITests/`. |
+| CreepSmashMapArt | Zeichnet Kartenbilder mit Core Graphics für die Werkstatt, die Spielfelder eigener Karten und die Quick-Look-Erweiterungen. Die App hält die Bilder im Cache. | Bietet `MapRenderer`. Nutzt `CustomMap` aus dem Kern. | `CreepSmashCore/Sources/CreepSmashMapArt/`, 6 Tests |
 | Oberfläche | Startbildschirm, Spieleinstellungen, Mehrspieler-Seite, Spielbildschirm mit Spielfeldern und Bedienelementen, Ergebnis und Auswertung, Rekorde, Kartenwerkstatt und Editor, Optionen, Credits. | Eingaben des Spielers über Touch, Tastatur und Zeiger | `CreepSmash/*View.swift`, `GameScreen.swift`, `GameLayouts.swift`, `*Overlay*.swift`, `BoardView.swift`, `ControlPanel.swift` |
 | Spielsteuerung | Führt ein Spiel im Takt der Anzeige aus, macht aus Tipps Befehle, sammelt Ereignisse für Effekte und Ton, bereitet die angezeigten Werte (HUD) auf, speichert Spiele. | Nutzt `Match` | `CreepSmash/GameController.swift`, `GameHUD.swift`, `OnlineRound.swift`, `ConnectionMonitor.swift`, `Scorekeeper.swift`, `Effects.swift` |
 | Spielersuche | Findet andere Spieler in der Nähe (Bonjour) oder über Game Center und führt den Warteraum bis zum Spielstart. | GameKit, Network-Framework. Liefert die `Transport`-Implementierungen. | `CreepSmash/Matchmaker.swift`, `Nearby.swift`, `GameCenter*.swift`, `GameCenterSession.swift` |
@@ -93,7 +99,7 @@ flowchart TB
     bot[Bot<br/>Computergegner]
     subgraph maps["Karten"]
         gm[GameMap, BuiltInMaps]
-        cm[CustomMap, MapFile, MapEditor,<br/>MapTempo, MapRenderer, CustomMapStore]
+                cm[CustomMap, MapFile, MapEditor,<br/>MapTempo, CustomMapStore]
     end
     saved[SavedGame]
     prog[Progress<br/>Statistik, Rekorde, Erfolge]
@@ -125,7 +131,7 @@ flowchart TB
 | HostLobby, GuestLobby | `Lobby.swift` | Plätze vor dem Start. Der Host vergibt freie Plätze in der Reihenfolge, in der Gäste ankommen, gibt freie Plätze an Computer und schickt allen `welcome` mit dem `MatchSetup`. |
 | NetMessage | `NetMessages.swift` | Alle Nachrichten zwischen Geräten, als JSON. Hier sind `protocolVersion` und `simulationVersion` definiert. |
 | MeshLink, MeshHandover | `MeshLink.swift` | Macht aus einem Game-Center-Match, in dem jedes Gerät jedes andere erreicht, Punkt-zu-Punkt-`Transport`s. Bestimmt, welches Gerät die Runde eröffnet. Baut die Verbindungen für eine Host-Übergabe auf. |
-| Karten | `GameMap.swift`, `BuiltInMaps.swift`, `CustomMap.swift`, `MapFile.swift`, `MapEditor.swift`, `MapTempo.swift`, `MapRenderer.swift`, `CustomMapStore.swift` | Weg und gesperrte Felder, die 14 eingebauten Karten, Format und Regeln eigener Karten, die Logik des Editors, das Zeichnen von Kartenbildern, das Speichern eigener Karten. |
+| Karten | `GameMap.swift`, `BuiltInMaps.swift`, `CustomMap.swift`, `MapFile.swift`, `MapEditor.swift`, `MapTempo.swift`, `CustomMapStore.swift` | Weg und gesperrte Felder, die 14 eingebauten Karten, Format und Regeln eigener Karten, die Logik des Editors, das Speichern eigener Karten. Kartenbilder entstehen in `CreepSmashMapArt`. |
 | SavedGame | `SavedGame.swift` | Setup und Eingaben eines Spiels gegen den Computer. Beim Fortsetzen werden sie nachgespielt. |
 | Progress | `Progress.swift` | Statistik je Spiel, Auswertung der Abwehr, Bestenliste der schnellsten Siege, Erfolge. |
 
