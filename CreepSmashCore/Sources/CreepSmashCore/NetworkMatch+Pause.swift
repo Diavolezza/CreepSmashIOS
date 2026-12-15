@@ -12,7 +12,7 @@ extension NetworkMatch {
     }
 
     /// If the player who paused does not continue within this time, the player is out.
-    public static let pauseLimit: TimeInterval = 120
+    public static let pauseLimit: TimeInterval = 60
     /// Countdown before the game goes on after a pause (and after a handover).
     public static let resumeCountdown: TimeInterval = 3
     /// After a short pause (an app switch of a second or two) the countdown is short too.

@@ -141,7 +141,7 @@ There is no referee. The host settles everything that must be settled once.
 | Event | Rule |
 |---|---|
 | A player pauses (also by going to the background) | Pauses on all devices. Only that player can resume. Then a countdown of 3 s (1 s after a pause under 5 s). |
-| Pause longer than 2 minutes | The host sends `pauseExpired`. The player who paused is out. |
+| Pause longer than 1 minute | The host sends `pauseExpired`. The player who paused is out. |
 | Two players pause at the same moment | The pause that reached the host first counts. |
 | A guest leaves | The guest surrenders in the host's next bundle. The others go on. |
 | The host leaves | Host handover (section 6.5). |

@@ -52,22 +52,22 @@
         }
       }
     },
-    "%@ did not continue within 2 minutes – you win." : {
+    "%@ did not continue within 1 minute – you win." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hat nicht innerhalb von 2 Minuten weitergemacht – du gewinnst."
+            "value" : "%@ hat nicht innerhalb von 1 Minute weitergemacht – du gewinnst."
           }
         }
       }
     },
-    "%@ did not continue within 2 minutes and is out." : {
+    "%@ did not continue within 1 minute and is out." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hat nicht innerhalb von 2 Minuten weitergemacht und ist ausgeschieden."
+            "value" : "%@ hat nicht innerhalb von 1 Minute weitergemacht und ist ausgeschieden."
           }
         }
       }
@@ -5169,22 +5169,22 @@
         }
       }
     },
-    "Your pause lasted longer than 2 minutes – the game counts as given up." : {
+    "Your pause lasted longer than 1 minute – the game counts as given up." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Pause hat länger als 2 Minuten gedauert – das Spiel gilt als aufgegeben."
+            "value" : "Deine Pause hat länger als 1 Minute gedauert – das Spiel gilt als aufgegeben."
           }
         }
       }
     },
-    "Your pause lasted longer than 2 minutes – you are out." : {
+    "Your pause lasted longer than 1 minute – you are out." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Pause hat länger als 2 Minuten gedauert – du bist ausgeschieden."
+            "value" : "Deine Pause hat länger als 1 Minute gedauert – du bist ausgeschieden."
           }
         }
       }

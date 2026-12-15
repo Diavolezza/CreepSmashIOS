@@ -163,8 +163,8 @@ final class OnlineRound {
             pauseChanged(false)
             pause = nil
             monitor.stopWaiting()
-            endNote = isGroup ? L("Your pause lasted longer than 2 minutes – you are out.")
-                              : L("Your pause lasted longer than 2 minutes – the game counts as given up.")
+            endNote = isGroup ? L("Your pause lasted longer than 1 minute – you are out.")
+                              : L("Your pause lasted longer than 1 minute – the game counts as given up.")
             show(endNote ?? "")
             ended()
         case .hostGone:
@@ -215,13 +215,13 @@ final class OnlineRound {
             show(player == me ? L("Your device now connects the players") : L("\(name(player)) now connects the players"))
         case let .pauseExpired(player):
             if player == me {
-                endNote = isGroup ? L("Your pause lasted longer than 2 minutes – you are out.")
-                                  : L("Your pause lasted longer than 2 minutes – the game counts as given up.")
+                endNote = isGroup ? L("Your pause lasted longer than 1 minute – you are out.")
+                                  : L("Your pause lasted longer than 1 minute – the game counts as given up.")
                 show(endNote ?? "")
             } else if isGroup {
-                show(L("\(name(player)) did not continue within 2 minutes and is out."))
+                show(L("\(name(player)) did not continue within 1 minute and is out."))
             } else {
-                endNote = L("\(name(player)) did not continue within 2 minutes – you win.")
+                endNote = L("\(name(player)) did not continue within 1 minute – you win.")
                 show(endNote ?? "")
             }
         }

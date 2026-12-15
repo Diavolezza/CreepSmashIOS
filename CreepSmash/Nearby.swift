@@ -46,7 +46,12 @@ final class StreamTransport: Transport {
         onReceive = nil
         onClose = nil
         onReady = nil
-        connection.cancel()
+        // Messages still queued (the goodbye when leaving) go out first; then the connection ends. A hard
+        // cancel would drop them, and the other side would see a lost connection instead of a goodbye.
+        let connection = connection
+        connection.send(content: nil, contentContext: .finalMessage, isComplete: true,
+                        completion: .contentProcessed { _ in connection.cancel() })
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { connection.cancel() }
     }
 
     private func receiveHeader() {

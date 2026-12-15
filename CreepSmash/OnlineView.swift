@@ -86,26 +86,12 @@ struct OnlinePanels: View {
                          partyCodes ? L("Create a code and send it to the others, or enter the code someone sent you.")
                                     : L("Codes for online rounds need iOS 26 or later on every device.")) {
             Spacer(minLength: 0)
-            // Looks like an input field; a tap opens the entry above the keyboard.
-            Button(action: enterCode) {
-                HStack(spacing: Theme.s(8)) {
-                    Image(systemName: "keyboard")
-                    Text(code.isEmpty ? L("Enter code") : code)
-                        .foregroundStyle(code.isEmpty ? .gray : Theme.green)
-                    Spacer(minLength: 0)
-                }
-                .font(Theme.mono(14))
-                .foregroundStyle(.gray)
-                .padding(.horizontal, Theme.s(10))
-                .padding(.vertical, Theme.s(7))
-                .background(RoundedRectangle(cornerRadius: Theme.s(6)).fill(Color.white.opacity(0.08)))
-                .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Theme.dimGreen, lineWidth: Theme.s(1)))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(ClickButtonStyle())
-            .layoutPriority(1)
+            // Two buttons of the same kind: the entry opens above the keyboard.
+            Button(L("Enter code"), action: enterCode)
+                .buttonStyle(MenuButtonStyle(minWidth: 0))
+                .layoutPriority(1)
             Button(L("Create code")) { gameCenter.createPartyCode(mapID: mapID) }
-                .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
+                .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true))
                 .layoutPriority(1)
         }
         .disabled(!partyCodes)

@@ -143,7 +143,7 @@ Es gibt keinen Schiedsrichter. Der Host regelt alles, was nur einmal geregelt we
 | Ereignis | Regel |
 |---|---|
 | Ein Spieler pausiert (auch durch Wechsel in den Hintergrund) | Pause auf allen Geräten. Nur wer pausiert hat, kann weitermachen. Dann ein Countdown von 3 s (1 s nach einer Pause unter 5 s). |
-| Pause länger als 2 Minuten | Der Host sendet `pauseExpired`. Wer pausiert hat, scheidet aus. |
+| Pause länger als 1 Minute | Der Host sendet `pauseExpired`. Wer pausiert hat, scheidet aus. |
 | Zwei Spieler pausieren im selben Moment | Es zählt die Pause, die zuerst beim Host ankam. |
 | Ein Gast verlässt das Spiel | Der Gast gibt im nächsten Bündel des Hosts auf. Die anderen spielen weiter. |
 | Der Host verlässt das Spiel | Host-Übergabe (Abschnitt 6.5). |

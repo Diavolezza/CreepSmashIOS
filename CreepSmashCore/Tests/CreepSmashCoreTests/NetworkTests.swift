@@ -622,13 +622,13 @@ final class NetworkTests: XCTestCase {
         guest.onEvent = { events.append($0) }
         host.pauseGame()
         run(net, devices)
-        wait(100)
+        wait(NetworkMatch.pauseLimit - 20)
         host.resumeGame()
         run(net, devices)
         host.pauseGame()                            // e.g. the app went to the background during the countdown
         run(net, devices)
         XCTAssertNil(guest.pause?.resumesAt)
-        wait(25)                                    // 125 s in total
+        wait(25)                                    // 5 s over the limit in total
         run(net, devices)
         XCTAssertEqual(events, [.pauseExpired(0)])
         wait(NetworkMatch.resumeCountdown)
@@ -638,7 +638,7 @@ final class NetworkTests: XCTestCase {
         assertSameGame(devices)
     }
 
-    func testAPauseOfMoreThanTwoMinutesPutsThePlayerOut() {
+    func testAPauseOfMoreThanTheLimitPutsThePlayerOut() {
         let net = FakeNetwork(latency: 2)
         let (devices, wait) = pausable(net, guests: ["Bert", "Cleo"])
         var events: [NetworkMatch.Event] = []
@@ -667,7 +667,7 @@ final class NetworkTests: XCTestCase {
         XCTAssertTrue(devices[1].game.players[1].isDead)
     }
 
-    func testAPauseOfMoreThanTwoMinutesLetsTheOtherPlayerWin() {
+    func testAPauseOfMoreThanTheLimitLetsTheOtherPlayerWin() {
         let net = FakeNetwork(latency: 2)
         let (devices, wait) = pausable(net)
         let (host, guest) = (devices[0], devices[1])

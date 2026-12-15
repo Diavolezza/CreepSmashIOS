@@ -163,28 +163,9 @@ struct MultiplayerView: View {
     private var joinPanel: some View {
         panel(L("Join"), L("Choose a round nearby or enter the code.")) {
             openGames
-            // Looks like an input field; a tap opens the entry above the keyboard.
-            Button { startCodeEntry() } label: {
-                HStack(spacing: Theme.s(8)) {
-                    Image(systemName: "keyboard")
-                    Text(code.isEmpty ? L("Enter code") : code)
-                        .foregroundStyle(code.isEmpty ? .gray : Theme.green)
-                    Spacer(minLength: 0)
-                }
-                .font(Theme.mono(14))
-                .foregroundStyle(.gray)
-                .padding(.horizontal, Theme.s(10))
-                .padding(.vertical, Theme.s(7))
-                .background(RoundedRectangle(cornerRadius: Theme.s(6)).fill(Color.white.opacity(0.08)))
-                .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Theme.dimGreen, lineWidth: Theme.s(1)))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(ClickButtonStyle())
-            .layoutPriority(1)
-            Button(L("Join"), action: join)
-                .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true, shrinks: false))
-                .disabled(code.count != Matchmaker.codeLength)
-                .opacity(code.count == Matchmaker.codeLength ? 1 : 0.4)
+            // A button; the entry (with its own "Join") opens above the keyboard.
+            Button(L("Enter code"), action: startCodeEntry)
+                .buttonStyle(MenuButtonStyle(minWidth: 0, fill: true))
                 .layoutPriority(1)
         }
     }
@@ -198,9 +179,13 @@ struct MultiplayerView: View {
             VStack(spacing: Theme.s(10)) {
                 Text(tab == .online ? L("Join with a Game Center code") : L("Join with a code"))
                     .font(Theme.pixel(12)).foregroundStyle(Theme.green)
-                HStack(spacing: Theme.s(12)) {
+                // The field shows the whole code (up to 13 characters) in large monospaced letters; the
+                // buttons below it, so that it keeps its width on a small phone.
+                VStack(spacing: Theme.s(10)) {
                     TextField(text: $code, prompt: Text(verbatim: "CODE").foregroundStyle(.gray)) { EmptyView() }
-                        .font(Theme.pixel(18))
+                        .font(Theme.mono(26).weight(.bold))
+                        .monospaced()
+                        .minimumScaleFactor(0.6)
                         .foregroundStyle(Theme.green)
                         .multilineTextAlignment(.center)
                         .textInputAutocapitalization(.characters)
@@ -208,20 +193,22 @@ struct MultiplayerView: View {
                         .focused($codeFocused)
                         .submitLabel(.join)
                         .onSubmit { codeComplete ? join() : endCodeEntry() }
-                        .frame(width: Theme.s(170))
-                        .padding(.vertical, Theme.s(9))
+                        .frame(width: Theme.s(300))
+                        .padding(.vertical, Theme.s(10))
                         .background(RoundedRectangle(cornerRadius: Theme.s(6)).fill(Color.white.opacity(0.08)))
                         .overlay(RoundedRectangle(cornerRadius: Theme.s(6)).stroke(Theme.green, lineWidth: Theme.s(1)))
                         .onChange(of: code) { _, new in
                             let normalized = tab == .online ? GameCenter.normalizePartyCode(new) : Matchmaker.normalize(new)
                             if normalized != new { code = normalized }
                         }
-                    Button(L("Join"), action: join)
-                        .buttonStyle(MenuButtonStyle(minWidth: 0, shrinks: false))
-                        .disabled(!codeComplete)
-                        .opacity(codeComplete ? 1 : 0.4)
-                    Button(L("Cancel")) { endCodeEntry() }
-                        .buttonStyle(MenuButtonStyle(color: Theme.text, minWidth: 0, shrinks: false))
+                    HStack(spacing: Theme.s(12)) {
+                        Button(L("Join"), action: join)
+                            .buttonStyle(MenuButtonStyle(minWidth: 0, shrinks: false))
+                            .disabled(!codeComplete)
+                            .opacity(codeComplete ? 1 : 0.4)
+                        Button(L("Cancel")) { endCodeEntry() }
+                            .buttonStyle(MenuButtonStyle(color: Theme.text, minWidth: 0, shrinks: false))
+                    }
                 }
             }
             .padding(Theme.s(14))
