@@ -2,18 +2,31 @@
 
 ## 5.1 Whitebox Gesamtsystem (Ebene 1)
 
+Begründung: Die Aufteilung folgt ADR-4. Alles, was auf jedem Gerät gleich gerechnet werden muss, liegt in
+`CreepSmashCore`. Die App verbindet den Kern mit dem Bildschirm, dem Netz und dem Speicher des Geräts. Die
+externen Partner sind die des fachlichen und technischen Kontexts (Abschnitt 3). App Store und
+Support-Seiten haben zur Laufzeit keine Schnittstelle und fehlen deshalb.
+
 ```mermaid
 flowchart TB
+    player([Spieler])
+    others([Andere Geräte<br/>der Runde])
+    gc[Game Center]
+    files[Dateien, AirDrop,<br/>Nachrichten, Mail]
+    apple[www.apple.com]
+    dev([Entwickler])
+
     subgraph app["CreepSmash-App (Target CreepSmash, Ordner CreepSmash/)"]
         ui[Oberfläche<br/>SwiftUI-Views]
         ctrl[Spielsteuerung<br/>GameController]
         mm[Spielersuche<br/>Matchmaker, NearbyFinder, GameCenter]
-        svc[Gerätedienste<br/>Speicher, Ton, Sprache, NetLog]
+        svc[Gerätedienste<br/>Speicher, Ton, Sprache,<br/>ConnectionCheck, NetLog]
     end
     core[["CreepSmashCore<br/>(Swift-Paket, ohne Oberfläche)"]]
     ext["App-Erweiterungen<br/>MapPreview, MapThumbnail"]
     tools["tools/<br/>(Python und Shell, nur auf dem Mac)"]
 
+    player <--> ui
     ui --> ctrl
     ui --> mm
     ui --> svc
@@ -21,24 +34,31 @@ flowchart TB
     mm --> core
     svc --> core
     ext --> core
+    mm <-- "GameKit" --> gc
+    mm <-- "TCP über Bonjour" --> others
+    gc <--> others
+    svc <-- ".creepmap-Dateien" --> files
+    files --> ext
+    svc -- "Testseite nach<br/>Verbindungsabbruch" --> apple
+    svc -- "Netzwerkprotokoll<br/>(Testversionen)" --> dev
     tools -. "erzeugt Karten, Sprites,<br/>Töne, Musik, Icon" .-> app
     tools -. "erzeugt BuiltInMaps.swift" .-> core
 ```
 
-Alles, was auf jedem Gerät gleich gerechnet werden muss, liegt in `CreepSmashCore`. Der Kern importiert
-Foundation und für Kartendateien und Kartenbilder CryptoKit, Core Graphics, ImageIO und
-UniformTypeIdentifiers. SwiftUI, GameKit und das Network-Framework importiert er nicht. Die App verbindet
-den Kern mit dem Bildschirm, dem Netz und dem Speicher des Geräts.
+Der Kern importiert Foundation und für Kartendateien und Kartenbilder CryptoKit, Core Graphics, ImageIO und
+UniformTypeIdentifiers. SwiftUI, GameKit und das Network-Framework importiert er nicht.
 
-| Baustein | Verantwortung |
-|---|---|
-| CreepSmashCore | Spielregeln und Werte, deterministische Simulation aller Spielfelder, Computergegner, Lockstep-Protokoll, Warteraum, Host-Übergabe, Karten und Karteneditor, gespeicherte Spiele, Statistik und Erfolge. 21 Quelldateien, etwa 7.300 Zeilen, 187 Tests. |
-| Oberfläche | Startbildschirm, Spieleinstellungen, Mehrspieler-Seite, Spielbildschirm mit Spielfeldern und Bedienelementen, Ergebnis und Auswertung, Rekorde, Kartenwerkstatt und Editor, Optionen, Credits. |
-| Spielsteuerung | Führt ein Spiel im Takt der Anzeige aus, macht aus Tipps Befehle, sammelt Ereignisse für Effekte und Ton, bereitet die angezeigten Werte (HUD) auf, speichert Spiele. |
-| Spielersuche | Findet andere Spieler in der Nähe (Bonjour) oder über Game Center und führt den Warteraum bis zum Spielstart. |
-| Gerätedienste | Dauerhafte Rekorde (`ProgressStore`), gespeichertes Spiel (`SavedGameStore`), eigene Karten (`CustomMapLibrary`), Ton und Musik (`SoundManager`), Sprache (`AppLanguage`), Netzwerkprotokoll für Testversionen (`NetLog`), Schalter für unfertige Funktionen (`Features`). |
-| App-Erweiterungen | `MapPreview` zeigt eine `.creepmap`-Datei in Quick Look. `MapThumbnail` zeichnet ihr Symbol in der Dateien-App. Beide verwenden `MapRenderer` und `CustomMap` aus dem Kern. |
-| tools/ | Erzeugt die 14 Karten, die Sprites der Türme und Creeps, die Soundeffekte, die Musik, das Logo und das App-Icon. Enthält die Skripte für Energiemessungen sowie die Einrichtung von App Store und Game Center. |
+| Baustein | Verantwortung | Schnittstellen | Ort |
+|---|---|---|---|
+| CreepSmashCore | Spielregeln und Werte, deterministische Simulation aller Spielfelder, Computergegner, Lockstep-Protokoll, Warteraum, Host-Übergabe, Karten und Karteneditor, gespeicherte Spiele, Statistik und Erfolge. 21 Quelldateien, etwa 7.300 Zeilen, 187 Tests. | Bietet `Match`, `Game`, `CustomMap`, `MapRenderer`. Erwartet `Transport` und `CloudKeyValueStore`. | `CreepSmashCore/Sources/CreepSmashCore/`, Tests in `CreepSmashCore/Tests/` |
+| Oberfläche | Startbildschirm, Spieleinstellungen, Mehrspieler-Seite, Spielbildschirm mit Spielfeldern und Bedienelementen, Ergebnis und Auswertung, Rekorde, Kartenwerkstatt und Editor, Optionen, Credits. | Eingaben des Spielers über Touch, Tastatur und Zeiger | `CreepSmash/*View.swift`, `GameScreen.swift`, `BoardView.swift`, `ControlPanel.swift` |
+| Spielsteuerung | Führt ein Spiel im Takt der Anzeige aus, macht aus Tipps Befehle, sammelt Ereignisse für Effekte und Ton, bereitet die angezeigten Werte (HUD) auf, speichert Spiele. | Nutzt `Match` | `CreepSmash/GameController.swift`, `Effects.swift` |
+| Spielersuche | Findet andere Spieler in der Nähe (Bonjour) oder über Game Center und führt den Warteraum bis zum Spielstart. | GameKit, Network-Framework. Liefert die `Transport`-Implementierungen. | `CreepSmash/Matchmaker.swift`, `Nearby.swift`, `GameCenter.swift` |
+| Gerätedienste | Dauerhafte Rekorde (`ProgressStore`), gespeichertes Spiel (`SavedGameStore`), eigene Karten und ihr Austausch (`CustomMapLibrary`, `MapSharing`), Ton und Musik (`SoundManager`), Sprache (`AppLanguage`), Prüfung nach einem Verbindungsabbruch (`ConnectionCheck`), Netzwerkprotokoll für Testversionen (`NetLog`), Schalter für unfertige Funktionen (`Features`). | `UserDefaults`, Dateien, Teilen-Dialog, `NWPathMonitor`, HTTPS | `CreepSmash/*Store.swift`, `CustomMapLibrary.swift`, `MapSharing.swift`, `SoundManager.swift`, `AppLanguage.swift`, `ConnectionCheck.swift`, `NetLog.swift`, `Features.swift` |
+| App-Erweiterungen | `MapPreview` zeigt eine `.creepmap`-Datei in Quick Look. `MapThumbnail` zeichnet ihr Symbol in der Dateien-App. | Quick-Look-Erweiterungspunkte von iOS. Nutzen `MapRenderer` und `CustomMap`. | `MapPreview/`, `MapThumbnail/` |
+| tools/ | Erzeugt die 14 Karten, die Sprites der Türme und Creeps, die Soundeffekte, die Musik, das Logo und das App-Icon. Enthält die Skripte für Energiemessungen sowie die Einrichtung von App Store und Game Center. | Schreibt in `CreepSmash/Assets.xcassets`, `CreepSmash/Sounds/` und `BuiltInMaps.swift`. App Store Connect API. | `tools/`, `build.sh` |
+
+Offene Punkte der Bausteine stehen in Abschnitt 11.
 
 ### Wichtige Schnittstellen
 
@@ -49,6 +69,12 @@ den Kern mit dem Bildschirm, dem Netz und dem Speicher des Geräts.
 | `CloudKeyValueStore` | `CreepSmashCore/CustomMapStore.swift` | Abstraktion des iCloud-Key-Value-Speichers, damit sich der Kartenspeicher ohne iCloud testen lässt. |
 
 ## 5.2 Ebene 2: CreepSmashCore
+
+Begründung: Der Kern ist nach Änderungsgründen aufgeteilt. Regeln und Simulation ändern sich mit dem
+Spieldesign und der Simulationsversion. Der Netzwerkteil ändert sich mit der Protokollversion. Die Karten
+ändern sich mit dem Kartenformat. `Match` verbirgt vor der App, ob die Gegner lokale Bots oder andere
+Geräte sind.
+
 
 ```mermaid
 flowchart TB
@@ -104,6 +130,13 @@ flowchart TB
 | Progress | `Progress.swift` | Statistik je Spiel, Auswertung der Abwehr, Bestenliste der schnellsten Siege, Erfolge. |
 
 ## 5.3 Ebene 2: CreepSmash-App
+
+Begründung: Views zeigen Zustand an und geben Eingaben weiter. Selbst speichern sie nur kleine
+Anzeigeeinstellungen, etwa den zuletzt gezeigten Reiter. `CreepSmashApp` erzeugt das `Match`,
+`GameController` führt es aus. Die Spielersuche ist vom Spielbildschirm getrennt, weil sie mit dem
+Spielstart endet. GameKit, Netz, Spieldaten und Ton haben je einen eigenen Typ. Die Views bleiben davon
+frei.
+
 
 ```mermaid
 flowchart TB

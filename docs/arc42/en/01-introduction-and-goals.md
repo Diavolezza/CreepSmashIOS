@@ -30,13 +30,13 @@ The main functions are:
 
 The five most important quality goals, in order of priority:
 
-| Priority | Quality goal | Motivation |
-|---|---|---|
-| 1 | Game feel (responsiveness) | The game must never stall, not even rarely. A tap on a tower or creep button takes effect within about 0.2 to 0.4 seconds, also in online games. When game feel and energy saving conflict, game feel has priority. |
-| 2 | Fault tolerance against external input | Everything from other devices, Game Center, Bonjour or files is checked before use. Wrong data leads to a rejected message or a dropped connection, never to a crash. |
-| 3 | Consistency of the game state | All devices of an online game compute exactly the same game. A divergence is detected within one second. |
-| 4 | Energy efficiency | The app uses little battery, in menus and in games. An online game costs only a little more energy than a game against the computer. |
-| 5 | Operability without operations | The game runs for years without a server, without operating costs and without anybody patching or restarting a service. |
+| Priority | Quality goal | Motivation | Scenarios |
+|---|---|---|---|
+| 1 | Game feel (responsiveness) | The game must never stall, not even rarely. A tap on a tower or creep button takes effect within about 0.2 to 0.4 seconds, also in online games. When game feel and energy saving conflict, game feel has priority. | Q1, Q2, Q8 |
+| 2 | Fault tolerance against external input | Everything from other devices, Game Center, Bonjour or files is checked before use. Wrong data leads to a rejected message or a dropped connection, never to a crash. | Q6, Q9, Q15 |
+| 3 | Consistency of the game state | All devices of an online game compute exactly the same game. A divergence is detected within one second. | Q7, Q10, Q15 |
+| 4 | Energy efficiency | The app uses little battery, in menus and in games. An online game costs only a little more energy than a game against the computer. | Q3, Q4, Q5 |
+| 5 | Operability without operations | The game runs for years without a server, without operating costs and without anybody patching or restarting a service. | Q14, Q16 |
 
 Section 10 refines these goals into scenarios with measured values.
 

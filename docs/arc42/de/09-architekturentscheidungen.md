@@ -4,22 +4,24 @@ Jede Entscheidung ist als kurzer Architecture Decision Record (ADR) beschrieben,
 Entscheidung, Alternativen und Konsequenzen. Die Liste beginnt mit den Entscheidungen, die den meisten Code
 prägen.
 
-| ADR | Entscheidung | Status |
-|---|---|---|
-| [ADR-1](#adr-1-kein-server-ein-gerät-ist-der-host) | Kein Server, ein Gerät ist der Host | angenommen |
-| [ADR-2](#adr-2-lockstep-statt-übertragung-des-spielzustands) | Lockstep statt Übertragung des Spielzustands | angenommen |
-| [ADR-3](#adr-3-ganzzahlige-arithmetik-im-spielkern) | Ganzzahlige Arithmetik im Spielkern | angenommen |
-| [ADR-4](#adr-4-spielkern-als-swift-paket-ohne-oberfläche) | Spielkern als Swift-Paket ohne Oberfläche | angenommen |
-| [ADR-5](#adr-5-game-center-für-das-online-spiel-bonjour-in-der-nähe) | Game Center für das Online-Spiel, Bonjour in der Nähe | angenommen |
-| [ADR-6](#adr-6-ein-bündel-in-jedem-tick) | Ein Bündel in jedem Tick | angenommen |
-| [ADR-7](#adr-7-host-übergabe-statt-ende-der-runde) | Host-Übergabe statt Ende der Runde | angenommen |
-| [ADR-8](#adr-8-nach-einem-verbindungsabbruch-gewinnt-das-gerät-das-online-ist) | Nach einem Verbindungsabbruch gewinnt das Gerät, das online ist | angenommen |
-| [ADR-9](#adr-9-gespeicherte-spiele-enthalten-eingaben-keinen-zustand) | Gespeicherte Spiele enthalten Eingaben, keinen Zustand | angenommen |
-| [ADR-10](#adr-10-alle-assets-neu-unter-der-mit-lizenz) | Alle Assets neu, unter der MIT-Lizenz | angenommen |
+| ADR | Entscheidung | Status | Datum |
+|---|---|---|---|
+| [ADR-1](#adr-1-kein-server-ein-gerät-ist-der-host) | Kein Server, ein Gerät ist der Host | angenommen | 2026-10-05 |
+| [ADR-2](#adr-2-lockstep-statt-übertragung-des-spielzustands) | Lockstep statt Übertragung des Spielzustands | angenommen | 2026-10-05 |
+| [ADR-3](#adr-3-ganzzahlige-arithmetik-im-spielkern) | Ganzzahlige Arithmetik im Spielkern | angenommen | 2026-10-05 |
+| [ADR-4](#adr-4-spielkern-als-swift-paket-ohne-oberfläche) | Spielkern als Swift-Paket ohne Oberfläche | angenommen | 2026-10-05 |
+| [ADR-5](#adr-5-game-center-für-das-online-spiel-bonjour-in-der-nähe) | Game Center für das Online-Spiel, Bonjour in der Nähe | angenommen | 2026-10-22 |
+| [ADR-6](#adr-6-ein-bündel-in-jedem-tick) | Ein Bündel in jedem Tick | angenommen | 2026-11-12 |
+| [ADR-7](#adr-7-host-übergabe-statt-ende-der-runde) | Host-Übergabe statt Ende der Runde | angenommen | 2026-10-13 |
+| [ADR-8](#adr-8-nach-einem-verbindungsabbruch-gewinnt-das-gerät-das-online-ist) | Nach einem Verbindungsabbruch gewinnt das Gerät, das online ist | angenommen | 2026-11-09 |
+| [ADR-9](#adr-9-gespeicherte-spiele-enthalten-eingaben-keinen-zustand) | Gespeicherte Spiele enthalten Eingaben, keinen Zustand | angenommen | 2026-10-09 |
+| [ADR-10](#adr-10-alle-assets-neu-unter-der-mit-lizenz) | Alle Assets neu, unter der MIT-Lizenz | angenommen | 2026-10-07 |
 
 ---
 
 ## ADR-1: Kein Server, ein Gerät ist der Host
+
+Status: angenommen, 2026-10-05
 
 **Kontext.** Das Original von 2008 hatte einen Java-Server mit Warteraum. Er legte für jede Aktion die
 Spielrunde fest, in der sie ausgeführt wird, schickte sie an alle Clients und gab das Tempo vor. Der Betrieb
@@ -54,6 +56,8 @@ ausscheidet und welche Pause zählt.
 
 ## ADR-2: Lockstep statt Übertragung des Spielzustands
 
+Status: angenommen, 2026-10-05
+
 **Kontext.** Ein Spiel hat bis zu vier Spielfelder mit vielen Creeps, Türmen und Geschossen. Diesen Zustand
 20-mal pro Sekunde zu senden, kostet Bandbreite und Energie. Schon das Original nutzte Lockstep, damals mit
 Server.
@@ -72,10 +76,12 @@ noch größer als Befehle.
 - (+) Schummeln durch einen gefälschten Zustand ist nicht möglich. Ein ungültiger Befehl wird auf jedem
   Gerät verworfen.
 - (−) Die Simulation muss auf allen Geräten bitgleich rechnen (ADR-3). Jede Änderung an ihr bricht die
-  Kompatibilität (Abschnitt 8.6).
+  Kompatibilität (Abschnitt 8.7).
 - (−) Das langsamste Gerät bestimmt das Tempo. Kommt ein Bündel zu spät, warten alle.
 
 ## ADR-3: Ganzzahlige Arithmetik im Spielkern
+
+Status: angenommen, 2026-10-05
 
 **Kontext.** Lockstep braucht auf jedem Gerät dasselbe Ergebnis. Gleitkommaergebnisse können sich zwischen
 Compilern, Optimierungsstufen und Prozessoren unterscheiden, etwa durch Fused Multiply-Add.
@@ -96,12 +102,18 @@ Festkomma-Bibliothek: eine zusätzliche Abhängigkeit für etwas, das einfaches 
 
 ## ADR-4: Spielkern als Swift-Paket ohne Oberfläche
 
+Status: angenommen, 2026-10-05
+
 **Kontext.** Regeln, Simulation, Bots und Netzwerkprotokoll müssen sich ohne Gerät und ohne Simulator
 testen lassen. Derselbe Code läuft in der App und in zwei App-Erweiterungen.
 
 **Entscheidung.** Alles, was auf jedem Gerät gleich gerechnet werden muss, liegt im Swift-Paket
 `CreepSmashCore`. Es importiert weder SwiftUI noch GameKit noch das Network-Framework. Die App liefert die
 `Transport`-Implementierungen und die Oberfläche.
+
+**Alternativen.** Die Dateien des Kerns direkt im App-Target: Der Compiler prüft dann nicht, ob der
+Kern frei von Oberflächen- und Netzwerkcode bleibt. Die Tests brauchen einen Simulator. Ein
+Xcode-Framework-Target: dieselbe Trennung, aber auch dann laufen die Tests nur über Xcode.
 
 **Konsequenzen.**
 
@@ -112,6 +124,8 @@ testen lassen. Derselbe Code läuft in der App und in zwei App-Erweiterungen.
 - (−) Das Paket wird auch in Debug-Builds optimiert übersetzt. Das erschwert das Debuggen des Kerns.
 
 ## ADR-5: Game Center für das Online-Spiel, Bonjour in der Nähe
+
+Status: angenommen, 2026-10-22
 
 **Kontext.** Spieler müssen sich über das Internet finden, hinter Routern und Mobilfunknetzen, ohne einen
 Server des Entwicklers.
@@ -136,6 +150,8 @@ liefert.
 - (−) Game Center läuft nicht im Simulator. Jeder Online-Test braucht zwei Geräte und zwei Konten.
 
 ## ADR-6: Ein Bündel in jedem Tick
+
+Status: angenommen, 2026-11-12
 
 **Kontext.** Protokoll 7 sendete ein Paket pro Tick, auch leere. Ein Online-Spiel kostete etwa 13 % mehr
 Akku als ein Spiel gegen den Computer, weil der WLAN-Funk kaum schlafen konnte. Ein Bündel nur alle paar
@@ -163,6 +179,8 @@ Eingabeverzögerung richtet sich nach dem gemessenen Rundlauf, höchstens 8 Tick
 
 ## ADR-7: Host-Übergabe statt Ende der Runde
 
+Status: angenommen, 2026-10-13
+
 **Kontext.** Bei drei oder vier Personen kann der Host das Spiel verlassen, abstürzen oder das Netz
 verlieren. Die Runde für alle zu beenden, würde die Spieler bestrafen, die noch da sind.
 
@@ -182,6 +200,8 @@ zusammen und schickt die fehlenden Pakete zurück, dazu den Tick, in dem jeder a
 - (−) Zerfällt das Netz in zwei Gruppen, spielt jede Gruppe ihr eigenes Spiel weiter.
 
 ## ADR-8: Nach einem Verbindungsabbruch gewinnt das Gerät, das online ist
+
+Status: angenommen, 2026-11-09
 
 **Kontext.** Reißt die Verbindung zum letzten Gegner ohne Abmeldung ab, erkennt jedes Gerät nur, dass das
 andere weg ist. Beide würden die Aufgabe des anderen werten, beide hätten gewonnen. Ein Spieler könnte
@@ -203,6 +223,8 @@ als Schiedsrichter: durch ADR-1 ausgeschlossen.
 
 ## ADR-9: Gespeicherte Spiele enthalten Eingaben, keinen Zustand
 
+Status: angenommen, 2026-10-09
+
 **Kontext.** Ein Spiel gegen den Computer soll sich fortsetzen lassen, nachdem die App geschlossen wurde.
 Der Zustand von vier Spielfeldern mit Bots, ihren Plänen und Spielstilen ist groß und ändert sich mit jeder
 Version.
@@ -210,6 +232,10 @@ Version.
 **Entscheidung.** Ein gespeichertes Spiel enthält das Setup (Karte, Regeln, Namen, Startwert,
 Simulationsversion) und die Eingaben des Spielers mit ihren Ticks. Beim Fortsetzen wird das Spiel ab Tick 0
 nachgespielt. Weil die Simulation deterministisch ist, berechnen die Bots dieselben Befehle wie zuvor.
+
+**Alternativen.** Den ganzen Zustand mit `Codable` speichern: Jeder Typ des Kerns, auch die Pläne der
+Bots, bräuchte ein über Versionen stabiles Dateiformat. Gar nicht speichern: Ein Spiel gegen den Computer
+ginge verloren, sobald iOS die App im Hintergrund beendet.
 
 **Konsequenzen.**
 
@@ -222,11 +248,13 @@ nachgespielt. Weil die Simulation deterministisch ist, berechnen die Bots diesel
 
 ## ADR-10: Alle Assets neu, unter der MIT-Lizenz
 
+Status: angenommen, 2026-10-07
+
 **Kontext.** Das Original steht unter der GPLv3. Die GPLv3 gilt als unvereinbar mit den Bedingungen des
 App Store. Die zehn Autoren waren für eine Änderung der Lizenz nicht erreichbar.
 
 **Entscheidung.** Vom Original wird nichts übernommen. Code, Grafiken, Töne, Musik und Karten sind neu.
-Skripte in `tools/` erzeugen sie (Abschnitt 8.11). Die Neuauflage steht unter der MIT-Lizenz. Nur Regeln und Werte stammen aus dem Original. Die Tests verwenden die Wegpunkte der Original-Karte „Blue“, um die Regeln
+Skripte in `tools/` erzeugen sie (Abschnitt 8.12). Die Neuauflage steht unter der MIT-Lizenz. Nur Regeln und Werte stammen aus dem Original. Die Tests verwenden die Wegpunkte der Original-Karte „Blue“, um die Regeln
 zu prüfen.
 
 **Konsequenzen.**

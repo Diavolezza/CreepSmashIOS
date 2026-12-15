@@ -1,6 +1,94 @@
 # 8 Crosscutting concepts
 
-## 8.1 Determinism
+## 8.1 Domain model
+
+The game state of one match is a `Game` with one `PlayerBoard` per player. All players play on the same
+`GameMap`. Players change the state only through commands, each scheduled for a tick.
+
+```mermaid
+classDiagram
+    direction LR
+    class Game {
+        tick
+        isFinished
+        winner
+        step()
+        schedule(ScheduledCommand)
+        checksum()
+    }
+    class Rules {
+        startCredits
+        incomeIntervalTicks
+        inputDelayTicks
+    }
+    class GameMap {
+        id
+        path
+        blocked
+    }
+    class PlayerBoard {
+        name
+        credits
+        income
+        lives
+        sendMode
+    }
+    class Tower {
+        kind
+        level
+        cell
+        strategy
+        activity
+    }
+    class Creep {
+        type
+        sender
+        health
+        speed
+    }
+    class Projectile {
+        targetId
+    }
+    class ScheduledCommand {
+        tick
+        player
+        sequence
+    }
+    class Command {
+        <<enumeration>>
+        buildTower
+        upgradeTower
+        sellTower
+        setStrategy
+        sendCreeps
+        setSendMode
+        surrender
+    }
+
+    Game "1" --> "1" Rules
+    Game "1" --> "1" GameMap
+    Game "1" *-- "2..4" PlayerBoard
+    Game "1" o-- "*" ScheduledCommand : pending
+    ScheduledCommand --> Command
+    PlayerBoard "1" *-- "*" Tower
+    PlayerBoard "1" *-- "*" Creep : on this board
+    Tower "1" *-- "*" Projectile : rockets
+    Creep --> PlayerBoard : sender
+```
+
+| Element | Meaning | Code |
+|---|---|---|
+| `Game` | The deterministic simulation of all boards of one match | `Game.swift` |
+| `Rules` | Values that are not tied to a tower or creep type (start values, intervals, delays) | `Rules.swift` |
+| `GameMap` | Path points and blocked cells, the same for all boards | `GameMap.swift` |
+| `PlayerBoard` | State of one player: credits, income, lives, towers and the creeps walking on this board | `Entities.swift` |
+| `Tower`, `Creep`, `Projectile` | Units on a board. Their types and values (`TowerKind`, `CreepType`) come from the original. | `Entities.swift`, `TowerType.swift`, `CreepType.swift` |
+| `ScheduledCommand`, `Command` | An action of a player with the tick in which it takes effect | `Command.swift` |
+
+The terms are explained in the glossary (section 12). Section 8.2 gives the reason why all values in
+this model are integers.
+
+## 8.2 Determinism
 
 Lockstep (ADR-2) only works if every device computes exactly the same game from the same inputs. The core
 is built on these rules:
@@ -33,7 +121,7 @@ flowchart LR
     cmp -- no --> stop[desynced: game stops on all devices]
 ```
 
-## 8.2 Checking external input (Postel's law)
+## 8.3 Checking external input (Postel's law)
 
 After a crash caused by an unexpected value from Game Center, one rule applies everywhere: every value
 from outside is checked before use. "Outside" means other devices, Bonjour TXT records, Game Center,
@@ -52,7 +140,7 @@ saved files and received map files.
 
 The robustness tests (`RobustnessTests.swift`) feed broken values into these checks.
 
-## 8.3 Pause, leaving and lost connections
+## 8.4 Pause, leaving and lost connections
 
 A network game has no referee. The host settles everything that must be settled once.
 
@@ -65,7 +153,7 @@ A network game has no referee. The host settles everything that must be settled 
 | The host leaves | Host handover (section 6.5). |
 | Connection to the last opponent lost | Game Center: the device that was online wins (section 6.4). Nearby: no winner. |
 
-## 8.4 Energy efficiency
+## 8.5 Energy efficiency
 
 Energy is measured on a real iPhone with the Instruments Power Profiler and Time Profiler
 (`tools/energy/`). All results are in [`docs/energy.md`](../../energy.md). The concept has four parts:
@@ -84,7 +172,7 @@ Energy is measured on a real iPhone with the Instruments Power Profiler and Time
 The evaluation after a game takes up the topic. It rates each player's defense with defense rate,
 utilization and defense share.
 
-## 8.5 Localization
+## 8.6 Localization
 
 - English is the source language. German is the translation in the String Catalog
   `Localizable.xcstrings`.
@@ -93,7 +181,7 @@ utilization and defense share.
 - `tools/strings/normalize.swift` writes the catalog in Xcode's own layout, so that Xcode does not rewrite
   the whole file after a change by a script.
 
-## 8.6 Versions and compatibility
+## 8.7 Versions and compatibility
 
 | Number | Meaning | Example |
 |---|---|---|
@@ -110,7 +198,7 @@ Online games keep the computer opponents of simulation version 7, so devices wit
 same game. Games against the computer on one device already use newer computer opponents (simulation
 version 10).
 
-## 8.7 Feature switches
+## 8.8 Feature switches
 
 `Features.swift` holds switches for functions that are not finished. Their entry points only appear where
 a switch is on.
@@ -121,7 +209,7 @@ a switch is on.
 | `customMapCloudSync` | Off until the iCloud capability is set up |
 | `CSGameCenter` (Info.plist) | Switches sign-in, leaderboards, achievements and online games on |
 
-## 8.8 Testing
+## 8.9 Testing
 
 | Level | Tool | Content |
 |---|---|---|
@@ -133,20 +221,20 @@ a switch is on.
 The lockstep tests connect several `NetworkMatch` instances through in-memory transports and check that
 all of them reach the same checksum, also after a host handover.
 
-## 8.9 Diagnostics
+## 8.10 Diagnostics
 
 Without a server there is no central log. Test builds compiled with `NETLOG` write one line per event and
 one line per second of play to `Documents/netlog.txt`: tick, time spent waiting, how far the packets of
 the others are ahead, host, round trip, input delay, messages and bytes sent. Testers send the file from
 the options. App Store builds write nothing.
 
-## 8.10 Privacy
+## 8.11 Privacy
 
 The app collects no data and does not track. It needs no account of its own, because Game Center signs the
 player in. The privacy manifest `PrivacyInfo.xcprivacy` declares only the use of `UserDefaults`. The only
 request to a server other than Game Center is the online check in section 6.4. It sends no data.
 
-## 8.11 Generated assets
+## 8.12 Generated assets
 
 Graphics, sounds, music and maps are generated by scripts, not drawn by hand:
 

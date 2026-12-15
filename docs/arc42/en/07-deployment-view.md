@@ -51,6 +51,18 @@ flowchart TB
 | Game Center | Sign-in, matchmaking, message relay between devices, leaderboards and achievements. Apple runs it. |
 | GitHub | The public repository with code and this documentation. The support page and the privacy policy lie in the repository `Diavolezza.github.io` (folder `creepsmash/`), the source files in `docs/appstore/web/`. |
 
+### Mapping of building blocks to nodes
+
+| Building block or artifact (section 5) | Node |
+|---|---|
+| CreepSmash app with `CreepSmashCore`, `MapPreview`, `MapThumbnail` | Player devices, delivered by the App Store or TestFlight |
+| Same app in Debug | iOS simulators and test devices on the developer's Mac |
+| `CreepSmashCore` tests (`swift test`) | Developer's Mac |
+| `tools/`, `build.sh` | Developer's Mac. Their output (assets, `BuiltInMaps.swift`) is part of the app. |
+| Store texts, leaderboards, achievements | App Store Connect and Game Center. `tools/appstore/game_center.py` sets up leaderboards and achievements. |
+| Support page and privacy policy | GitHub Pages, source in `docs/appstore/web/` |
+| This documentation, `docs/SPEC.md`, `docs/energy.md` | GitHub repository |
+
 ## 7.2 Infrastructure level 2: one device
 
 | Software | Packaging | Notes |

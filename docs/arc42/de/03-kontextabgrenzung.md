@@ -65,3 +65,24 @@ flowchart LR
 | Online-Prüfung | HTTPS-GET von `www.apple.com/library/test/success.html` | Nur in einer Game-Center-Runde, nachdem die Verbindung zum letzten Gegner abgerissen ist (siehe Abschnitt 6.4). |
 | Kartendateien | Uniform Type `de.wanner-it.creepsmash.map`, Endung `.creepmap` | Textformat, gelesen werden höchstens 64 KB. |
 | Bestenlisten und Erfolge | GameKit | Schnellste Siege je Stärke und Gegnerzahl, 17 Erfolge. |
+
+### Zuordnung fachlicher Partner zu Kanälen
+
+| Fachlicher Partner | Technische Kanäle |
+|---|---|
+| Spieler | Touch, Tastatur und Zeiger am eigenen Gerät (kein Netzkanal) |
+| Mitspieler | Online-Spiel (über Game Center) oder Spiel in der Nähe mit Suche in der Nähe |
+| Game Center | Online-Spiel, Bestenlisten und Erfolge |
+| Dateien, AirDrop, Nachrichten, Mail | Kartendateien, Netzwerkprotokoll über den Teilen-Dialog |
+| App Store, TestFlight, GitHub Pages | zur Laufzeit keine |
+| www.apple.com | Online-Prüfung. Kein fachlicher Partner, nur ein technisches Hilfsmittel nach einem Verbindungsabbruch. |
+
+### Risiken an den externen Schnittstellen
+
+| Schnittstelle | Risiko | Wirkung und Umgang |
+|---|---|---|
+| Game Center | Nicht erreichbar, oder Apple ändert GameKit | Keine Online-Spiele. Spiele in der Nähe und gegen den Computer gehen weiter. Siehe R1 und R4 in Abschnitt 11. |
+| Bonjour, lokales Netz | Der Spieler verweigert die Erlaubnis für das lokale Netz. | Spiele in der Nähe finden sich nicht. Die App zeigt, wo sich das in den iOS-Einstellungen erlauben lässt. |
+| www.apple.com | Apple entfernt oder ändert die Testseite. | Die Prüfung schlägt fehl. Nach einem Verbindungsabbruch gewinnt dann kein Gerät (ADR-8). Geprüft werden Status 200, Größe und Inhalt der Antwort. |
+| Kartendateien | Eine empfangene Datei ist zu groß, kaputt oder feindlich. | Gelesen werden höchstens 64 KB. Die App bietet die Karte nur an, wenn sie alle Regeln erfüllt (Abschnitt 8.3). |
+| Andere Geräte | Eine veränderte App sendet ungültige Befehle. | Jedes Gerät lehnt sie gleich ab (Q15 in Abschnitt 10). |

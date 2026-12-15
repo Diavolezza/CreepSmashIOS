@@ -65,3 +65,24 @@ flowchart LR
 | Online check | HTTPS GET of `www.apple.com/library/test/success.html` | Only in a Game Center round after the connection to the last opponent dropped (see section 6.4). |
 | Map files | Uniform Type `de.wanner-it.creepsmash.map`, extension `.creepmap` | Text format, at most 64 KB are read. |
 | Leaderboards and achievements | GameKit | Fastest wins per difficulty and number of opponents, 17 achievements. |
+
+### Mapping of business partners to channels
+
+| Business partner | Technical channels |
+|---|---|
+| Player | Touch, keyboard and pointer on the own device (no network channel) |
+| Other players | Online game (through Game Center) or game nearby with discovery nearby |
+| Game Center | Online game, leaderboards and achievements |
+| Files, AirDrop, Messages, Mail | Map files, network log through the share sheet |
+| App Store, TestFlight, GitHub Pages | none at runtime |
+| www.apple.com | Online check. Not a business partner: only a technical aid after a lost connection. |
+
+### Risks at the external interfaces
+
+| Interface | Risk | Effect and handling |
+|---|---|---|
+| Game Center | Not available, or Apple changes GameKit | No online games. Games nearby and against the computer still work. See R1 and R4 in section 11. |
+| Bonjour, local network | The player denies the permission for the local network. | Games nearby cannot find each other. The app shows where to allow it in the iOS settings. |
+| www.apple.com | Apple removes or changes the test page. | The check fails. After a lost connection no device wins (ADR-8). The answer is checked for status 200, size and content. |
+| Map files | A received file is too large, broken or hostile. | At most 64 KB are read. The app offers the map only if it passes all rules (section 8.3). |
+| Other devices | A modified app sends invalid commands. | Every device rejects them the same way (Q15 in section 10). |

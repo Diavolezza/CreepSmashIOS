@@ -2,18 +2,31 @@
 
 ## 5.1 Whitebox overall system (level 1)
 
+Rationale: the split follows ADR-4. Everything that must compute the same on every device lies in
+`CreepSmashCore`. The app connects the core to the screen, the network and the storage of the device. The
+external partners are those of the business and technical context (section 3). The App Store and the
+support pages have no interface at runtime and are left out.
+
 ```mermaid
 flowchart TB
+    player([Player])
+    others([Other devices<br/>in the round])
+    gc[Game Center]
+    files[Files, AirDrop,<br/>Messages, Mail]
+    apple[www.apple.com]
+    dev([Developer])
+
     subgraph app["CreepSmash app (target CreepSmash, folder CreepSmash/)"]
         ui[User interface<br/>SwiftUI views]
         ctrl[Game control<br/>GameController]
         mm[Matchmaking<br/>Matchmaker, NearbyFinder, GameCenter]
-        svc[Device services<br/>stores, sound, language, NetLog]
+        svc[Device services<br/>stores, sound, language,<br/>ConnectionCheck, NetLog]
     end
     core[["CreepSmashCore<br/>(Swift package, no UI)"]]
     ext["App extensions<br/>MapPreview, MapThumbnail"]
     tools["tools/<br/>(Python and shell, on the Mac only)"]
 
+    player <--> ui
     ui --> ctrl
     ui --> mm
     ui --> svc
@@ -21,23 +34,31 @@ flowchart TB
     mm --> core
     svc --> core
     ext --> core
+    mm <-- "GameKit" --> gc
+    mm <-- "TCP over Bonjour" --> others
+    gc <--> others
+    svc <-- ".creepmap files" --> files
+    files --> ext
+    svc -- "test page after<br/>a lost connection" --> apple
+    svc -- "network log<br/>(test builds)" --> dev
     tools -. "generates maps, sprites,<br/>sounds, music, icon" .-> app
     tools -. "generates BuiltInMaps.swift" .-> core
 ```
 
-Everything that must compute the same on every device lies in `CreepSmashCore`. The core
-imports Foundation and, for map files and map pictures, CryptoKit, Core Graphics, ImageIO and
-UniformTypeIdentifiers. It does not import SwiftUI, GameKit or the Network framework. The app connects the core to the screen, the network and the storage of the device.
+The core imports Foundation and, for map files and map pictures, CryptoKit, Core Graphics, ImageIO and
+UniformTypeIdentifiers. It does not import SwiftUI, GameKit or the Network framework.
 
-| Building block | Responsibility |
-|---|---|
-| CreepSmashCore | Game rules and values, deterministic simulation of all boards, computer opponents, lockstep protocol, lobby, host handover, maps and map editor, saved games, statistics and achievements. 21 source files, about 7,300 lines, 187 tests. |
-| User interface | Start screen, setup, multiplayer page, game screen with boards and controls, results and evaluation, records, map workshop and editor, options, credits. |
-| Game control | Runs a game on the display clock, turns taps into commands, collects events for effects and sound, prepares the values shown (HUD), saves games. |
-| Matchmaking | Finds other players nearby (Bonjour) or through Game Center and runs the lobby until the game starts. |
-| Device services | Persistent records (`ProgressStore`), saved game (`SavedGameStore`), own maps (`CustomMapLibrary`), sound and music (`SoundManager`), language (`AppLanguage`), network log for test builds (`NetLog`), feature switches (`Features`). |
-| App extensions | `MapPreview` shows a `.creepmap` file in Quick Look. `MapThumbnail` draws its icon in the Files app. Both use `MapRenderer` and `CustomMap` from the core. |
-| tools/ | Generates the 14 maps, the sprites of towers and creeps, the sound effects, the music, the logo and the app icon. Contains the energy measurement scripts and the App Store and Game Center setup. |
+| Building block | Responsibility | Interfaces | Location |
+|---|---|---|---|
+| CreepSmashCore | Game rules and values, deterministic simulation of all boards, computer opponents, lockstep protocol, lobby, host handover, maps and map editor, saved games, statistics and achievements. 21 source files, about 7,300 lines, 187 tests. | Provides `Match`, `Game`, `CustomMap`, `MapRenderer`. Expects `Transport` and `CloudKeyValueStore`. | `CreepSmashCore/Sources/CreepSmashCore/`, tests in `CreepSmashCore/Tests/` |
+| User interface | Start screen, setup, multiplayer page, game screen with boards and controls, results and evaluation, records, map workshop and editor, options, credits. | Touch, keyboard and pointer input from the player | `CreepSmash/*View.swift`, `GameScreen.swift`, `BoardView.swift`, `ControlPanel.swift` |
+| Game control | Runs a game on the display clock, turns taps into commands, collects events for effects and sound, prepares the values shown (HUD), saves games. | Uses `Match` | `CreepSmash/GameController.swift`, `Effects.swift` |
+| Matchmaking | Finds other players nearby (Bonjour) or through Game Center and runs the lobby until the game starts. | GameKit, Network framework. Provides `Transport` implementations. | `CreepSmash/Matchmaker.swift`, `Nearby.swift`, `GameCenter.swift` |
+| Device services | Persistent records (`ProgressStore`), saved game (`SavedGameStore`), own maps and their exchange (`CustomMapLibrary`, `MapSharing`), sound and music (`SoundManager`), language (`AppLanguage`), check after a lost connection (`ConnectionCheck`), network log for test builds (`NetLog`), feature switches (`Features`). | `UserDefaults`, files, share sheet, `NWPathMonitor`, HTTPS | `CreepSmash/*Store.swift`, `CustomMapLibrary.swift`, `MapSharing.swift`, `SoundManager.swift`, `AppLanguage.swift`, `ConnectionCheck.swift`, `NetLog.swift`, `Features.swift` |
+| App extensions | `MapPreview` shows a `.creepmap` file in Quick Look. `MapThumbnail` draws its icon in the Files app. | Quick Look extension points of iOS. Use `MapRenderer` and `CustomMap`. | `MapPreview/`, `MapThumbnail/` |
+| tools/ | Generates the 14 maps, the sprites of towers and creeps, the sound effects, the music, the logo and the app icon. Contains the energy measurement scripts and the App Store and Game Center setup. | Writes into `CreepSmash/Assets.xcassets`, `CreepSmash/Sounds/` and `BuiltInMaps.swift`. App Store Connect API. | `tools/`, `build.sh` |
+
+Open issues of the building blocks are listed in section 11.
 
 ### Important interfaces
 
@@ -48,6 +69,11 @@ UniformTypeIdentifiers. It does not import SwiftUI, GameKit or the Network frame
 | `CloudKeyValueStore` | `CreepSmashCore/CustomMapStore.swift` | Abstraction of the iCloud key-value store, so the map store can be tested without iCloud. |
 
 ## 5.2 Level 2: CreepSmashCore
+
+Rationale: the core is split by reason for change. Rules and simulation change with the game design and
+the simulation version. The network part changes with the protocol version. Maps change with the map
+format. `Match` hides from the app whether the opponents are local bots or other devices.
+
 
 ```mermaid
 flowchart TB
@@ -103,6 +129,12 @@ flowchart TB
 | Progress | `Progress.swift` | Statistics per game, defense evaluation, leaderboard of fastest wins, achievements. |
 
 ## 5.3 Level 2: CreepSmash app
+
+Rationale: views display state and pass on input. They store only small display settings themselves,
+such as the last tab shown. `CreepSmashApp` creates the `Match`, `GameController` runs it. Matchmaking is
+separate from the game screen, because it ends when the game starts. GameKit, network, game data and sound
+each have their own type, so the views stay free of them.
+
 
 ```mermaid
 flowchart TB

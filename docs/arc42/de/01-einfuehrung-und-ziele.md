@@ -31,13 +31,13 @@ Die Neuauflage übernimmt Regeln und Werte des Java-Originals von 2008 (siehe
 
 Die fünf wichtigsten Qualitätsziele, nach Priorität geordnet:
 
-| Priorität | Qualitätsziel | Begründung |
-|---|---|---|
-| 1 | Spielgefühl (Reaktionszeit) | Das Spiel darf nie hängen, auch nicht selten. Ein Tipp auf einen Turm- oder Creep-Knopf wirkt nach etwa 0,2 bis 0,4 Sekunden, auch im Online-Spiel. Stehen Spielgefühl und Energiesparen gegeneinander, hat das Spielgefühl Vorrang. |
-| 2 | Fehlertoleranz gegenüber externen Eingaben | Alles von anderen Geräten, von Game Center, aus Bonjour oder aus Dateien wird vor der Verwendung geprüft. Falsche Daten führen zu einer verworfenen Nachricht oder einer getrennten Verbindung, nie zu einem Absturz. |
-| 3 | Konsistenz des Spielzustands | Alle Geräte eines Online-Spiels berechnen genau dasselbe Spiel. Eine Abweichung wird innerhalb einer Sekunde erkannt. |
-| 4 | Energieeffizienz | Die App braucht wenig Akku, in den Menüs wie im Spiel. Ein Online-Spiel kostet nur wenig mehr Energie als ein Spiel gegen den Computer. |
-| 5 | Betrieb ohne Betreuung | Das Spiel läuft über Jahre ohne Server, ohne Betriebskosten und ohne dass jemand einen Dienst patchen oder neu starten muss. |
+| Priorität | Qualitätsziel | Begründung | Szenarien |
+|---|---|---|---|
+| 1 | Spielgefühl (Reaktionszeit) | Das Spiel darf nie hängen, auch nicht selten. Ein Tipp auf einen Turm- oder Creep-Knopf wirkt nach etwa 0,2 bis 0,4 Sekunden, auch im Online-Spiel. Stehen Spielgefühl und Energiesparen gegeneinander, hat das Spielgefühl Vorrang. | Q1, Q2, Q8 |
+| 2 | Fehlertoleranz gegenüber externen Eingaben | Alles von anderen Geräten, von Game Center, aus Bonjour oder aus Dateien wird vor der Verwendung geprüft. Falsche Daten führen zu einer verworfenen Nachricht oder einer getrennten Verbindung, nie zu einem Absturz. | Q6, Q9, Q15 |
+| 3 | Konsistenz des Spielzustands | Alle Geräte eines Online-Spiels berechnen genau dasselbe Spiel. Eine Abweichung wird innerhalb einer Sekunde erkannt. | Q7, Q10, Q15 |
+| 4 | Energieeffizienz | Die App braucht wenig Akku, in den Menüs wie im Spiel. Ein Online-Spiel kostet nur wenig mehr Energie als ein Spiel gegen den Computer. | Q3, Q4, Q5 |
+| 5 | Betrieb ohne Betreuung | Das Spiel läuft über Jahre ohne Server, ohne Betriebskosten und ohne dass jemand einen Dienst patchen oder neu starten muss. | Q14, Q16 |
 
 Abschnitt 10 verfeinert diese Ziele zu Szenarien mit Messwerten.
 

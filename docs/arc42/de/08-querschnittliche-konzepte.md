@@ -1,6 +1,95 @@
 # 8 Querschnittliche Konzepte
 
-## 8.1 Determinismus
+## 8.1 Fachliches Datenmodell
+
+Der Spielzustand einer Partie ist ein `Game` mit einem `PlayerBoard` je Spieler. Alle Spieler spielen auf
+derselben `GameMap`. Spieler ändern den Zustand nur über Befehle, die jeweils für einen Tick eingeplant
+sind.
+
+```mermaid
+classDiagram
+    direction LR
+    class Game {
+        tick
+        isFinished
+        winner
+        step()
+        schedule(ScheduledCommand)
+        checksum()
+    }
+    class Rules {
+        startCredits
+        incomeIntervalTicks
+        inputDelayTicks
+    }
+    class GameMap {
+        id
+        path
+        blocked
+    }
+    class PlayerBoard {
+        name
+        credits
+        income
+        lives
+        sendMode
+    }
+    class Tower {
+        kind
+        level
+        cell
+        strategy
+        activity
+    }
+    class Creep {
+        type
+        sender
+        health
+        speed
+    }
+    class Projectile {
+        targetId
+    }
+    class ScheduledCommand {
+        tick
+        player
+        sequence
+    }
+    class Command {
+        <<enumeration>>
+        buildTower
+        upgradeTower
+        sellTower
+        setStrategy
+        sendCreeps
+        setSendMode
+        surrender
+    }
+
+    Game "1" --> "1" Rules
+    Game "1" --> "1" GameMap
+    Game "1" *-- "2..4" PlayerBoard
+    Game "1" o-- "*" ScheduledCommand : eingeplant
+    ScheduledCommand --> Command
+    PlayerBoard "1" *-- "*" Tower
+    PlayerBoard "1" *-- "*" Creep : auf diesem Spielfeld
+    Tower "1" *-- "*" Projectile : Raketen
+    Creep --> PlayerBoard : Absender
+```
+
+| Element | Bedeutung | Code |
+|---|---|---|
+| `Game` | Die deterministische Simulation aller Spielfelder einer Partie | `Game.swift` |
+| `Rules` | Werte, die nicht an einen Turm- oder Creep-Typ gebunden sind (Startwerte, Intervalle, Verzögerungen) | `Rules.swift` |
+| `GameMap` | Wegpunkte und gesperrte Felder, für alle Spielfelder gleich | `GameMap.swift` |
+| `PlayerBoard` | Zustand eines Spielers: Credits, Einkommen, Leben, Türme und die Creeps, die auf diesem Spielfeld laufen | `Entities.swift` |
+| `Tower`, `Creep`, `Projectile` | Einheiten auf einem Spielfeld. Ihre Typen und Werte (`TowerKind`, `CreepType`) stammen aus dem Original. | `Entities.swift`, `TowerType.swift`, `CreepType.swift` |
+| `ScheduledCommand`, `Command` | Eine Aktion eines Spielers mit dem Tick, in dem sie wirkt | `Command.swift` |
+
+Die Begriffe sind im Glossar (Abschnitt 12) erklärt. Warum alle Werte in diesem Modell ganze Zahlen sind,
+steht in Abschnitt 8.2.
+
+## 8.2 Determinismus
 
 Lockstep (ADR-2) funktioniert nur, wenn jedes Gerät aus denselben Eingaben genau dasselbe Spiel berechnet.
 Dafür gelten im Kern diese Regeln:
@@ -33,7 +122,7 @@ flowchart LR
     cmp -- nein --> stop[desynced: Spiel hält auf allen Geräten an]
 ```
 
-## 8.2 Prüfung externer Eingaben (Postels Gesetz)
+## 8.3 Prüfung externer Eingaben (Postels Gesetz)
 
 Nach einem Absturz durch einen unerwarteten Wert von Game Center gilt überall eine Regel: Jeder Wert von
 außen wird vor der Verwendung geprüft. „Von außen“ heißt: von anderen Geräten, aus Bonjour-TXT-Einträgen,
@@ -52,7 +141,7 @@ von Game Center, aus gespeicherten Dateien und aus empfangenen Kartendateien.
 
 Die Robustheitstests (`RobustnessTests.swift`) schicken fehlerhafte Werte durch diese Prüfungen.
 
-## 8.3 Pause, Verlassen und Verbindungsabbruch
+## 8.4 Pause, Verlassen und Verbindungsabbruch
 
 Ein Netzwerkspiel hat keinen Schiedsrichter. Der Host regelt alles, was nur einmal geregelt werden darf.
 
@@ -65,7 +154,7 @@ Ein Netzwerkspiel hat keinen Schiedsrichter. Der Host regelt alles, was nur einm
 | Der Host verlässt das Spiel | Host-Übergabe (Abschnitt 6.5). |
 | Verbindung zum letzten Gegner abgerissen | Game Center: Das Gerät, das online war, gewinnt (Abschnitt 6.4). In der Nähe: kein Sieger. |
 
-## 8.4 Energieeffizienz
+## 8.5 Energieeffizienz
 
 Energie wird auf einem echten iPhone mit dem Power Profiler und dem Time Profiler von Instruments gemessen
 (`tools/energy/`). Alle Ergebnisse stehen in [`docs/energy.md`](../../energy.md). Das Konzept hat vier
@@ -88,7 +177,7 @@ Teile:
 Die Auswertung nach dem Spiel greift das Thema auf. Sie bewertet die Abwehr jedes Spielers mit
 Abwehrquote, Auslastung und Abwehranteil.
 
-## 8.5 Lokalisierung
+## 8.6 Lokalisierung
 
 - Englisch ist die Ausgangssprache. Deutsch ist die Übersetzung im String-Katalog `Localizable.xcstrings`.
 - Der Spieler kann die Sprache mit einer Flagge auf dem Startbildschirm umschalten. Ohne eigene Wahl gilt
@@ -96,7 +185,7 @@ Abwehrquote, Auslastung und Abwehranteil.
 - `tools/strings/normalize.swift` schreibt den Katalog in Xcodes eigenem Layout. So schreibt Xcode nach
   einer Änderung durch ein Skript nicht die ganze Datei um.
 
-## 8.6 Versionen und Kompatibilität
+## 8.7 Versionen und Kompatibilität
 
 | Nummer | Bedeutung | Beispiel |
 |---|---|---|
@@ -114,7 +203,7 @@ Online-Spiele behalten die Computergegner der Simulationsversion 7, damit Gerät
 dasselbe Spiel berechnen. Spiele gegen den Computer auf einem Gerät nutzen schon neuere Computergegner
 (Simulationsversion 10).
 
-## 8.7 Funktionsschalter
+## 8.8 Funktionsschalter
 
 `Features.swift` enthält Schalter für Funktionen, die noch nicht fertig sind. Ihre Einstiege erscheinen nur,
 wo ein Schalter an ist.
@@ -125,7 +214,7 @@ wo ein Schalter an ist.
 | `customMapCloudSync` | Aus, bis die iCloud-Capability eingerichtet ist |
 | `CSGameCenter` (Info.plist) | Schaltet Anmeldung, Bestenlisten, Erfolge und Online-Spiele ein |
 
-## 8.8 Tests
+## 8.9 Tests
 
 | Ebene | Werkzeug | Inhalt |
 |---|---|---|
@@ -137,21 +226,21 @@ wo ein Schalter an ist.
 Die Lockstep-Tests verbinden mehrere `NetworkMatch`-Instanzen über Verbindungen im Speicher und prüfen, dass
 alle dieselbe Prüfsumme erreichen, auch nach einer Host-Übergabe.
 
-## 8.9 Diagnose
+## 8.10 Diagnose
 
 Ohne Server gibt es kein zentrales Log. Testversionen, die mit `NETLOG` übersetzt sind, schreiben je
 Ereignis und je Sekunde Spielzeit eine Zeile in `Documents/netlog.txt`: Tick, Wartezeit, Vorlauf der
 Pakete der anderen, Host, Rundlauf, Eingabeverzögerung, gesendete Nachrichten und Bytes. Tester schicken
 die Datei aus den Optionen. App-Store-Versionen schreiben nichts.
 
-## 8.10 Datenschutz
+## 8.11 Datenschutz
 
 Die App erhebt keine Daten und trackt nicht. Ein eigenes Konto ist nicht nötig, weil Game Center den
 Spieler anmeldet. Das Privacy Manifest `PrivacyInfo.xcprivacy` gibt nur die Nutzung von `UserDefaults` an.
 Die einzige Anfrage an einen Server außer Game Center ist die Online-Prüfung aus Abschnitt 6.4. Sie
 überträgt keine Daten.
 
-## 8.11 Erzeugte Assets
+## 8.12 Erzeugte Assets
 
 Grafiken, Töne, Musik und Karten erzeugen Skripte, niemand zeichnet sie von Hand:
 

@@ -3,22 +3,24 @@
 Each decision is written as a short Architecture Decision Record (ADR) with context, decision,
 alternatives and consequences. The list starts with the decisions that shape the most code.
 
-| ADR | Decision | Status |
-|---|---|---|
-| [ADR-1](#adr-1-no-server-one-device-is-the-host) | No server, one device is the host | accepted |
-| [ADR-2](#adr-2-lockstep-instead-of-sending-the-game-state) | Lockstep instead of sending the game state | accepted |
-| [ADR-3](#adr-3-integer-arithmetic-in-the-game-core) | Integer arithmetic in the game core | accepted |
-| [ADR-4](#adr-4-game-core-as-a-swift-package-without-ui) | Game core as a Swift package without UI | accepted |
-| [ADR-5](#adr-5-game-center-for-online-play-bonjour-nearby) | Game Center for online play, Bonjour nearby | accepted |
-| [ADR-6](#adr-6-a-bundle-every-tick) | A bundle every tick | accepted |
-| [ADR-7](#adr-7-host-handover-instead-of-ending-the-round) | Host handover instead of ending the round | accepted |
-| [ADR-8](#adr-8-the-device-that-is-online-wins-after-a-lost-connection) | The device that is online wins after a lost connection | accepted |
-| [ADR-9](#adr-9-saved-games-store-inputs-not-state) | Saved games store inputs, not state | accepted |
-| [ADR-10](#adr-10-all-assets-new-under-the-mit-license) | All assets new, under the MIT License | accepted |
+| ADR | Decision | Status | Date |
+|---|---|---|---|
+| [ADR-1](#adr-1-no-server-one-device-is-the-host) | No server, one device is the host | accepted | 2026-10-05 |
+| [ADR-2](#adr-2-lockstep-instead-of-sending-the-game-state) | Lockstep instead of sending the game state | accepted | 2026-10-05 |
+| [ADR-3](#adr-3-integer-arithmetic-in-the-game-core) | Integer arithmetic in the game core | accepted | 2026-10-05 |
+| [ADR-4](#adr-4-game-core-as-a-swift-package-without-ui) | Game core as a Swift package without UI | accepted | 2026-10-05 |
+| [ADR-5](#adr-5-game-center-for-online-play-bonjour-nearby) | Game Center for online play, Bonjour nearby | accepted | 2026-10-22 |
+| [ADR-6](#adr-6-a-bundle-every-tick) | A bundle every tick | accepted | 2026-11-12 |
+| [ADR-7](#adr-7-host-handover-instead-of-ending-the-round) | Host handover instead of ending the round | accepted | 2026-10-13 |
+| [ADR-8](#adr-8-the-device-that-is-online-wins-after-a-lost-connection) | The device that is online wins after a lost connection | accepted | 2026-11-09 |
+| [ADR-9](#adr-9-saved-games-store-inputs-not-state) | Saved games store inputs, not state | accepted | 2026-10-09 |
+| [ADR-10](#adr-10-all-assets-new-under-the-mit-license) | All assets new, under the MIT License | accepted | 2026-10-07 |
 
 ---
 
 ## ADR-1: No server, one device is the host
+
+Status: accepted, 2026-10-05
 
 **Context.** The original from 2008 had a Java server with a lobby. It assigned each action an execution
 round, sent it to all clients and set the pace. Operating it was a burden: someone had to patch it, restart
@@ -49,6 +51,8 @@ who is out after a lost connection or an expired pause and whose pause counts.
 
 ## ADR-2: Lockstep instead of sending the game state
 
+Status: accepted, 2026-10-05
+
 **Context.** A game has up to four boards with many creeps, towers and projectiles. Sending this state 20
 times a second would cost bandwidth and energy. The original already used lockstep with a server.
 
@@ -64,10 +68,12 @@ need prediction and correction for a smooth picture. Sending deltas: complex and
 - (+) Small messages: about 740 bytes per second and direction in a real game.
 - (+) Cheating by sending a wrong state is not possible. An invalid command is dropped on every device.
 - (−) The simulation must be bit-identical on all devices (ADR-3). Every change to it breaks
-  compatibility (section 8.6).
+  compatibility (section 8.7).
 - (−) The slowest device sets the pace. If a bundle is late, everyone waits.
 
 ## ADR-3: Integer arithmetic in the game core
+
+Status: accepted, 2026-10-05
 
 **Context.** Lockstep needs the same result on every device. Floating point results can differ between
 compilers, optimization levels and processors, for example with fused multiply-add.
@@ -87,12 +93,18 @@ library: an extra dependency for what plain `Int` already does.
 
 ## ADR-4: Game core as a Swift package without UI
 
+Status: accepted, 2026-10-05
+
 **Context.** Rules, simulation, bots and the network protocol must be testable without a device and
 without a simulator. The same code runs in the app and in two app extensions.
 
 **Decision.** Everything that must compute the same on every device lies in the Swift package
 `CreepSmashCore`. It does not import SwiftUI, GameKit or the Network framework. The app provides the
 `Transport` implementations and the UI.
+
+**Alternatives.** Core files directly in the app target: no compiler check that the core stays free
+of UI and network code. The tests need a simulator. An Xcode framework target: the same separation, but
+the tests also run only through Xcode.
 
 **Consequences.**
 
@@ -102,6 +114,8 @@ without a simulator. The same code runs in the app and in two app extensions.
 - (−) The package is compiled optimized also in debug builds, which makes debugging the core harder.
 
 ## ADR-5: Game Center for online play, Bonjour nearby
+
+Status: accepted, 2026-10-22
 
 **Context.** Players must find each other over the internet, behind routers and mobile networks, without a
 server of the developer's own.
@@ -124,6 +138,8 @@ cannot lose a command, so it would rebuild what `.reliable` provides.
 - (−) Game Center does not run in the simulator. Every online test needs two devices and two accounts.
 
 ## ADR-6: A bundle every tick
+
+Status: accepted, 2026-11-12
 
 **Context.** Protocol 7 sent one packet per tick, also empty ones. The online game cost about 13 % more
 battery than a game against the computer, because the Wi-Fi radio could hardly sleep. Sending a bundle only
@@ -152,6 +168,8 @@ round trip, at most 8 ticks.
 
 ## ADR-7: Host handover instead of ending the round
 
+Status: accepted, 2026-10-13
+
 **Context.** With three or four people, the host may leave, crash or lose the network. Ending the round for
 everyone would punish the players who are still there.
 
@@ -170,6 +188,8 @@ merges them and sends back the missing packets and the tick in which each absent
 - (−) If the network splits into two groups, each group continues its own game.
 
 ## ADR-8: The device that is online wins after a lost connection
+
+Status: accepted, 2026-11-09
 
 **Context.** If the connection to the last opponent drops without a goodbye, each device only detects that the
 other one is gone. Both would count the other's surrender and both would win. A player could win by
@@ -190,12 +210,18 @@ referee: excluded by ADR-1.
 
 ## ADR-9: Saved games store inputs, not state
 
+Status: accepted, 2026-10-09
+
 **Context.** A game against the computer should be continued after the app was closed. The state of four
 boards with bots, their plans and their styles is large and changes with every version.
 
 **Decision.** A saved game contains the setup (map, rules, names, seed, simulation version) and the
 player's inputs with their ticks. Continuing replays the game from tick 0. Because the simulation is
 deterministic, the bots compute the same commands as before.
+
+**Alternatives.** Storing the whole state with `Codable`: every type of the core, including the bots'
+plans, would need a stable file format across versions. Not saving at all: a game against the computer
+would be lost whenever iOS ends the app in the background.
 
 **Consequences.**
 
@@ -206,11 +232,13 @@ deterministic, the bots compute the same commands as before.
 
 ## ADR-10: All assets new, under the MIT License
 
+Status: accepted, 2026-10-07
+
 **Context.** The original is under the GPLv3. The GPLv3 is considered incompatible with the App Store terms.
 The ten authors could not be reached for a license change.
 
 **Decision.** Nothing of the original is taken over. Code, graphics, sounds, music and maps are new. They
-are generated by scripts in `tools/` (section 8.11). The remake is under the MIT License. Only the rules and values come from the original. The tests use the path points of the original map "Blue" to check the rules.
+are generated by scripts in `tools/` (section 8.12). The remake is under the MIT License. Only the rules and values come from the original. The tests use the path points of the original map "Blue" to check the rules.
 
 **Consequences.**
 

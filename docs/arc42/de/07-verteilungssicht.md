@@ -51,6 +51,18 @@ flowchart TB
 | Game Center | Anmeldung, Spielersuche, Weiterleitung von Nachrichten zwischen Geräten, Bestenlisten und Erfolge. Apple betreibt es. |
 | GitHub | Das öffentliche Repository mit Code und dieser Dokumentation. Supportseite und Datenschutzerklärung liegen im Repository `Diavolezza.github.io` (Ordner `creepsmash/`), die Quelldateien in `docs/appstore/web/`. |
 
+### Zuordnung der Bausteine zu den Knoten
+
+| Baustein oder Artefakt (Abschnitt 5) | Knoten |
+|---|---|
+| CreepSmash-App mit `CreepSmashCore`, `MapPreview`, `MapThumbnail` | Geräte der Spieler, ausgeliefert über App Store oder TestFlight |
+| Dieselbe App im Debug-Build | iOS-Simulatoren und Testgeräte am Mac des Entwicklers |
+| Tests von `CreepSmashCore` (`swift test`) | Mac des Entwicklers |
+| `tools/`, `build.sh` | Mac des Entwicklers. Ihre Ergebnisse (Assets, `BuiltInMaps.swift`) sind Teil der App. |
+| Store-Texte, Bestenlisten, Erfolge | App Store Connect und Game Center. `tools/appstore/game_center.py` richtet Bestenlisten und Erfolge ein. |
+| Supportseite und Datenschutzerklärung | GitHub Pages, Quelle in `docs/appstore/web/` |
+| Diese Dokumentation, `docs/SPEC.md`, `docs/energy.md` | GitHub-Repository |
+
 ## 7.2 Infrastruktur Ebene 2: ein Gerät
 
 | Software | Verpackung | Hinweise |
