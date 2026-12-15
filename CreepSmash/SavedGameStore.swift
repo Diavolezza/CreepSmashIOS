@@ -36,7 +36,7 @@ extension SavedGame {
     var caption: String {
         let map = self.map.map { $0.isCustom ? $0.name : L(key: $0.name) } ?? mapID
         let count = opponents.count == 1 ? L("1 opponent") : L("\(opponents.count) opponents")
-        let time = GameScreen.duration(ticks: max(0, tick - rules.startTick), rules: rules)
+        let time = FinishedOverlay.duration(ticks: max(0, tick - rules.startTick), rules: rules)
         return [map, (opponents.first ?? .normal).label, count, time].joined(separator: " · ")
     }
 }

@@ -10,14 +10,14 @@ Blog post on how this remake was built with AI and where the limits were: [Rebui
 
 | Folder | Contents |
 |---|---|
-| `CreepSmashCore/` | Game core as a Swift package without UI: rules, values, deterministic simulation, network lockstep, computer opponent, tests |
+| `CreepSmashCore/` | Swift package without UI. `CreepSmashCore`: rules, values, deterministic simulation, network lockstep, computer opponent; `CreepSmashMapArt`: pictures of own maps (Core Graphics), used by the app and its Quick Look extensions; tests for both |
 | `CreepSmash/` | iOS app (SwiftUI): menu, boards, controls, effects, sound, matchmaking |
 | `CreepSmashTests/` | App tests: screen snapshots (`Snapshots/` holds the reference images per device) and unit tests of the app types |
 | `CreepSmashUITests/` | UI tests of the main flows (XCUITest) |
 | `CreepSmash.xcodeproj` | Xcode project (Xcode 16 or later; files in `CreepSmash/` are picked up automatically) |
 | `Config/Info.plist` | Info.plist keys Xcode cannot generate (local network / Bonjour) |
 | `docs/SPEC.md` | Game rules and values from the original, deliberate deviations |
-| `docs/arc42/` | Architecture documentation (arc42, English and German) |
+| `docs/arc42/` | Architecture documentation following the arc42 template, in English and German, diagrams in Mermaid |
 | `docs/energy.md` | Energy efficiency: what was measured, what was changed and what it brought (running record, rounds 1–4) |
 | `docs/appstore/` | App Store texts (English, German), privacy policy and support page (`web/`), Game Center identifiers |
 | `tools/` | Python scripts that generate the maps, the tower and creep sprites, the sound effects, the music, the logo and the app icon; App Store and Game Center setup (`appstore/`) |

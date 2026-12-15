@@ -1,0 +1,258 @@
+# 8 Querschnittliche Konzepte
+
+## 8.1 Fachliches Datenmodell
+
+Der Spielzustand einer Partie ist ein `Game` mit einem `PlayerBoard` je Spieler. Alle Spieler spielen auf
+derselben `GameMap`. Spieler ändern den Zustand nur über Befehle, die jeweils für einen Tick eingeplant
+sind.
+
+```mermaid
+classDiagram
+    direction LR
+    class Game {
+        tick
+        isFinished
+        winner
+        step()
+        schedule(ScheduledCommand)
+        checksum()
+    }
+    class Rules {
+        startCredits
+        incomeIntervalTicks
+        inputDelayTicks
+    }
+    class GameMap {
+        id
+        path
+        blocked
+    }
+    class PlayerBoard {
+        name
+        credits
+        income
+        lives
+        sendMode
+    }
+    class Tower {
+        kind
+        level
+        cell
+        strategy
+        activity
+    }
+    class Creep {
+        type
+        sender
+        health
+        speed
+    }
+    class Projectile {
+        targetId
+    }
+    class ScheduledCommand {
+        tick
+        player
+        sequence
+    }
+    class Command {
+        <<enumeration>>
+        buildTower
+        upgradeTower
+        sellTower
+        setStrategy
+        sendCreeps
+        setSendMode
+        surrender
+    }
+
+    Game "1" --> "1" Rules
+    Game "1" --> "1" GameMap
+    Game "1" *-- "2..4" PlayerBoard
+    Game "1" o-- "*" ScheduledCommand : eingeplant
+    ScheduledCommand --> Command
+    PlayerBoard "1" *-- "*" Tower
+    PlayerBoard "1" *-- "*" Creep : auf diesem Spielfeld
+    Tower "1" *-- "*" Projectile : Raketen
+    Creep --> PlayerBoard : Absender
+```
+
+| Element | Bedeutung | Code |
+|---|---|---|
+| `Game` | Die deterministische Simulation aller Spielfelder einer Partie | `Game.swift` |
+| `Rules` | Werte, die nicht an einen Turm- oder Creep-Typ gebunden sind (Startwerte, Intervalle, Verzögerungen) | `Rules.swift` |
+| `GameMap` | Wegpunkte und gesperrte Felder, für alle Spielfelder gleich | `GameMap.swift` |
+| `PlayerBoard` | Zustand eines Spielers: Credits, Einkommen, Leben, Türme und die Creeps, die auf diesem Spielfeld laufen | `Entities.swift` |
+| `Tower`, `Creep`, `Projectile` | Einheiten auf einem Spielfeld. Ihre Typen und Werte (`TowerKind`, `CreepType`) stammen aus dem Original. | `Entities.swift`, `TowerType.swift`, `CreepType.swift` |
+| `ScheduledCommand`, `Command` | Eine Aktion eines Spielers mit dem Tick, in dem sie wirkt | `Command.swift` |
+
+Die Begriffe sind im Glossar (Abschnitt 12) erklärt. Warum alle Werte in diesem Modell ganze Zahlen sind,
+steht in Abschnitt 8.2.
+
+## 8.2 Determinismus
+
+Lockstep (ADR-2) funktioniert nur, wenn jedes Gerät aus denselben Eingaben genau dasselbe Spiel berechnet.
+Dafür gelten im Kern diese Regeln:
+
+- Der Kern rechnet nur mit ganzen Zahlen. Positionen sind in Milli-Pixeln angegeben (1 px = 1000).
+  Abstände nutzen die ganzzahlige Quadratwurzel `isqrt`. Winkel für die Anzeige berechnet die App, nie der
+  Kern.
+- `Game.step()` führt die Befehle eines Ticks sortiert nach Spieler und laufender Nummer aus, aktualisiert
+  dann Türme und Creeps Spielfeld für Spielfeld, gibt danach die Creeps weiter, die das Ende erreicht haben. Zuletzt wird das Einkommen gutgeschrieben. Die Reihenfolge gehört zu den Regeln.
+- Computergegner verwenden den Zufallsgenerator `SplitMix` mit einem Startwert vom Host. Der Sendemodus
+  „Zufall“ leitet den Empfänger aus dem Spielzustand ab. Den Zufallsgenerator des Systems verwendet die
+  Simulation nicht.
+- `Game.checksum()` bildet einen FNV-1a-Hash (64 Bit) über den Zustand. Die Geräte vergleichen ihn alle 20
+  Ticks.
+- `NetMessage.simulationVersion` ändert sich bei jeder Änderung an Regeln oder Simulation. Gespeicherte
+  Spiele einer anderen Simulationsversion werden verworfen. Online-Runden bringen nur Geräte mit derselben
+  Protokollversion zusammen.
+
+```mermaid
+flowchart LR
+    setup[MatchSetup<br/>Karte, Regeln, Namen, Startwert] --> sim1[Game auf Gerät A]
+    setup --> sim2[Game auf Gerät B]
+    cmds[Befehle mit Tick] --> sim1
+    cmds --> sim2
+    sim1 --> h1[Prüfsumme A]
+    sim2 --> h2[Prüfsumme B]
+    h1 --> cmp{gleich?}
+    h2 --> cmp
+    cmp -- ja --> go[weiterspielen]
+    cmp -- nein --> stop[desynced: Spiel hält auf allen Geräten an]
+```
+
+## 8.3 Prüfung externer Eingaben (Postels Gesetz)
+
+Nach einem Absturz durch einen unerwarteten Wert von Game Center gilt überall eine Regel: Jeder Wert von
+außen wird vor der Verwendung geprüft. „Von außen“ heißt: von anderen Geräten, aus Bonjour-TXT-Einträgen,
+von Game Center, aus gespeicherten Dateien und aus empfangenen Kartendateien.
+
+| Quelle | Prüfung |
+|---|---|
+| Nachrichten anderer Geräte | JSON-Dekodierung mit `try?`. Eine unbekannte Nachricht wird ignoriert. TCP-Nachrichten über 1 MB trennen die Verbindung. |
+| Befehle anderer Geräte | `Game.schedule` ignoriert Befehle für unbekannte Spieler und für vergangene Ticks. `Game.execute` prüft Credits, Feld und Turmzustand und lehnt den Befehl auf jedem Gerät gleich ab. |
+| Setup vom Host | `Rules.isPlausible` prüft jeden Wert gegen einen Bereich. Namen werden auf 24 Zeichen ohne Zeilenumbruch gekürzt (`MatchSetup.cleanName`). |
+| Host-Übergabe | Pakete und Aufgabe-Ticks werden nur für Spieler dieses Spiels angenommen. |
+| Rundlaufmessung | Pings außerhalb eines plausiblen Uhrenbereichs werden nicht beantwortet. Rundläufe außerhalb von 0 bis 30 s werden verworfen. |
+| Werte von Game Center | Prozente und Punkte werden auf ihren Bereich begrenzt. |
+| Kartendateien | Gelesen werden höchstens 64 KB. Eine Karte muss jede Regel von `CustomMap` erfüllen (Weg am Rand, 20 bis 120 Felder, höchstens 4 Sprünge …). Eine defekte Datei im Speicher wird übersprungen und protokolliert. |
+| Gespeichertes Spiel | Simulationsversion und plausible Regeln werden geprüft. Das Nachspielen muss mit allen Eingaben aufgehen. |
+
+Die Robustheitstests (`RobustnessTests.swift`) schicken fehlerhafte Werte durch diese Prüfungen.
+
+## 8.4 Pause, Verlassen und Verbindungsabbruch
+
+Ein Netzwerkspiel hat keinen Schiedsrichter. Der Host regelt alles, was nur einmal geregelt werden darf.
+
+| Ereignis | Regel |
+|---|---|
+| Ein Spieler pausiert (auch durch Wechsel in den Hintergrund) | Das Spiel pausiert auf allen Geräten. Nur wer pausiert hat, kann weitermachen. Danach läuft ein Countdown von 3 Sekunden. |
+| Pause länger als 2 Minuten | Der Host sendet `pauseExpired`. Wer pausiert hat, scheidet aus. |
+| Zwei Spieler pausieren im selben Moment | Es zählt die Pause, die zuerst beim Host ankam. |
+| Ein Gast verlässt das Spiel | Der Gast gibt im nächsten Bündel des Hosts auf. Die anderen spielen weiter. |
+| Der Host verlässt das Spiel | Host-Übergabe (Abschnitt 6.5). |
+| Verbindung zum letzten Gegner abgerissen | Game Center: Das Gerät, das online war, gewinnt (Abschnitt 6.4). In der Nähe: kein Sieger. |
+
+## 8.5 Energieeffizienz
+
+Energie wird auf einem echten iPhone mit dem Power Profiler und dem Time Profiler von Instruments gemessen
+(`tools/energy/`). Alle Ergebnisse stehen in [`docs/energy.md`](../../energy.md). Das Konzept hat vier
+Teile:
+
+1. Erst messen, dann ändern. Die größte Einsparung in Runde 1 kam von einer unerwarteten Stelle: Die
+   Beschriftungen von 22 Knöpfen wurden 20-mal pro Sekunde neu lokalisiert. Erst der Time Profiler hat das
+   gezeigt.
+2. Eine Optimierung am ganzen Gerät messen. 20 % weniger CPU für die App waren im Spiel nur etwa 4 % weniger
+   Leistung für das ganze iPhone, weil Display, Funk und die Grundlast des Systems den größten Teil
+   brauchen.
+3. Die Bildrate senken, wo sich nichts schnell bewegt. Die Animation des Startbildschirms läuft mit 30
+   statt 60 Bildern pro Sekunde. Der Spieltakt sinkt während einer Pause auf eine Leerlaufrate. Im
+   Stromsparmodus zeichnen die Spielfelder mit 30 Bildern pro Sekunde.
+4. Spielgefühl geht vor Energie. Ein Bündel nur alle 2 oder 4 Ticks sparte bis zu 61 % der WLAN-Bytes.
+   Mit einem Bündel alle 4 Ticks stockte das Spiel aber in mehr als der Hälfte aller Sekunden kurz. Mit
+   einem Bündel alle 2 Ticks stockte es immer noch ab und zu. Die App sendet deshalb in jedem Tick ein
+   Bündel (ADR-6).
+
+Die Auswertung nach dem Spiel greift das Thema auf. Sie bewertet die Abwehr jedes Spielers mit
+Abwehrquote, Auslastung und Abwehranteil.
+
+## 8.6 Lokalisierung
+
+- Englisch ist die Ausgangssprache. Deutsch ist die Übersetzung im String-Katalog `Localizable.xcstrings`.
+- Der Spieler kann die Sprache mit einer Flagge auf dem Startbildschirm umschalten. Ohne eigene Wahl gilt
+  die Sprache des Geräts. `L("…")` in `AppLanguage.swift` sucht einen Text in der gewählten Sprache.
+- `tools/strings/normalize.swift` schreibt den Katalog in Xcodes eigenem Layout. So schreibt Xcode nach
+  einer Änderung durch ein Skript nicht die ganze Datei um.
+
+## 8.7 Versionen und Kompatibilität
+
+| Nummer | Bedeutung | Beispiel |
+|---|---|---|
+| Major | 1 seit der Veröffentlichung im App Store | 1 |
+| Minor M | `NetMessage.protocolVersion` − 7. Ändert sich bei jeder Änderung, die das Netzwerkspiel mit älteren Versionen bricht. Geräte mit derselben Minor-Version spielen immer zusammen. | Protokoll 8 = 1.1 |
+| Patch P | Zählt die Commits innerhalb einer Minor-Version, beginnend bei 0 | 1.1.14 |
+| Build B | Zählt alle Commits | 72 |
+
+`./build.sh commit` setzt alle vier Nummern und versieht den ersten Commit einer Minor-Version mit einem
+Tag. Game Center (`playerGroup`) und Bonjour (`CS<Protokoll>-…`) bringen nur Geräte mit derselben
+Protokollversion zusammen. Findet ein Gerät eine andere Version, sagt die App dem Spieler, welches Gerät
+ein Update braucht.
+
+Online-Spiele behalten die Computergegner der Simulationsversion 7, damit Geräte mit einer älteren 1.1
+dasselbe Spiel berechnen. Spiele gegen den Computer auf einem Gerät nutzen schon neuere Computergegner
+(Simulationsversion 10).
+
+## 8.8 Funktionsschalter
+
+`Features.swift` enthält Schalter für Funktionen, die noch nicht fertig sind. Ihre Einstiege erscheinen nur,
+wo ein Schalter an ist.
+
+| Schalter | Wert |
+|---|---|
+| `customMaps` | An in Debug- und TestFlight-Versionen, aus in App-Store-Versionen |
+| `customMapCloudSync` | Aus, bis die iCloud-Capability eingerichtet ist |
+| `CSGameCenter` (Info.plist) | Schaltet Anmeldung, Bestenlisten, Erfolge und Online-Spiele ein |
+
+## 8.9 Tests
+
+| Ebene | Werkzeug | Inhalt |
+|---|---|---|
+| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (200 Tests) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
+| Referenzspiele | `ReferenceGameTests` mit `ReferenceGames.json` | Ganze Spiele mit festen Eingaben. Verlauf und Prüfsummen dürfen sich innerhalb einer Simulationsversion nicht ändern. |
+| Nachrichtenformat | `MessageFormatTests` mit `MessageFormat.json` | Das aufgezeichnete Format jeder Netzwerknachricht. Eine Änderung lässt einen Test scheitern und braucht eine neue Protokollversion. |
+| App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD` und den Game-Center-Regeln, 3 XCUITest-Abläufe |
+| Netzwerkspiele auf einem Mac | `./build.sh duo`, `play`, `quad`, `quad hostquit` | Zwei bis vier Simulatoren spielen mit Autopilot über Bonjour gegeneinander. Am Ende Bildschirmfotos. |
+| Online-Spiele | TestFlight-Versionen mit `NETLOG=1` auf echten Geräten | Game Center läuft nur auf echten Geräten. Das Netzwerkprotokoll zeigt Wartezeit, Rundlauf, Eingabeverzögerung und Datenmenge pro Sekunde. |
+| Energie | `tools/energy/measure.sh`, `online.sh` | Jedes Mal dieselben Szenen auf demselben iPhone |
+
+Die Lockstep-Tests verbinden mehrere `NetworkMatch`-Instanzen über Verbindungen im Speicher und prüfen, dass
+alle dieselbe Prüfsumme erreichen, auch nach einer Host-Übergabe.
+
+## 8.10 Diagnose
+
+Ohne Server gibt es kein zentrales Log. Testversionen, die mit `NETLOG` übersetzt sind, schreiben je
+Ereignis und je Sekunde Spielzeit eine Zeile in `Documents/netlog.txt`: Tick, Wartezeit, Vorlauf der
+Pakete der anderen, Host, Rundlauf, Eingabeverzögerung, gesendete Nachrichten und Bytes. Tester schicken
+die Datei aus den Optionen. App-Store-Versionen schreiben nichts.
+
+## 8.11 Datenschutz
+
+Die App erhebt keine Daten und trackt nicht. Ein eigenes Konto ist nicht nötig, weil Game Center den
+Spieler anmeldet. Das Privacy Manifest `PrivacyInfo.xcprivacy` gibt nur die Nutzung von `UserDefaults` an.
+Die einzige Anfrage an einen Server außer Game Center ist die Online-Prüfung aus Abschnitt 6.4. Sie
+überträgt keine Daten.
+
+## 8.12 Erzeugte Assets
+
+Grafiken, Töne, Musik und Karten erzeugen Skripte, niemand zeichnet sie von Hand:
+
+| Asset | Skript |
+|---|---|
+| 14 Karten (Bilder und `BuiltInMaps.swift`) | `tools/maps/generate.py`, `tools/maps/embed.py` |
+| Sprites der Türme und Creeps | `tools/sprites/sprites.py` |
+| Soundeffekte | `tools/sounds/sfx.py` |
+| Musik | `tools/music/compose.py` |
+| Logo und App-Icon | `tools/logo/logo.py`, `tools/logo/icon.py` |
+
+So steht jedes Asset unter der MIT-Lizenz. Jede Änderung lässt sich wiederholen.

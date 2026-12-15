@@ -1,5 +1,6 @@
 import UIKit
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// Pictures for the map cards in the menus: the small versions (480 px), decoded ahead of time.
 /// Decoding all the large pictures at the moment a page opened made the cards flicker.

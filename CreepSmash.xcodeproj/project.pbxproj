@@ -8,9 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		C5000000000000000000A010 /* CreepSmashCore in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000A011 /* CreepSmashCore */; };
+		C5000000000000000000A0F0 /* CreepSmashMapArt in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000A0F1 /* CreepSmashMapArt */; };
 		C5000000000000000000B101 /* CreepSmashCore in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000B102 /* CreepSmashCore */; };
+		C5000000000000000000B1F1 /* CreepSmashMapArt in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000B1F2 /* CreepSmashMapArt */; };
 		C5000000000000000000B103 /* MapPreview.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C5000000000000000000B104 /* MapPreview.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C5000000000000000000B201 /* CreepSmashCore in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000B202 /* CreepSmashCore */; };
+		C5000000000000000000B2F1 /* CreepSmashMapArt in Frameworks */ = {isa = PBXBuildFile; productRef = C5000000000000000000B2F2 /* CreepSmashMapArt */; };
 		C5000000000000000000B203 /* MapThumbnail.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = C5000000000000000000B204 /* MapThumbnail.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -132,6 +135,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C5000000000000000000A010 /* CreepSmashCore in Frameworks */,
+				C5000000000000000000A0F0 /* CreepSmashMapArt in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -140,6 +144,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C5000000000000000000B101 /* CreepSmashCore in Frameworks */,
+				C5000000000000000000B1F1 /* CreepSmashMapArt in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -148,6 +153,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C5000000000000000000B201 /* CreepSmashCore in Frameworks */,
+				C5000000000000000000B2F1 /* CreepSmashMapArt in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -244,6 +250,7 @@
 			name = CreepSmash;
 			packageProductDependencies = (
 				C5000000000000000000A011 /* CreepSmashCore */,
+				C5000000000000000000A0F1 /* CreepSmashMapArt */,
 			);
 			productName = CreepSmash;
 			productReference = C5000000000000000000A002 /* CreepSmash.app */;
@@ -267,6 +274,7 @@
 			name = MapPreview;
 			packageProductDependencies = (
 				C5000000000000000000B102 /* CreepSmashCore */,
+				C5000000000000000000B1F2 /* CreepSmashMapArt */,
 			);
 			productName = MapPreview;
 			productReference = C5000000000000000000B104 /* MapPreview.appex */;
@@ -290,6 +298,7 @@
 			name = MapThumbnail;
 			packageProductDependencies = (
 				C5000000000000000000B202 /* CreepSmashCore */,
+				C5000000000000000000B2F2 /* CreepSmashMapArt */,
 			);
 			productName = MapThumbnail;
 			productReference = C5000000000000000000B204 /* MapThumbnail.appex */;
@@ -873,13 +882,25 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = CreepSmashCore;
 		};
+		C5000000000000000000A0F1 /* CreepSmashMapArt */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CreepSmashMapArt;
+		};
 		C5000000000000000000B102 /* CreepSmashCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CreepSmashCore;
 		};
+		C5000000000000000000B1F2 /* CreepSmashMapArt */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CreepSmashMapArt;
+		};
 		C5000000000000000000B202 /* CreepSmashCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CreepSmashCore;
+		};
+		C5000000000000000000B2F2 /* CreepSmashMapArt */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CreepSmashMapArt;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
