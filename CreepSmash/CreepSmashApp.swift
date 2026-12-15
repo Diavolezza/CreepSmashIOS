@@ -65,6 +65,10 @@ struct RootView: View {
     /// The map workshop on the start screen (own maps).
     @State private var showWorkshop = false
     @State private var handledLaunchArguments = false
+    /// A newer version in the App Store: a note on the menu, at most once per version.
+    @State private var updateHint = UpdateHint(lookup: ITunesLookup(
+        bundleID: Bundle.main.bundleIdentifier ?? "", country: Locale.current.region?.identifier))
+    @Environment(\.openURL) private var openURL
     /// What the app was asked to do at launch (screenshots, demos, tests).
     private let launch = LaunchScenario.current
     /// Continuing a saved game: share of it replayed so far (nil = not loading).
@@ -160,6 +164,25 @@ struct RootView: View {
             handledLaunchArguments = true
             services.gameCenter.authenticate()
             handleLaunchArguments()
+            if let version = UpdateHint.forcedVersion {
+                updateHint.force(version)
+            } else {
+                Task { if await UpdateHint.appliesHere() { await updateHint.check() } }
+            }
+        }
+        // Only on the menu: never during a game or above another page.
+        .alert(L("New version available"), isPresented: Binding(
+            get: { updateHint.offer != nil && controller == nil && !showMultiplayer && !showRecords
+                   && !showWorkshop && !showReport },
+            set: { if !$0 { updateHint.dismiss() } }
+        ), presenting: updateHint.offer) { release in
+            Button(L("Update now")) {
+                openURL(release.url)
+                updateHint.dismiss()
+            }
+            Button(L("Later"), role: .cancel) { updateHint.dismiss() }
+        } message: { release in
+            Text(L("CreepSmash \(release.version) is in the App Store. Online, only players with the same version play together."))
         }
     }
 
