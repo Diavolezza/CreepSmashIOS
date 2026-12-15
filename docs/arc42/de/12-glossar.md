@@ -21,7 +21,7 @@ Codes.
 | Karte | map | Wegpunkte und gesperrte Felder. 14 eingebaute Karten und eigene Karten. |
 | Lockstep | lockstep | Netzwerkverfahren, bei dem alle Geräte dasselbe Spiel berechnen und nur Befehle austauschen (ADR-2). |
 | `Match` | `Match` | Das Protokoll im Kern für ein laufendes Spiel. `LocalMatch` gegen den Computer, `NetworkMatch` über das Netz. |
-| Party-Code | party code | Ein Code der Game-Center-Aktivitäten (iOS 26), mit dem Freunde einer Runde beitreten. |
+| Party-Code | party code | Ein Code der Game-Center-Aktivitäten (iOS 26), mit dem Freunde einer Runde beitreten. Die App erzeugt ihn mit 3+3 Zeichen, etwa 7HQ-X2M. |
 | Postels Gesetz | Postel's law | „Be conservative in what you send, be liberal in what you accept.“ In CreepSmash: jeden Wert von außen prüfen und nie daran abstürzen (Abschnitt 8.3). |
 | Protokollversion | protocol version | `NetMessage.protocolVersion`. Steigt bei jeder inkompatiblen Änderung. Nur Geräte mit derselben Version spielen zusammen. |
 | Prüfsumme | checksum | Ein FNV-1a-Hash (64 Bit) über den Spielzustand. Wird alle 20 Ticks verglichen. |

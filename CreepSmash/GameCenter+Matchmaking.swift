@@ -82,7 +82,11 @@ extension GameCenter {
         Task { @MainActor in
             do {
                 let definition = try await Self.onlineActivity()
-                let activity = try GKGameActivity.start(definition: definition)
+                // An own short code (3+3); Game Center's own, longer one if it does not take it.
+                let own = Self.makePartyCode()
+                let activity = Self.isValidPartyCode(own)
+                    ? try GKGameActivity.start(definition: definition, partyCode: own)
+                    : try GKGameActivity.start(definition: definition)
                 guard let code = activity.partyCode else { throw CocoaError(.featureUnsupported) }
                 NetLog.log("gc party code created")
                 self.findMatch(of: activity, kind: .party(code: code, mapID: mapID))
@@ -94,7 +98,8 @@ extension GameCenter {
     }
 
     /// Joins the round of a Game Center party code (iOS 26).
-    func joinPartyCode(_ code: String) {
+    func joinPartyCode(_ typed: String) {
+        let code = Self.partyCode(fromInput: typed)
         guard isAuthenticated, Self.isValidPartyCode(code) else { return }
         guard #available(iOS 26.0, *) else { return }
         cancelSearch()
@@ -177,6 +182,32 @@ extension GameCenter {
     /// A party code as it is typed: upper case, only letters, digits and the dash, at most 13 characters.
     static func normalizePartyCode(_ input: String) -> String {
         String(input.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }.prefix(13))
+    }
+
+    /// A new code: two parts of three characters from Game Center's alphabet (20 letters and digits that
+    /// cannot be confused), e.g. "7HQ-X2M": 64 million codes, enough worldwide.
+    static func makePartyCode() -> String {
+        let alphabet = partyCodeAlphabet
+        func part() -> String { String((0..<3).map { _ in alphabet.randomElement()! }) }
+        return part() + "-" + part()
+    }
+
+    /// The characters Game Center allows in a party code.
+    static var partyCodeAlphabet: [Character] {
+        if #available(iOS 26.0, *) {
+            let letters = GKGameActivity.validPartyCodeAlphabet.compactMap(\.first)
+            if letters.count >= 10 { return letters }
+        }
+        return Array("23456789CFGHJMPQRVWX")
+    }
+
+    /// The code to look for: as typed, with the dash added in the middle when it was left out ("K7QX2M").
+    /// Game Center's longer codes (up to 6+6) stay as they are.
+    static func partyCode(fromInput input: String) -> String {
+        let code = normalizePartyCode(input)
+        guard !code.contains("-"), code.count >= 4, code.count <= 12, code.count.isMultiple(of: 2) else { return code }
+        let half = code.index(code.startIndex, offsetBy: code.count / 2)
+        return code[..<half] + "-" + code[half...]
     }
 
     /// Two parts of the same length (2 to 6) joined by a dash – Game Center decides (iOS 26 and later).

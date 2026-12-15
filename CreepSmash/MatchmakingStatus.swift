@@ -6,8 +6,12 @@ import CreepSmashCore
 struct MatchmakingStatus: View {
     @Environment(GameCenter.self) private var gameCenter
     let matchmaker: Matchmaker
+    /// Width of the page, so the lobby also fits an iPhone SE in landscape.
+    @State private var pageWidth: CGFloat = 0
 
     var body: some View {
+        // The reader fixes the size to the page, so a wide lobby cannot widen it (iPhone SE).
+        GeometryReader { geo in
         ZStack {
             Color.black.opacity(0.75).ignoresSafeArea()
             ScrollView {
@@ -55,6 +59,21 @@ struct MatchmakingStatus: View {
             .scrollBounceBehavior(.basedOnSize)
             .defaultScrollAnchor(.center)
         }
+        .frame(width: geo.size.width, height: geo.size.height)
+        .onAppear { pageWidth = geo.size.width }
+        .onChange(of: geo.size.width) { _, width in pageWidth = width }
+        }
+    }
+
+    /// Widths of the two lobby columns: 220 and 480 (scaled) where there is room, less on a narrow page
+    /// (frame, padding and the space between the columns subtracted).
+    private var lobbyColumns: (left: CGFloat, seats: CGFloat) {
+        let left = Theme.s(220), seats = Theme.s(480)
+        guard pageWidth > 0 else { return (left, seats) }
+        let room = pageWidth - 2 * Theme.s(28 + 12) - Theme.s(24)
+        guard room < left + seats else { return (left, seats) }
+        let narrowLeft = min(left, max(Theme.s(160), room * 0.32))
+        return (narrowLeft, max(Theme.s(300), room - narrowLeft))
     }
 
     /// Game Center looks for players. The creator of a code sees the code to pass on.
@@ -155,7 +174,7 @@ struct MatchmakingStatus: View {
                     MapCard(map: map, selected: false, size: Theme.s(64))
                 }
             }
-            .frame(width: Theme.s(220))
+            .frame(width: lobbyColumns.left)
             VStack(spacing: Theme.s(8)) {
                 ForEach(lobby.seats.indices, id: \.self) { seat in
                     seatRow(lobby, seat: seat)
@@ -169,7 +188,7 @@ struct MatchmakingStatus: View {
                     .padding(.top, Theme.s(4))
                 }
             }
-            .frame(width: Theme.s(480))
+            .frame(width: lobbyColumns.seats)
         }
     }
 
@@ -203,6 +222,7 @@ struct MatchmakingStatus: View {
         } else {
             Text(L("Your code")).font(Theme.mono(14)).foregroundStyle(Theme.text)
             Text(lobby.code).font(Theme.pixel(32)).foregroundStyle(Theme.green).kerning(4)
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .textSelection(.enabled)
             Text(L("The others join with this code or choose your round from the list."))
                 .font(Theme.mono(14)).foregroundStyle(Theme.text)
@@ -251,6 +271,7 @@ struct MatchmakingStatus: View {
                 let selected = level == current
                 Button { matchmaker.setComputer(seat: seat, level: level) } label: {
                     Text(level?.label ?? L("free"))
+                        .lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(selected ? Theme.green : Theme.text)
                         .padding(.horizontal, Theme.s(8)).padding(.vertical, Theme.s(3))
                         .background(Capsule().fill(selected ? Theme.green.opacity(0.2) : Color.clear))

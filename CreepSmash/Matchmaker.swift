@@ -82,14 +82,22 @@ final class Matchmaker {
 
     /// Characters that cannot be confused (no 0/O, 1/I).
     nonisolated static let codeAlphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
-    nonisolated static let codeLength = 5
+    /// New codes have 4 characters (about a million, plenty within one network); 1.2.13 and earlier made 5,
+    /// which are still accepted.
+    nonisolated static let codeLength = 4
+    nonisolated static let acceptedCodeLengths = 4...5
 
     nonisolated static func makeCode() -> String {
         String((0..<codeLength).map { _ in codeAlphabet.randomElement()! })
     }
 
+    /// A code as it is typed: upper case, only characters of the alphabet, at most the longest accepted length.
     nonisolated static func normalize(_ input: String) -> String {
-        String(input.uppercased().filter { codeAlphabet.contains($0) }.prefix(codeLength))
+        String(input.uppercased().filter { codeAlphabet.contains($0) }.prefix(acceptedCodeLengths.upperBound))
+    }
+
+    nonisolated static func isComplete(_ code: String) -> Bool {
+        acceptedCodeLengths.contains(code.count)
     }
 
     // MARK: Finding
@@ -132,7 +140,7 @@ final class Matchmaker {
     /// Joins the round with this code; the lobby is shown until the host starts.
     func join(code: String, name: String) {
         let code = Self.normalize(code)
-        guard code.count == Self.codeLength else {
+        guard Self.isComplete(code) else {
             state = .failed(L("The code has \(Self.codeLength) characters."))
             return
         }

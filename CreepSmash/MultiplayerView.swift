@@ -58,6 +58,9 @@ struct MultiplayerView: View {
             if enteringCode {
                 codeEntry
             }
+        }
+        // As an overlay it gets the size of the page and cannot widen it (the lobby on an iPhone SE).
+        .overlay {
             if matchmaker.state != .idle {
                 MatchmakingStatus(matchmaker: matchmaker)
             }
@@ -281,7 +284,7 @@ struct MultiplayerView: View {
     }
 
     private var codeComplete: Bool {
-        tab == .online ? GameCenter.isValidPartyCode(code) : code.count == Matchmaker.codeLength
+        tab == .online ? GameCenter.isValidPartyCode(GameCenter.partyCode(fromInput: code)) : Matchmaker.isComplete(code)
     }
 
     private func join() {
