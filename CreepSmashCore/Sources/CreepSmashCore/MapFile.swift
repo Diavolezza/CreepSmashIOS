@@ -40,7 +40,7 @@ public enum MapFile {
         guard let handle = try? FileHandle(forReadingFrom: url) else { return .failure(.unreadable) }
         defer { try? handle.close() }
         guard let data = try? handle.read(upToCount: CustomMap.maxReadBytes + 1) else { return .failure(.unreadable) }
-        return read(data ?? Data())
+        return read(data)
     }
 
     /// The map in a file as far as it can be read, also when it breaks a rule (for the file preview);
