@@ -109,7 +109,7 @@ the tests also run only through Xcode.
 
 **Consequences.**
 
-- (+) `swift test` runs 213 tests on the Mac in a few seconds. Network games of several devices run inside
+- (+) `swift test` runs 214 tests on the Mac in a few seconds. Network games of several devices run inside
   one test with in-memory transports.
 - (+) The map extensions `MapPreview` and `MapThumbnail` reuse map parsing and drawing.
 - (−) Without optimization, replays in the tests take about 13 times longer. `build.sh` therefore tests with

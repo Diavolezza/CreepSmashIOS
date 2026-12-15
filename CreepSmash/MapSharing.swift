@@ -4,7 +4,7 @@ import CreepSmashCore
 import CreepSmashMapArt
 
 /// Sharing own maps as files (`<name>.creepmap`) and receiving them (AirDrop, Messages, Mail, Files).
-/// Only with `Features.customMaps`; where it is off (App Store builds) opened files are ignored.
+/// Only with `Features.customMaps`; where it is off, opened files are ignored.
 enum MapSharing {
     /// Opens the system share sheet with the map as a file.
     @MainActor static func share(_ map: CustomMap) {

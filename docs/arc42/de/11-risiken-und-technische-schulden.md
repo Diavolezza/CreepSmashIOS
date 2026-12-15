@@ -11,15 +11,14 @@
 | R5 | Mit vier Personen sendet der Host etwa 180 Nachrichten pro Sekunde (gerechnet, nicht gemessen). | mittel / gering | Mit vier echten Geräten messen. Falls nötig, könnte der Host die weitergeleiteten Nachrichten bündeln. |
 | R6 | Spieler mit Android können nicht mit Spielern mit iPhone spielen. Eine Android-Version bräuchte einen anderen Dienst für die Spielersuche oder einen Server. | sicher / mittel | Bisher keine Android-Version. Ein gemeinsames Protokoll (`NetMessage` als JSON) würde plattformübergreifendes Spielen später möglich machen. |
 | R7 | Eine Änderung an Compiler oder Bibliothek bricht den Determinismus zwischen App-Versionen mit derselben Protokollversion. | gering / hoch | Nur ganze Zahlen (ADR-3), Prüfsumme alle 20 Ticks, Release-Builds einer Version für alle Plattformen. |
-| R8 | Eine Person betreut die App allein. | sicher / mittel | Regeln in `docs/SPEC.md`, Entscheidungen in dieser Dokumentation, Assets aus Skripten, 213 Tests des Kernpakets und App-Tests. |
+| R8 | Eine Person betreut die App allein. | sicher / mittel | Regeln in `docs/SPEC.md`, Entscheidungen in dieser Dokumentation, Assets aus Skripten, 214 Tests des Kernpakets und App-Tests. |
 
 ## 11.2 Technische Schulden
 
 | Nr. | Schuld | Auswirkung | Möglicher Schritt |
 |---|---|---|---|
-| D3 | Online-Spiele behalten die Computergegner der Simulationsversion 7. Spiele auf einem Gerät nutzen Version 10. | Zwei Varianten der Bot-Logik existieren nebeneinander. | Die alte Variante mit Protokollversion 9 (Version 1.2) entfernen. |
 | D5 | Game Center lässt sich im Simulator nicht testen. | Spielersuche und Nachrichten über Game Center brauchen einen Test mit zwei Personen auf echten Geräten. | `GameCenter` ist in kleine Dateien aufgeteilt. Seine reinen Regeln prüft `GameCenterRulesTests`. Alles hinter `Transport` wird mit Verbindungen im Speicher getestet. |
-| D7 | Eigene Karten (`customMaps`) und iCloud-Abgleich (`customMapCloudSync`) liegen hinter Funktionsschaltern. Netzwerkspiele auf eigenen Karten gibt es noch nicht. | Codepfade, die Nutzer der App-Store-Version nicht erreichen. | Mit Version 1.2 freigeben. Die iCloud-Capability einrichten. |
+| D7 | Der iCloud-Abgleich eigener Karten (`customMapCloudSync`) liegt hinter einem Funktionsschalter. | Eigene Karten bleiben auf dem Gerät, auf dem sie entstanden sind. | Die iCloud-Capability einrichten und den Abgleich mit Version 1.2.1 einschalten. |
 
 ## 11.3 Abgebaute technische Schulden
 
@@ -32,4 +31,6 @@
 | D8 | In der README stand Game Center noch unter „Open“. | README aktualisiert. Für bekannte Grenzen verweist sie auf Abschnitt 11. |
 | D9 | Views und Modelle griffen über `.shared` auf Game Center, Rekorde und Ton zu. | Eine Composition Root, Dienste als Protokolle (ADR-11, Abschnitt 8.13). |
 | D10 | Die Regeln für Pause und Übergabe waren in `NetworkMatch` mit der Verarbeitung der Nachrichten vermischt. | Zustandsautomaten mit reinen Übergängen und eigenen Tests (Abschnitt 8.4). |
+| D3 | Online-Spiele behielten die Computergegner der Simulationsversion 7, Spiele auf einem Gerät nutzten Version 10. | Mit Protokollversion 9 (Version 1.2) spielen alle Spiele mit denselben Computergegnern. |
 | D11 | `MultiplayerView`, `MapEditorView`, `GameReportView` und `MenuView` hatten 400 bis 600 Zeilen. | Aufgeteilt in kleinere Views, zum Beispiel `MatchmakingStatus`, `MapEditorSidePanel`, `GameReportCharts`, `SetupView`. |
+| D12 | Eigene Karten waren nur in Debug- und TestFlight-Versionen zu sehen, Netzwerkspiele auf eigenen Karten gab es nicht. | Seit Version 1.2 in jeder Version. Die Karte reist als Text mit der Runde und wird bei jedem Gast wie eine importierte Datei geprüft (`MatchMap`). |

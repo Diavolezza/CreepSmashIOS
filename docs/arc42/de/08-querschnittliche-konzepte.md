@@ -217,12 +217,12 @@ Abwehrquote, Auslastung und Abwehranteil.
 
 `./build.sh commit` setzt alle vier Nummern und versieht den ersten Commit einer Minor-Version mit einem
 Tag. Game Center (`playerGroup`) und Bonjour (`CS<Protokoll>-…`) bringen nur Geräte mit derselben
-Protokollversion zusammen. Findet ein Gerät eine andere Version, sagt die App dem Spieler, welches Gerät
-ein Update braucht.
+Protokollversion zusammen. Findet ein Gerät eine andere Version, sagt die App, ob das andere Gerät
+eine neuere oder eine ältere Version hat. Zum Aktualisieren fordert sie nicht auf, weil die neuere Version
+noch nicht im App Store sein kann.
 
-Online-Spiele behalten die Computergegner der Simulationsversion 7, damit Geräte mit einer älteren 1.1
-dasselbe Spiel berechnen. Spiele gegen den Computer auf einem Gerät nutzen schon neuere Computergegner
-(Simulationsversion 10).
+Seit Protokollversion 9 (Version 1.2) spielen Online-Spiele mit denselben Computergegnern wie Spiele auf
+einem Gerät (Simulationsversion 10).
 
 ## 8.8 Funktionsschalter
 
@@ -231,7 +231,7 @@ wo ein Schalter an ist.
 
 | Schalter | Wert |
 |---|---|
-| `customMaps` | An in Debug- und TestFlight-Versionen, aus in App-Store-Versionen |
+| `customMaps` | Seit Version 1.2 in allen Versionen an |
 | `customMapCloudSync` | Aus, bis die iCloud-Capability eingerichtet ist |
 | `CSGameCenter` (Info.plist) | Schaltet Anmeldung, Bestenlisten, Erfolge und Online-Spiele ein |
 
@@ -239,7 +239,7 @@ wo ein Schalter an ist.
 
 | Ebene | Werkzeug | Inhalt |
 |---|---|---|
-| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (213 Tests, davon 6 für `CreepSmashMapArt`) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Zustände von Pause und Übergabe, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
+| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (214 Tests, davon 6 für `CreepSmashMapArt`) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Zustände von Pause und Übergabe, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
 | Referenzspiele | `ReferenceGameTests` mit `ReferenceGames.json` | Ganze Spiele mit festen Eingaben. Verlauf und Prüfsummen dürfen sich innerhalb einer Simulationsversion nicht ändern. |
 | Nachrichtenformat | `MessageFormatTests` mit `MessageFormat.json` | Das aufgezeichnete Format jeder Netzwerknachricht. Eine Änderung lässt einen Test scheitern und braucht eine neue Protokollversion. |
 | App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD`, Startszenarien, Revanche, den Game-Center-Regeln und der Spielauswertung mit Testdiensten (`TestServices`), 3 XCUITest-Abläufe |

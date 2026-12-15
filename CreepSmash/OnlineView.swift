@@ -47,7 +47,7 @@ struct OnlinePanels: View {
                          L("You choose the map; before the start you can give free seats to computers.")) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Theme.s(8)) {
-                    ForEach(GameMap.all, id: \.id) { map in
+                    ForEach(CustomMapLibrary.roundMaps, id: \.id) { map in
                         MapCard(map: map, selected: map.id == mapID, size: mapSize)
                             .onTapGesture { mapID = map.id }
                     }

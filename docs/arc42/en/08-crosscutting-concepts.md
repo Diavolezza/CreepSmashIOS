@@ -211,11 +211,11 @@ utilization and defense share.
 
 `./build.sh commit` sets all four numbers and tags the first commit of a minor version. Game Center
 (`playerGroup`) and Bonjour (`CS<protocol>-…`) only bring together devices with the same protocol
-version. A device that finds another version tells the player which device needs an update.
+version. A device that finds another version tells the player whether the other device has a newer or an
+older version. It does not ask for an update, because the newer version may not be in the App Store yet.
 
-Online games keep the computer opponents of simulation version 7, so devices with an older 1.1 compute the
-same game. Games against the computer on one device already use newer computer opponents (simulation
-version 10).
+Since protocol version 9 (version 1.2) online games play with the same computer opponents as games on one
+device (simulation version 10).
 
 ## 8.8 Feature switches
 
@@ -224,7 +224,7 @@ a switch is on.
 
 | Switch | Value |
 |---|---|
-| `customMaps` | On in debug and TestFlight builds, off in App Store builds |
+| `customMaps` | On in all builds since version 1.2 |
 | `customMapCloudSync` | Off until the iCloud capability is set up |
 | `CSGameCenter` (Info.plist) | Switches sign-in, leaderboards, achievements and online games on |
 
@@ -232,7 +232,7 @@ a switch is on.
 
 | Level | Tool | Content |
 |---|---|---|
-| Unit and component tests of the core | `swift test -c release` in `CreepSmashCore` (213 tests, 6 of them for `CreepSmashMapArt`) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, pause and handover states, handover, map rules, editor, saved games, robustness |
+| Unit and component tests of the core | `swift test -c release` in `CreepSmashCore` (214 tests, 6 of them for `CreepSmashMapArt`) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, pause and handover states, handover, map rules, editor, saved games, robustness |
 | Reference games | `ReferenceGameTests` with `ReferenceGames.json` | Whole games with fixed inputs. Their course and checksums must not change within a simulation version. |
 | Message format | `MessageFormatTests` with `MessageFormat.json` | The recorded wire format of every network message. A change shows up as a failing test and needs a new protocol version. |
 | App tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 screen snapshots on three device sizes (iPhone 667 × 375 and 956 × 440 points, iPad 1376 × 1032 points), unit tests of `GameHUD`, launch scenarios, rematch, the Game Center rules and the scorekeeping with test services (`TestServices`), 3 XCUITest flows |

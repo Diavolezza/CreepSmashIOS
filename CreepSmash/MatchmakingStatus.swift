@@ -117,7 +117,7 @@ struct MatchmakingStatus: View {
                     ScrollViewReader { proxy in
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: Theme.s(6)) {
-                                ForEach(GameMap.all, id: \.id) { map in
+                                ForEach(CustomMapLibrary.roundMaps, id: \.id) { map in
                                     MapCard(map: map, selected: map.id == lobby.mapID, size: Theme.s(52))
                                         .id(map.id)
                                         .onTapGesture { matchmaker.setMap(map.id) }
@@ -126,7 +126,7 @@ struct MatchmakingStatus: View {
                         }
                         .onAppear { proxy.scrollTo(lobby.mapID, anchor: .center) }
                     }
-                } else if let map = GameMap.named(lobby.mapID) {
+                } else if let map = CustomMapLibrary.roundMap(id: lobby.mapID, text: lobby.mapText) {
                     MapCard(map: map, selected: false, size: Theme.s(64))
                 }
             }

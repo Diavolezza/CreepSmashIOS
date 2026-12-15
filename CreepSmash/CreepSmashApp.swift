@@ -358,7 +358,7 @@ struct RootView: View {
         if launch.simulatedReport {
             LaunchSamples.addSimulatedGame(map: GameMap.named(launch.mapID ?? "") ?? .rennbahn, playerName: displayName, to: services.records)
         }
-        if let id = launch.mapID, GameMap.named(id) != nil { mapID = id }
+        if let id = launch.mapID, CustomMapLibrary.anyMap(id: id) != nil { mapID = id }
         if launch.showRecords { showRecords = true }
         if launch.showReport { showReport = true }
         #if DEBUG

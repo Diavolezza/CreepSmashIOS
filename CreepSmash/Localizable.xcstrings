@@ -328,22 +328,22 @@
         }
       }
     },
-    "A device nearby has a newer version of CreepSmash. Please update this device." : {
+    "A device nearby has a newer version of CreepSmash." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Gerät in der Nähe hat eine neuere Version von CreepSmash. Bitte dieses Gerät aktualisieren."
+            "value" : "Ein Gerät in der Nähe hat eine neuere Version von CreepSmash."
           }
         }
       }
     },
-    "A device nearby has an older version of CreepSmash. Please update the other device." : {
+    "A device nearby has an older version of CreepSmash." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Gerät in der Nähe hat eine ältere Version von CreepSmash. Bitte das andere Gerät aktualisieren."
+            "value" : "Ein Gerät in der Nähe hat eine ältere Version von CreepSmash."
           }
         }
       }
@@ -2103,16 +2103,6 @@
         }
       }
     },
-    "long path" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "langer Weg"
-          }
-        }
-      }
-    },
     "Looking for an opponent …" : {
       "localizations" : {
         "de" : {
@@ -2244,16 +2234,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mittel"
-          }
-        }
-      }
-    },
-    "medium path" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mittlerer Weg"
           }
         }
       }
@@ -3504,16 +3484,6 @@
         }
       }
     },
-    "short path" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kurzer Weg"
-          }
-        }
-      }
-    },
     "Shot down" : {
       "localizations" : {
         "de" : {
@@ -4099,22 +4069,22 @@
         }
       }
     },
-    "The game with this code was opened with a newer version of CreepSmash. Please update this device." : {
+    "The game with this code was opened with a newer version of CreepSmash." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Spiel mit diesem Code wurde mit einer neueren Version von CreepSmash eröffnet. Bitte dieses Gerät aktualisieren."
+            "value" : "Das Spiel mit diesem Code wurde mit einer neueren Version von CreepSmash eröffnet."
           }
         }
       }
     },
-    "The game with this code was opened with an older version of CreepSmash. Please update the other device." : {
+    "The game with this code was opened with an older version of CreepSmash." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Spiel mit diesem Code wurde mit einer älteren Version von CreepSmash eröffnet. Bitte das andere Gerät aktualisieren."
+            "value" : "Das Spiel mit diesem Code wurde mit einer älteren Version von CreepSmash eröffnet."
           }
         }
       }
@@ -4135,6 +4105,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Karte ist beschädigt oder verletzt die Regeln und lässt sich nicht spielen."
+          }
+        }
+      }
+    },
+    "The map of this round breaks a rule" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karte dieser Runde verletzt eine Regel"
+          }
+        }
+      }
+    },
+    "The map of this round was changed on the way" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Karte dieser Runde kam verändert an"
           }
         }
       }

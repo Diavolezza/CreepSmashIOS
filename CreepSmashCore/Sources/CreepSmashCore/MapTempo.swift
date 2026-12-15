@@ -20,7 +20,7 @@ public enum MapTempo: Int, CaseIterable, Comparable, Sendable {
 
     /// Share of the waves' health the defense takes away on one pass, in per mille (high = calm map).
     public static func score(of map: GameMap, rules: Rules = .standard) -> Int {
-        let cells = Bot.cellScores(map: map, level: .normal, style: .standard, improved: true).map(\.cell)
+        let cells = Bot.cellScores(map: map, level: .normal, style: .standard).map(\.cell)
         var towers: [Tower] = []
         for (i, kind) in defense.enumerated() where i < cells.count {
             towers.append(Tower(id: i + 1, kind: kind, cell: cells[i], activity: .ready, strategy: kind.defaultStrategy,

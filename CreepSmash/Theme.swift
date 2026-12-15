@@ -158,6 +158,8 @@ extension LobbyFailure {
         case .unknownMap: L("Unknown map – please update the app")
         case .full: L("This round is already full")
         case .closed: L("The round has been closed")
+        case .invalidMap: L("The map of this round breaks a rule")
+        case .mapMismatch: L("The map of this round was changed on the way")
         }
     }
 }

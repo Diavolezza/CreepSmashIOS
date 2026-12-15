@@ -55,7 +55,7 @@ build() {
     [ -s build/commit-msg.txt ] || { echo "** build/commit-msg.txt is missing **"; return 1; }
     # Version MAJOR.M.P (build B), see MINOR_OFFSET above, written into the project before committing.
     local protocol minor patch n tag
-    protocol=$(grep -E 'static let protocolVersion = [0-9]+' CreepSmashCore/Sources/CreepSmashCore/Network.swift | grep -oE '[0-9]+$')
+    protocol=$(grep -E 'static let protocolVersion = [0-9]+' CreepSmashCore/Sources/CreepSmashCore/NetMessages.swift | grep -oE '[0-9]+$')
     [ -n "$protocol" ] || { echo "** protocol version not found **"; return 1; }
     minor=$(( protocol + MINOR_OFFSET ))
     tag="v$MAJOR.$minor.0"

@@ -126,6 +126,41 @@ enum CustomMapLibrary {
         return result
     }
 
+    /// The maps a round for several devices can be played on: the built-in ones, then valid own maps and
+    /// maps from friends (they travel with the round). The quick game stays with the built-in maps.
+    static var roundMaps: [GameMap] {
+        GameMap.all + playableMaps(.own) + playableMaps(.friends)
+    }
+
+    /// The canonical text of an own or friend's map that travels with a round; nil for a built-in map.
+    static func roundMapText(id: String) -> String? {
+        guard GameMap.named(id) == nil, gameMap(id: id) != nil else { return nil }
+        return (store.map(id: id) ?? known[id])?.canonicalText
+    }
+
+    /// The map of a round as announced by the host: known here, or checked from the text that came with it
+    /// (as strictly as an imported file) and then kept in memory for the lobby and the game.
+    static func roundMap(id: String, text: String?) -> GameMap? {
+        if let map = anyMap(id: id) { return map }
+        guard case let .success(resolved) = MatchMap.resolve(id: id, text: text) else { return nil }
+        if let custom = resolved.custom { register(custom) }
+        return resolved.gameMap
+    }
+
+    /// A map that came with a round: stored under "From friends" (unless it is already an own map or there),
+    /// so it can be played again later. Nothing to decide for the player.
+    static func keepReceived(text: String?) {
+        guard Features.customMaps, let text, case let .success(map) = MapFile.read(Data(text.utf8)),
+              store.map(id: map.id) == nil else { return }
+        register(map)
+        do {
+            try store.save(map, to: .friends)
+            logger.info("kept map \(map.id, privacy: .public) from a round")
+        } catch {
+            logger.error("could not keep map \(map.id, privacy: .public): \(String(describing: error), privacy: .public)")
+        }
+    }
+
     /// Valid maps of a list as game maps (for the map choice of a game).
     static func playableMaps(_ list: CustomMapStore.List) -> [GameMap] {
         guard Features.customMaps else { return [] }

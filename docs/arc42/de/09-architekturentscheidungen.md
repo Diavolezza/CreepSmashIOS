@@ -118,7 +118,7 @@ Xcode-Framework-Target: dieselbe Trennung, aber auch dann laufen die Tests nur �
 
 **Konsequenzen.**
 
-- (+) `swift test` führt 213 Tests in wenigen Sekunden auf dem Mac aus. Netzwerkspiele mehrerer Geräte
+- (+) `swift test` führt 214 Tests in wenigen Sekunden auf dem Mac aus. Netzwerkspiele mehrerer Geräte
   laufen in einem einzigen Test mit Verbindungen im Speicher.
 - (+) Die Karten-Erweiterungen `MapPreview` und `MapThumbnail` verwenden das Lesen und Zeichnen der Karten
   mit.

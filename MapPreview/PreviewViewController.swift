@@ -54,17 +54,6 @@ final class PreviewViewController: UIViewController, QLPreviewingController {
         ])
     }
 
-    /// As `Features.customMaps` in the app: debug and TestFlight builds. The receipt is the app's, two
-    /// levels above the extension (CreepSmash.app/PlugIns/MapPreview.appex).
-    private static var canTakeOver: Bool {
-        #if DEBUG
-        true
-        #else
-        let app = Bundle(url: Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent())
-        return [app, Bundle.main].contains { $0?.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" }
-        #endif
-    }
-
     func preparePreviewOfFile(at url: URL) async throws {
         loadViewIfNeeded()
         guard let map = MapFile.readLeniently(contentsOf: url) else {
@@ -76,8 +65,7 @@ final class PreviewViewController: UIViewController, QLPreviewingController {
         if let picture = MapRenderer.render(map, size: 720) { imageView.image = UIImage(cgImage: picture) }
         titleLabel.text = map.name
         detailLabel.text = Text.world(map.world) + " · " + Text.length(map.cellLength)
-        // App Store builds cannot take maps over yet: picture and data only.
-        if Self.canTakeOver { hintLabel.text = map.validate().allSatisfy(\.passed) ? Text.takeOver : Text.breaksRules }
+        hintLabel.text = map.validate().allSatisfy(\.passed) ? Text.takeOver : Text.breaksRules
     }
 }
 

@@ -64,7 +64,7 @@ struct MultiplayerView: View {
         }
         .onAppear {
             if chosenTab == nil { chosenTab = tab }      // fixed from now on, as when the page opened
-            if GameMap.named(mapID) == nil { mapID = GameMap.all[0].id }
+            if CustomMapLibrary.anyMap(id: mapID) == nil { mapID = GameMap.all[0].id }
             matchmaker.listGames()
             // Screenshots: "-enterCode" opens the code entry, "-sampleRounds" fills the list with made-up rounds,
             // "-nearby" / "-online" show that part.
@@ -147,7 +147,7 @@ struct MultiplayerView: View {
         panel(L("Open a round"), L("2 to 4 players, you choose the map. Free seats can be taken by computers.")) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: Theme.s(8)) {
-                    ForEach(GameMap.all, id: \.id) { map in
+                    ForEach(CustomMapLibrary.roundMaps, id: \.id) { map in
                         MapCard(map: map, selected: map.id == mapID, size: mapSize)
                             .onTapGesture { mapID = map.id }
                     }

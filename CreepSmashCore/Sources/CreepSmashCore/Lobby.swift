@@ -6,6 +6,8 @@ import Foundation
 /// can give free seats to computers. `start()` creates the game on all devices.
 public final class HostLobby {
     public private(set) var mapID: String
+    /// The canonical text of an own map, nil for a built-in map (see `MatchMap`).
+    public private(set) var mapText: String?
     public let rules: Rules
     /// Index 0 is the host.
     public private(set) var seats: [Seat]
@@ -15,7 +17,7 @@ public final class HostLobby {
     public var onChange: (() -> Void)?
     /// The game has started (also when started by `startsWhenFull`).
     public var onStart: ((NetworkMatch) -> Void)?
-    /// Starting failed (unknown map – cannot happen with the built-in maps).
+    /// Starting failed (a map that cannot be used – cannot happen with the built-in maps).
     public var onFailure: ((LobbyFailure) -> Void)?
 
     /// Connected, but no `hello` yet.
@@ -27,10 +29,13 @@ public final class HostLobby {
     /// Code of the round (for a handover during the game); empty for a quick game.
     public let code: String
 
-    public init(mapID: String, rules: Rules = .standard, name: String, seats: Int = 4, code: String = "") {
+    /// `mapText`: the canonical text of an own map (`mapID` "u:…"); nil for a built-in map.
+    public init(mapID: String, mapText: String? = nil, rules: Rules = .standard, name: String, seats: Int = 4,
+                code: String = "") {
         precondition((2...4).contains(seats), "2 to 4 seats")
         self.code = code
         self.mapID = mapID
+        self.mapText = GameMap.named(mapID) == nil ? mapText : nil
         self.rules = rules
         self.seats = [.human(name: name)] + Array(repeating: .open, count: seats - 1)
     }
@@ -58,9 +63,11 @@ public final class HostLobby {
         changed()
     }
 
-    public func setMap(_ id: String) {
-        guard !closed, GameMap.named(id) != nil, id != mapID else { return }
+    /// A built-in map, or an own map with its canonical text; a map that does not pass `MatchMap` is ignored.
+    public func setMap(_ id: String, text: String? = nil) {
+        guard !closed, id != mapID, case .success = MatchMap.resolve(id: id, text: text) else { return }
         mapID = id
+        mapText = GameMap.named(id) == nil ? text : nil
         changed()
     }
 
@@ -83,7 +90,8 @@ public final class HostLobby {
                 break
             }
         }
-        let setup = MatchSetup(mapID: mapID, rules: rules, names: names, computers: computers, seed: seed, code: code)
+        let setup = MatchSetup(mapID: mapID, mapText: mapText, rules: rules, names: names, computers: computers,
+                               seed: seed, code: code)
         var links: [Int: Transport] = [:]
         for (player, seat) in order.enumerated() {
             if let transport = seated[seat] { links[player] = transport }
@@ -100,7 +108,11 @@ public final class HostLobby {
         }
         guard let match = NetworkMatch(setup: setup, localPlayer: 0, links: links) else {
             links.values.forEach { $0.close() }
-            onFailure?(.unknownMap)
+            if case let .failure(failure) = MatchMap.resolve(id: mapID, text: mapText) {
+                onFailure?(failure)
+            } else {
+                onFailure?(.unknownMap)
+            }
             return nil
         }
         onStart?(match)
@@ -150,7 +162,7 @@ public final class HostLobby {
 
     private func changed() {
         for (seat, transport) in seated {
-            transport.send(NetMessage.lobby(LobbyInfo(mapID: mapID, seats: seats, you: seat)).encoded())
+            transport.send(NetMessage.lobby(LobbyInfo(mapID: mapID, mapText: mapText, seats: seats, you: seat)).encoded())
         }
         onChange?()
         if startsWhenFull && !seats.contains(.open) { start() }
@@ -166,6 +178,8 @@ public final class GuestLobby {
 
     /// The lobby as the host last reported it (nil until the first report).
     public private(set) var info: LobbyInfo?
+    /// The map of the lobby, checked (see `MatchMap`).
+    public private(set) var map: MatchMap.Resolved?
     public var onChange: (() -> Void)?
     public var onResult: ((Result) -> Void)?
 
@@ -191,9 +205,17 @@ public final class GuestLobby {
     private func receive(_ data: Data) {
         switch NetMessage.decode(data) {
         case let .lobby(info):
+            // A map that cannot be used ends the visit with the reason (the host sees the guest leave).
+            switch MatchMap.resolve(id: info.mapID, text: info.mapText) {
+            case let .failure(failure): return finish(.failed(failure))
+            case let .success(map): self.map = map
+            }
             self.info = info
             onChange?()
         case let .welcome(setup, player):
+            if case let .failure(failure) = MatchMap.resolve(id: setup.mapID, text: setup.mapText) {
+                return finish(.failed(failure))
+            }
             guard let match = NetworkMatch(setup: setup, localPlayer: player, links: [0: transport]) else {
                 return finish(.failed(.unknownMap))
             }

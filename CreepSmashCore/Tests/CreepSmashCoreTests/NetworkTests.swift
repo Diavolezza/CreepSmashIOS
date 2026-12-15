@@ -80,8 +80,10 @@ final class NetworkTests: XCTestCase {
     /// Sets up a game via the lobby: the host "Anna", the guests in this order, then the computers.
     /// Returns one game per device, the host's first.
     private func connect(_ net: FakeNetwork, guests: [String] = ["Bert"], computers: [Bot.Level] = [],
-                         map: String = "neon", rules: Rules = .standard, code: String = "ROUND") -> [NetworkMatch] {
-        let lobby = HostLobby(mapID: map, rules: rules, name: "Anna", seats: 1 + guests.count + computers.count, code: code)
+                         map: String = "neon", mapText: String? = nil, rules: Rules = .standard,
+                         code: String = "ROUND") -> [NetworkMatch] {
+        let lobby = HostLobby(mapID: map, mapText: mapText, rules: rules, name: "Anna",
+                              seats: 1 + guests.count + computers.count, code: code)
         var lobbies: [GuestLobby] = []
         var matches: [Int: NetworkMatch] = [:]
         for (index, name) in guests.enumerated() {
@@ -279,7 +281,9 @@ final class NetworkTests: XCTestCase {
 
     func testComputersPlayOnEveryDevice() {
         let net = FakeNetwork(latency: 2)
-        let devices = connect(net, guests: ["Bert"], computers: [.hard])
+        // "Normal": "hard" puts everything into income in the first minutes and builds only under attack
+        // (the reference game net-2+2 covers hard computers online).
+        let devices = connect(net, guests: ["Bert"], computers: [.normal])
         run(net, devices, frames: 600)
         XCTAssertFalse(devices[1].game.players[2].towers.isEmpty, "the computer builds")
         assertSameGame(devices, net: net)
@@ -806,6 +810,130 @@ final class NetworkTests: XCTestCase {
         var rules = Rules.standard
         rules.startLives = 1
         return rules
+    }
+
+    // MARK: Own maps
+
+    /// A guest joins a lobby with an own map that a test sends in place of the host (any text, any id).
+    private func joinLobby(mapID: String, mapText: String?) -> LobbyFailure? {
+        let net = FakeNetwork(latency: 1)
+        let (a, b) = net.pair()
+        let guest = GuestLobby(transport: b, name: "Bert")
+        var failure: LobbyFailure?
+        guest.onResult = { if case let .failed(f) = $0 { failure = f } }
+        a.onReceive = { data in
+            guard case .hello = NetMessage.decode(data) else { return }
+            a.send(NetMessage.lobby(LobbyInfo(mapID: mapID, mapText: mapText, seats: [.human(name: "Anna"), .human(name: "Bert")],
+                                              you: 1)).encoded())
+        }
+        settle(net)
+        if failure == nil { XCTAssertNotNil(guest.map, "a valid map is shown in the lobby") }
+        return failure
+    }
+
+    func testAnOwnMapTravelsWithTheRound() {
+        let net = FakeNetwork(latency: 2)
+        let map = CustomMapTests.sampleMap()
+        var rules = Rules.standard
+        rules.startLives = 3
+        let devices = connect(net, guests: ["Bert", "Cleo"], computers: [.normal], map: map.id, mapText: map.canonicalText,
+                              rules: rules)
+        XCTAssertEqual(devices[1].setup.mapText, map.canonicalText)
+        let expected = try! map.gameMap()
+        for device in devices {
+            XCTAssertEqual(device.game.map.id, map.id)
+            XCTAssertEqual(device.game.map.path, expected.path)
+        }
+        var pilots = devices.map { Bot(player: $0.localPlayer, level: .normal, map: $0.game.map) }
+        for _ in 0..<3000 {
+            net.now += 1
+            net.deliver()
+            for (i, d) in devices.enumerated() {
+                for c in pilots[i].think(game: d.game) { d.issue(c) }
+                d.advance()
+            }
+        }
+        XCTAssertTrue(devices.allSatisfy { $0.status == .running })
+        assertSameGame(devices, net: net)
+    }
+
+    func testTheGuestsSeeTheOwnMapInTheLobby() {
+        let net = FakeNetwork(latency: 1)
+        let map = CustomMapTests.sampleMap()
+        let lobby = HostLobby(mapID: "neon", name: "Anna")
+        let (a, b) = net.pair()
+        lobby.add(a)
+        let guest = GuestLobby(transport: b, name: "Bert")
+        settle(net)
+        XCTAssertNil(guest.map?.custom)
+        lobby.setMap(map.id, text: map.canonicalText)
+        settle(net)
+        XCTAssertEqual(guest.info?.mapID, map.id)
+        XCTAssertEqual(guest.map?.custom?.canonicalText, map.canonicalText)
+        lobby.setMap("canyon")
+        settle(net)
+        XCTAssertNil(guest.info?.mapText, "a built-in map travels without a text")
+    }
+
+    func testTheHostTakesOnlyAnOwnMapThatPassesAllRules() {
+        let map = CustomMapTests.sampleMap()
+        let lobby = HostLobby(mapID: "neon", name: "Anna")
+        lobby.setMap(map.id, text: nil)
+        XCTAssertEqual(lobby.mapID, "neon", "an own map needs its text")
+        lobby.setMap("u:0000000000000000", text: map.canonicalText)
+        XCTAssertEqual(lobby.mapID, "neon", "the text has to give the id")
+        lobby.setMap(map.id, text: map.canonicalText)
+        XCTAssertEqual(lobby.mapID, map.id)
+        XCTAssertEqual(lobby.mapText, map.canonicalText)
+    }
+
+    func testAMapThatDoesNotMatchItsIdIsRejected() {
+        let map = CustomMapTests.sampleMap()
+        let other = CustomMapTests.sampleMap(name: "Berts Wiese")
+        XCTAssertEqual(joinLobby(mapID: map.id, mapText: other.canonicalText), .mapMismatch)
+        XCTAssertNil(joinLobby(mapID: map.id, mapText: map.canonicalText))
+    }
+
+    func testAnInvalidMapIsRejected() {
+        var short = CustomMapTests.sampleMap()
+        short.path = Array(short.path.prefix(8))
+        XCTAssertFalse(short.isValid)
+        XCTAssertEqual(joinLobby(mapID: short.id, mapText: short.canonicalText), .invalidMap)
+        XCTAssertEqual(joinLobby(mapID: "u:0123456789abcdef", mapText: "not a map"), .invalidMap)
+        let huge = CustomMapTests.sampleMap().canonicalText + String(repeating: "# filler\n", count: 10_000)
+        XCTAssertEqual(joinLobby(mapID: "u:0123456789abcdef", mapText: huge), .invalidMap)
+        XCTAssertEqual(joinLobby(mapID: "u:0123456789abcdef", mapText: nil), .unknownMap)
+        XCTAssertEqual(joinLobby(mapID: "nowhere", mapText: nil), .unknownMap)
+    }
+
+    func testAnInvalidMapInTheStartMessageIsRejected() {
+        let net = FakeNetwork(latency: 1)
+        let (a, b) = net.pair()
+        let guest = GuestLobby(transport: b, name: "Bert")
+        var failure: LobbyFailure?
+        guest.onResult = { if case let .failed(f) = $0 { failure = f } }
+        let map = CustomMapTests.sampleMap()
+        let other = CustomMapTests.sampleMap(name: "Berts Wiese")
+        a.onReceive = { _ in
+            let setup = MatchSetup(mapID: map.id, mapText: other.canonicalText, names: ["Anna", "Bert"])
+            a.send(NetMessage.welcome(setup, player: 1).encoded())
+        }
+        settle(net)
+        XCTAssertEqual(failure, .mapMismatch)
+    }
+
+    func testARematchKeepsTheOwnMap() {
+        let net = FakeNetwork(latency: 2)
+        let map = CustomMapTests.sampleMap()
+        let devices = connect(net, guests: ["Bert"], map: map.id, mapText: map.canonicalText, rules: oneLife())
+        finish(net, devices)
+        var next: [Int: NetworkMatch] = [:]
+        for (i, d) in devices.enumerated() { d.onRematch = { next[i] = $0 } }
+        devices.forEach { $0.requestRematch() }
+        settle(net)
+        XCTAssertEqual(next.count, 2)
+        XCTAssertEqual(next[1]?.setup.mapText, map.canonicalText)
+        XCTAssertEqual(next[1]?.game.map.id, map.id)
     }
 
     func testARematchStartsWhenEverybodyWantsIt() {

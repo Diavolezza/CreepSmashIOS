@@ -51,7 +51,7 @@ extension NetworkMatch {
         let humans = presentHumans
         guard isHost, canRematch, Set(humans).isSubset(of: rematchVotes) else { return }
         let order = [localPlayer] + setup.names.indices.filter { $0 != localPlayer && (setup.computers[$0] != nil || humans.contains($0)) }
-        let next = MatchSetup(mapID: setup.mapID, rules: setup.rules, names: order.map { setup.names[$0] },
+        let next = MatchSetup(mapID: setup.mapID, mapText: setup.mapText, rules: setup.rules, names: order.map { setup.names[$0] },
                               computers: order.map { setup.computers[$0] }, seed: .random(in: .min ... .max), code: setup.code)
         var newLinks: [Int: Transport] = [:]
         for (index, old) in order.enumerated() where old != localPlayer {

@@ -25,6 +25,8 @@ final class Matchmaker {
     struct Lobby: Equatable {
         var code: String
         var mapID: String
+        /// The text of an own map (see `CustomMapLibrary.roundMap`); nil for a built-in map.
+        var mapText: String? = nil
         var seats: [Seat]
         /// Own seat.
         var you: Int
@@ -104,7 +106,8 @@ final class Matchmaker {
     func host(mapID: String, name: String, code: String = Matchmaker.makeCode()) {
         start(name: name)
         self.code = code
-        let lobby = HostLobby(mapID: mapID, rules: Self.launchRules, name: name, code: code)
+        let lobby = HostLobby(mapID: mapID, mapText: CustomMapLibrary.roundMapText(id: mapID), rules: Self.launchRules,
+                              name: name, code: code)
         lobby.onChange = { [weak self] in
             MainActor.assumeIsolated { self?.hostLobbyChanged() }
         }
@@ -216,7 +219,7 @@ final class Matchmaker {
     }
 
     func setMap(_ id: String) {
-        hostLobby?.setMap(id)
+        hostLobby?.setMap(id, text: CustomMapLibrary.roundMapText(id: id))
     }
 
     func startRound() {
@@ -276,15 +279,15 @@ final class Matchmaker {
         if case .joining = state {
             // The round with this code exists, but cannot be joined: stop with a clear message.
             let message = newer
-                ? L("The game with this code was opened with a newer version of CreepSmash. Please update this device.")
-                : L("The game with this code was opened with an older version of CreepSmash. Please update the other device.")
+                ? L("The game with this code was opened with a newer version of CreepSmash.")
+                : L("The game with this code was opened with an older version of CreepSmash.")
             cancel()
             state = .failed(message)
         } else {
             // Quick game: keep looking (another device may fit), but say why this one is not taken.
             versionNotice = newer
-                ? L("A device nearby has a newer version of CreepSmash. Please update this device.")
-                : L("A device nearby has an older version of CreepSmash. Please update the other device.")
+                ? L("A device nearby has a newer version of CreepSmash.")
+                : L("A device nearby has an older version of CreepSmash.")
         }
     }
 
@@ -336,10 +339,13 @@ final class Matchmaker {
             return joinLobby(over: link.transport(to: host), showsLobby: true)
         }
         let kind = session.kind
-        let mapID = kind.mapID.flatMap { GameMap.named($0)?.id } ?? GameMap.all.randomElement()!.id
+        // Random opponents: built-in maps only; invited friends and code rounds also own maps (they travel along).
+        let chosen = kind.mapID.flatMap { kind == .random ? GameMap.named($0) : CustomMapLibrary.anyMap(id: $0) }
+        let mapID = chosen?.id ?? GameMap.all.randomElement()!.id
         // The code only names the round for a handover; Game Center rounds are not listed nearby.
         code = Self.makeCode()
-        let lobby = HostLobby(mapID: mapID, name: playerName, seats: 4, code: code)
+        let lobby = HostLobby(mapID: mapID, mapText: CustomMapLibrary.roundMapText(id: mapID), name: playerName,
+                              seats: 4, code: code)
         lobby.onChange = { [weak self] in
             MainActor.assumeIsolated { self?.hostLobbyChanged() }
         }
@@ -374,7 +380,7 @@ final class Matchmaker {
 
     private func hostLobbyChanged() {
         guard let hostLobby else { return }
-        lobby = Lobby(code: code, mapID: hostLobby.mapID, seats: hostLobby.seats, you: 0, isHost: true,
+        lobby = Lobby(code: code, mapID: hostLobby.mapID, mapText: hostLobby.mapText, seats: hostLobby.seats, you: 0, isHost: true,
                       canStart: hostLobby.canStart, online: onlineKind, startsAt: startsAt)
         nearby?.update(info: info(of: hostLobby))
         let people = hostLobby.seats.filter { if case .human = $0 { true } else { false } }.count
@@ -396,7 +402,7 @@ final class Matchmaker {
 
     private func guestLobbyChanged() {
         guard let info = guestLobby?.info else { return }
-        lobby = Lobby(code: code, mapID: info.mapID, seats: info.seats, you: info.you, isHost: false, canStart: false,
+        lobby = Lobby(code: code, mapID: info.mapID, mapText: info.mapText, seats: info.seats, you: info.you, isHost: false, canStart: false,
                       online: onlineKind)
         state = .lobby
     }
@@ -407,6 +413,7 @@ final class Matchmaker {
     }
 
     private func started(_ match: NetworkMatch) {
+        CustomMapLibrary.keepReceived(text: match.setup.mapText)
         let session = gameCenterSession
         gameCenterSession = nil
         // No more players are looked for; a code round's activity ends with the game.

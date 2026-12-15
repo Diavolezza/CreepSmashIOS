@@ -23,13 +23,16 @@ public enum Seat: Codable, Equatable, Sendable {
 /// What the guests see of the lobby while they wait for the start.
 public struct LobbyInfo: Codable, Equatable, Sendable {
     public var mapID: String
+    /// The canonical text of an own map ("u:" id), so the guests can show it; nil for a built-in map.
+    public var mapText: String?
     /// Index 0 is the host.
     public var seats: [Seat]
     /// The receiver's seat.
     public var you: Int
 
-    public init(mapID: String, seats: [Seat], you: Int) {
+    public init(mapID: String, mapText: String? = nil, seats: [Seat], you: Int) {
         self.mapID = mapID
+        self.mapText = mapText
         self.seats = seats
         self.you = you
     }
@@ -38,6 +41,8 @@ public struct LobbyInfo: Codable, Equatable, Sendable {
 /// What all devices agree on before the start. The host (player 0) decides it.
 public struct MatchSetup: Codable, Equatable, Sendable {
     public var mapID: String
+    /// The canonical text of an own map ("u:" id): the map travels with the round. Nil for a built-in map.
+    public var mapText: String?
     public var rules: Rules
     /// Index = player number; 0 is the host.
     public var names: [String]
@@ -54,9 +59,10 @@ public struct MatchSetup: Codable, Equatable, Sendable {
         String(name.filter { !$0.isNewline }.prefix(maxNameLength))
     }
 
-    public init(mapID: String, rules: Rules = .standard, names: [String], computers: [Bot.Level?]? = nil,
-                seed: UInt64 = 0, code: String = "") {
+    public init(mapID: String, mapText: String? = nil, rules: Rules = .standard, names: [String],
+                computers: [Bot.Level?]? = nil, seed: UInt64 = 0, code: String = "") {
         self.mapID = mapID
+        self.mapText = mapText
         self.rules = rules
         self.names = names
         self.computers = computers ?? Array(repeating: nil, count: names.count)
@@ -192,7 +198,9 @@ public enum NetMessage: Codable, Equatable, Sendable {
     /// Must be increased on every incompatible change to rules, simulation or messages – only identical
     /// versions compute identically. The app's minor version follows it (protocol 8 = 1.1), see build.sh.
     /// 8: bundles every few ticks instead of a packet per tick, input delay from the measured round trip.
-    public static let protocolVersion = 8
+    /// 9: online games play with the computer opponents of simulation version 10, as games on one device do;
+    ///    own maps travel with the round (`LobbyInfo.mapText`, `MatchSetup.mapText`).
+    public static let protocolVersion = 9
     /// Version of the simulation alone (saved games carry it): increase it, and the protocol version,
     /// when rules or simulation change. Protocol 8 changed only the messages.
     /// 8: smarter computer opponents in games on one device (online games keep the bots of version 7).
@@ -210,6 +218,35 @@ public enum NetMessage: Codable, Equatable, Sendable {
 }
 
 /// Why joining or setting up a game failed. The app turns this into a message in the player's language.
-public enum LobbyFailure: String, Sendable {
+public enum LobbyFailure: String, Error, Sendable {
     case connectionLost, otherVersion, unknownMap, full, closed
+    /// The host's own map is unreadable or breaks a rule.
+    case invalidMap
+    /// The host's own map does not match its id (changed on the way).
+    case mapMismatch
+}
+
+/// The map of a network round: a built-in map by its id, or an own map ("u:" id) from the text the host
+/// sends. The text is checked as strictly as an imported file (size, every rule) and has to give exactly
+/// the announced id; every device builds the same game map from it.
+public enum MatchMap {
+    public struct Resolved: Sendable {
+        public let gameMap: GameMap
+        /// The own map, nil for a built-in one.
+        public let custom: CustomMap?
+    }
+
+    public static func resolve(id: String, text: String?) -> Result<Resolved, LobbyFailure> {
+        if let builtIn = GameMap.named(id) { return .success(Resolved(gameMap: builtIn, custom: nil)) }
+        guard id.hasPrefix("u:"), let text, !text.isEmpty else { return .failure(.unknownMap) }
+        guard text.utf8.count <= CustomMap.maxReadBytes else { return .failure(.invalidMap) }
+        switch MapFile.read(Data(text.utf8)) {
+        case .failure:
+            return .failure(.invalidMap)
+        case let .success(map):
+            guard map.id == id else { return .failure(.mapMismatch) }
+            guard let gameMap = try? map.gameMap() else { return .failure(.invalidMap) }
+            return .success(Resolved(gameMap: gameMap, custom: map))
+        }
+    }
 }

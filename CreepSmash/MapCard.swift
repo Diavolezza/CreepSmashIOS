@@ -19,22 +19,13 @@ struct MapCard: View {
                 .font(Theme.mono(13, .bold))
                 .foregroundStyle(selected ? Theme.green : Theme.text)
             if size >= 120 {
-                // One line under the name; no feature tags (jumps, fast lanes …): the picture shows them. With
-                // own maps the tempo takes the place of the path length.
-                Text(Features.customMaps ? CustomMapLibrary.tempo(of: map).caption : lengthLabel)
+                // One line under the name, the tempo; no feature tags (jumps, fast lanes …): the picture shows them.
+                Text(CustomMapLibrary.tempo(of: map).caption)
                     .font(Theme.mono(10))
                     .foregroundStyle(.gray)
             }
         }
         .contentShape(Rectangle())
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private var lengthLabel: String {
-        switch map.walkLength {
-        case ..<45: L("short path")
-        case ..<75: L("medium path")
-        default: L("long path")
-        }
     }
 }
