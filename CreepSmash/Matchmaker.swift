@@ -84,11 +84,24 @@ final class Matchmaker {
         nearby?.quick()
     }
 
+    /// Rules of a round opened with "-host": the standard ones; for scenario tests (./build.sh scenario)
+    /// "-startLives 3" makes the round short. The guests get the rules with the start of the round.
+    private static var launchRules: Rules {
+        var rules = Rules.standard
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-startLives"), i + 1 < args.count, let lives = Int(args[i + 1]) {
+            rules.startLives = lives
+        }
+        #endif
+        return rules
+    }
+
     /// Opens a round for two to four players.
     func host(mapID: String, name: String, code: String = Matchmaker.makeCode()) {
         start(name: name)
         self.code = code
-        let lobby = HostLobby(mapID: mapID, name: name, code: code)
+        let lobby = HostLobby(mapID: mapID, rules: Self.launchRules, name: name, code: code)
         lobby.onChange = { [weak self] in
             MainActor.assumeIsolated { self?.hostLobbyChanged() }
         }
