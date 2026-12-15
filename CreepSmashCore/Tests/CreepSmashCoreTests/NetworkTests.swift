@@ -279,7 +279,9 @@ final class NetworkTests: XCTestCase {
 
     func testComputersPlayOnEveryDevice() {
         let net = FakeNetwork(latency: 2)
-        let devices = connect(net, guests: ["Bert"], computers: [.hard])
+        // "Normal": "hard" puts everything into income in the first minutes and builds only under attack
+        // (the reference game net-2+2 covers hard computers online).
+        let devices = connect(net, guests: ["Bert"], computers: [.normal])
         run(net, devices, frames: 600)
         XCTAssertFalse(devices[1].game.players[2].towers.isEmpty, "the computer builds")
         assertSameGame(devices, net: net)
