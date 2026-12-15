@@ -60,6 +60,7 @@ struct AppServices {
         let services = AppServices(gameCenter: .shared, records: .shared, sounds: .shared, music: .shared,
                                    workshopRoute: .shared, mapInbox: .shared)
         services.gameCenter.records = services.records
+        services.mapInbox.soundEffects = services.sounds
         return services
     }()
 }
