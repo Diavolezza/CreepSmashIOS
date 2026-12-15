@@ -86,6 +86,9 @@ struct RootView: View {
             content
                 .id("\(languageRaw)-\(scale)")
         }
+        // The keyboard must not change the scale: a smaller height would rebuild all views (also the pages
+        // above the menu), the text field would lose its focus and the keyboard close again at once (iPad).
+        .ignoresSafeArea(.keyboard)
         .background(Theme.background.ignoresSafeArea())
         // Background music only while the app is in front.
         .onChange(of: scenePhase, initial: true) { _, phase in

@@ -23,7 +23,12 @@ struct OptionsView: View {
             Form {
                 Section(L("Player")) {
                     if let name = gameCenter.playerName {
-                        Label(name, systemImage: "gamecontroller.fill")
+                        HStack(spacing: 12) {
+                            Image(systemName: "gamecontroller.fill").foregroundStyle(Theme.green)
+                                .frame(width: 28)
+                            Text(verbatim: name).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .padding(.vertical, 4)
                         Text(L("Your name comes from Game Center."))
                             .font(.footnote).foregroundStyle(.secondary)
                     } else {

@@ -397,6 +397,47 @@ final class NetworkTests: XCTestCase {
         XCTAssertGreaterThan(guest.game.tick, 200)
     }
 
+    /// A player goes to the background (pause), the system drops the connection. The one still in front goes
+    /// on against the computers at once, without a connection check – host and guest alike.
+    func testAfterALostConnectionDuringAPauseTheOtherGoesOnWithTheComputers() {
+        for paused in [0, 1] {
+            let net = FakeNetwork(latency: 2)
+            let devices = connect(net, guests: ["Bert"], computers: [.easy, .easy])
+            run(net, devices, frames: 150)
+            devices[paused].pauseGame()
+            run(net, devices, frames: 20)
+            XCTAssertTrue(devices.allSatisfy(\.isPaused))
+            link(devices[0], to: 1).cut()
+            let survivor = devices[1 - paused]
+            run(net, devices, frames: 20)
+            XCTAssertEqual(devices[paused].status, .connectionLost, "no result for the one who went away")
+            XCTAssertNil(devices[paused].game.winner)
+            let tick = survivor.game.tick
+            run(net, [survivor], frames: 100)
+            XCTAssertEqual(survivor.status, .running, "paused p\(paused)")
+            XCTAssertFalse(survivor.isPaused, "paused p\(paused)")
+            XCTAssertGreaterThan(survivor.game.tick, tick + 50, "paused p\(paused): the game goes on")
+            XCTAssertTrue(survivor.game.players[paused].isDead)
+        }
+    }
+
+    func testAfterALostConnectionDuringTheOpponentsPauseTheOtherWins() {
+        for paused in [0, 1] {
+            let net = FakeNetwork(latency: 2)
+            let devices = connect(net)
+            run(net, devices, frames: 150)
+            devices[paused].pauseGame()
+            run(net, devices, frames: 20)
+            link(devices[0], to: 1).cut()
+            run(net, devices, frames: 50)
+            let survivor = devices[1 - paused]
+            XCTAssertEqual(survivor.status, .running, "paused p\(paused)")
+            XCTAssertEqual(survivor.game.winner, survivor.localPlayer, "paused p\(paused)")
+            XCTAssertEqual(devices[paused].status, .connectionLost)
+            XCTAssertNil(devices[paused].game.winner, "not both win")
+        }
+    }
+
     func testALostConnectionToAPlayerWhoIsOutChangesNothing() {
         let net = FakeNetwork(latency: 2)
         let devices = connect(net)
@@ -512,6 +553,22 @@ final class NetworkTests: XCTestCase {
         XCTAssertTrue(devices.allSatisfy { !$0.isPaused })
         XCTAssertGreaterThan(devices[0].game.tick, ticks[0])
         assertSameGame(devices, net: net)
+    }
+
+    func testTheCountdownEndsAlsoDuringAHandover() {
+        let net = FakeNetwork(latency: 2)
+        let (devices, wait) = pausable(net, guests: ["Bert", "Cleo"])
+        devices[1].pauseGame()
+        run(net, devices)
+        wait(10)
+        devices[1].resumeGame()
+        run(net, devices)
+        XCTAssertNotNil(devices[2].pause?.resumesAt)
+        // The host is lost just now: a handover begins, the countdown must still end.
+        devices[2].migration = NetworkMatch.Migration(oldHost: 0, candidates: [1, 2], since: devices[2].clock())
+        wait(NetworkMatch.resumeCountdown + 0.1)
+        devices[2].updatePause()
+        XCTAssertNil(devices[2].pause, "no countdown that stands still")
     }
 
     func testAShortPauseHasAShortCountdown() {

@@ -65,16 +65,28 @@ extension NetworkMatch {
 
     /// The connection to the last opponent dropped without a goodbye: the game stands still until the app
     /// decides who is to blame (otherwise both sides would count the other one's surrender and both win).
+    /// Exception: the opponent had paused (their app went to the background, where iOS soon closes the
+    /// connections). It is them who left; the game goes on here. They see their own pause and get no result.
     private func lostConnection() {
+        let pausedByOpponent = pause.map { $0.player != localPlayer } ?? false
         pause = nil
         closeLinks()
+        if pausedByOpponent {
+            onLog?("connection lost during the opponent's pause: the game goes on here")
+            return goOnWithoutOpponents()
+        }
         setStatus(.connectionLost)
     }
 
     /// After `connectionLost`, when this device is online: the others lost their network or stopped the app.
     /// They give up; the game goes on here (to the end, or against the computers).
     public func opponentsGone() {
-        guard status == .connectionLost, !game.isFinished else { return }
+        guard status == .connectionLost else { return }
+        goOnWithoutOpponents()
+    }
+
+    private func goOnWithoutOpponents() {
+        guard !game.isFinished else { return }
         let others = remoteHumans.filter { !gone.contains($0) && !game.players[$0].isDead }
         for player in others {
             gone.insert(player)

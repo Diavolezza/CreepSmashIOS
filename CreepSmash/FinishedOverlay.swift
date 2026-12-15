@@ -39,25 +39,27 @@ struct FinishedOverlay: View {
                         GridRow {
                             Text("")
                             ForEach(columns, id: \.self) { i in
-                                Text(i == controller.me ? L("You") : controller.displayName(i))
+                                // Long Game Center names must not push the table out of the panel.
+                                Text(verbatim: i == controller.me ? L("You")
+                                     : Self.short(controller.displayName(i), to: columns.count > 2 ? 11 : 20))
                                     .foregroundStyle(i == controller.me ? Theme.green : Theme.dimGreen)
                                     .lineLimit(1)
                             }
                         }
                         GridRow {
-                            Text(L("Lives"))
+                            Text(L("Lives")).fixedSize()
                             ForEach(boards, id: \.index) { Text("\(max(0, $0.lives))") }
                         }
                         GridRow {
-                            Text(L("Income"))
+                            Text(L("Income")).fixedSize()
                             ForEach(boards, id: \.index) { Text(Format.table($0.income)) }
                         }
                         GridRow {
-                            Text(L("Towers"))
+                            Text(L("Towers")).fixedSize()
                             ForEach(boards, id: \.index) { Text("\($0.towers.count)") }
                         }
                         GridRow {
-                            Text(L("Tower value"))
+                            Text(L("Tower value")).fixedSize()
                             ForEach(boards, id: \.index) { Text(Format.table($0.towerValue)) }
                         }
                     }
@@ -158,6 +160,11 @@ struct FinishedOverlay: View {
                 Text(L("and \(outcome.unlocked.count - 4) more")).font(Theme.mono(12)).foregroundStyle(.gray)
             }
         }
+    }
+
+    /// A name cut to `length` characters, with "…" when it was longer.
+    static func short(_ name: String, to length: Int) -> String {
+        name.count <= length ? name : String(name.prefix(length - 1)) + "…"
     }
 
     static func duration(ticks: Int, rules: Rules) -> String {

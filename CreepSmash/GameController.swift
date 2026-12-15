@@ -30,6 +30,10 @@ final class GameController {
     @ObservationIgnored private let sounds: any GameSounds
     @ObservationIgnored private var link: DisplayLinkProxy?
     @ObservationIgnored private var lastTimestamp: CFTimeInterval?
+    /// When the frame loop last ran (`CACurrentMediaTime`), for `keepRunning()`.
+    @ObservationIgnored private var lastFrameAt: CFTimeInterval = 0
+    /// How many game screens show this game: SwiftUI may show the new one before the old one disappears.
+    @ObservationIgnored private var screens = 0
     /// Time elapsed since the last tick, for interpolating creep movement.
     @ObservationIgnored private(set) var accumulator: Double = 0
     @ObservationIgnored private(set) var previousPositions: [Int: CGPoint] = [:]
@@ -204,8 +208,31 @@ final class GameController {
     /// False: the game does not run by itself (snapshot tests advance it by hand); `start()` does nothing.
     @ObservationIgnored var runsByItself = true
 
+    /// A game screen shows this game: the frame loop runs.
+    func screenAppeared() {
+        screens += 1
+        start()
+    }
+
+    /// A game screen is gone: the frame loop stops once no screen shows the game any more.
+    func screenDisappeared() {
+        screens = max(0, screens - 1)
+        if screens == 0 { stop() }
+    }
+
+    /// Called every second while the game is shown: if the frame loop has not run for two seconds (it was
+    /// stopped or the system dropped it, e.g. around the background), it starts afresh. A countdown or a
+    /// game must never stand still.
+    func keepRunning() {
+        guard screens > 0, runsByItself, CACurrentMediaTime() - lastFrameAt > 2 else { return }
+        NetLog.log("frame loop restarted (\(link == nil ? "stopped" : "silent"))")
+        stop()
+        start()
+    }
+
     func start() {
         guard link == nil, runsByItself else { return }
+        lastFrameAt = CACurrentMediaTime()
         lastTimestamp = nil
         link = DisplayLinkProxy { [weak self] timestamp in
             self?.frame(timestamp: timestamp)
@@ -219,6 +246,7 @@ final class GameController {
 
     private func frame(timestamp: CFTimeInterval) {
         defer { lastTimestamp = timestamp }
+        lastFrameAt = CACurrentMediaTime()
         // The clock of the game: full rate only while it runs.
         link?.setMaximumRate(isPaused || game.isFinished || isOutOfLocalGame ? FrameRate.idle : FrameRate.maximum)
         online?.syncPause()

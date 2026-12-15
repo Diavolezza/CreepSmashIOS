@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import CreepSmashCore
 
 struct GameScreen: View {
@@ -10,6 +11,9 @@ struct GameScreen: View {
     @State private var showOptions = false
     @State private var showReport = false
     @State private var showRecords = false
+    /// Online in the background: iOS lets the app run on for about half a minute, so the connections survive
+    /// a short app switch (otherwise the system suspends the app at once and the connections drop).
+    @State private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
 
     var body: some View {
         GeometryReader { geo in
@@ -62,15 +66,40 @@ struct GameScreen: View {
                 GameReportView(summary: summary, myName: controller.hud.myName)
             }
         }
-        .onAppear { controller.start() }
-        .onDisappear { controller.stop() }
+        .onAppear { controller.screenAppeared() }
+        .onDisappear { controller.screenDisappeared(); endBackgroundTask() }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                controller.keepRunning()
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             NetLog.log("scene \(phase)")
             // Online only in the background: a brief "inactive" (notification, Control Center, Game Center
             // banner) must not stop the others' game.
             let away = controller.isOnline ? phase == .background : phase != .active
             if away, !isFinished { controller.setPaused(true) }
+            if controller.isOnline, phase == .background, backgroundTask == .invalid, !isFinished {
+                backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "online round") {
+                    NetLog.log("background time is up")
+                    endBackgroundTask()
+                }
+                NetLog.log("background task started")
+            }
+            if phase == .active { endBackgroundTask() }
+            // Tests in the Simulator: "-resumeOnReturn S" goes on S seconds after coming back to the front.
+            if phase == .active, let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-resumeOnReturn"),
+               i + 1 < ProcessInfo.processInfo.arguments.count, let delay = Double(ProcessInfo.processInfo.arguments[i + 1]) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { controller.setPaused(false) }
+            }
         }
+    }
+
+    private func endBackgroundTask() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
     }
 
     private var isFinished: Bool {

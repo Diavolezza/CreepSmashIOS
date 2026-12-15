@@ -200,7 +200,7 @@ switching off the network.
 **Decision.** In a Game Center round the device checks itself. It must have had no network outage and no
 time in the background within the last 60 s. A request to a test page at Apple must succeed. If both
 hold, the device wins.
-Otherwise the round ends without a winner. In a round nearby nobody wins.
+Otherwise the round ends without a winner. In a round nearby nobody wins. Exception in every kind of round: the connection drops during the opponent's pause (their app went to the background). Then the opponent left: the game goes on here at once, the one who went away gets no result.
 
 **Alternatives.** Nobody wins in every case: fair, but the player who stayed gets nothing. A server as
 referee: excluded by ADR-1.

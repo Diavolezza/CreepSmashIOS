@@ -212,7 +212,7 @@ gewinnen, indem er das Netz abschaltet.
 **Entscheidung.** In einer Game-Center-Runde prüft sich das Gerät selbst. Es darf in den letzten 60 s
 keinen Netzausfall gehabt haben und nicht im Hintergrund gewesen sein. Eine Anfrage an eine Testseite bei
 Apple muss gelingen. Trifft beides zu, gewinnt das Gerät. Sonst endet die Runde ohne Sieger. In einer
-Runde in der Nähe gewinnt niemand.
+Runde in der Nähe gewinnt niemand. Ausnahme in jeder Art von Runde: Die Verbindung reißt während der Pause des Gegners ab (seine App ging in den Hintergrund). Dann ist er gegangen: Das Spiel geht hier sofort weiter, er selbst bekommt kein Ergebnis.
 
 **Alternativen.** In jedem Fall gewinnt niemand: fair, aber wer geblieben ist, geht leer aus. Ein Server
 als Schiedsrichter: durch ADR-1 ausgeschlossen.

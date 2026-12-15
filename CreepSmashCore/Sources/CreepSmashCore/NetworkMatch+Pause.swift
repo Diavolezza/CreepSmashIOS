@@ -40,16 +40,18 @@ extension NetworkMatch {
     /// To be called regularly (every frame): ends the countdown, enforces the pause limit (host) and
     /// the time limits of a handover.
     public func updatePause() {
+        // A countdown always ends, whatever else is going on: the game must never stand still at "3".
+        if let current = pause, case .countdown = current.phase {
+            pause = current.ticking(at: clock())
+            if pause == nil { onLog?("countdown over") }
+        }
         guard status == .running else { return }
         if let migration {
             return updateHandover(migration)
         }
         guard let current = pause else { return }
         let now = clock()
-        if case .countdown = current.phase {
-            pause = current.ticking(at: now)
-            return
-        }
+        if case .countdown = current.phase { return }
         if isHost {
             if current.isOverLimit(at: now) { expirePause(of: current.player) }
         } else if current.player == hostPlayer && current.isOverLimit(at: now, grace: 10) {
@@ -61,6 +63,7 @@ extension NetworkMatch {
 
     /// Host: a guest pressed pause or continue. The host decides whose pause counts.
     func hostReceivedPause(from player: Int, on: Bool) {
+        onLog?("pause \(on ? "on" : "off") from p\(player)")
         guard !gone.contains(player) else { return }
         let now = clock()
         if on {
@@ -80,6 +83,7 @@ extension NetworkMatch {
 
     /// Guest: the host reports a pause (it may replace our own one if another one came first).
     func guestReceivedPause(of player: Int, on: Bool) {
+        onLog?("pause \(on ? "on" : "off") of p\(player) from the host")
         if on {
             pause = Pause.paused(pause, by: player, at: clock())
         } else if let resumed = pause?.resumed(by: player, at: clock()) {
