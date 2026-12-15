@@ -18,6 +18,12 @@ struct MapCard: View {
             Text(verbatim: map.isCustom ? map.name : L(key: map.name))
                 .font(Theme.mono(13, .bold))
                 .foregroundStyle(selected ? Theme.green : Theme.text)
+                // Own maps have long names (up to 24 characters): one line, a little smaller, never much
+                // wider than the picture, so the cards of a row keep their spacing.
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .truncationMode(.tail)
+                .frame(maxWidth: size + Theme.s(16))
             if size >= 120 {
                 // One line under the name, the tempo; no feature tags (jumps, fast lanes …): the picture shows them.
                 Text(CustomMapLibrary.tempo(of: map).caption)

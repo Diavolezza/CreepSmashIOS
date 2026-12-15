@@ -100,7 +100,7 @@ final class OnlineRound {
         network.onRematch = { [weak self] next in
             MainActor.assumeIsolated { self?.rematchStarts(next) }
         }
-        NetLog.log("game start: me \(network.localPlayer), host \(network.hostPlayer), \(game.players.count) players")
+        NetLog.log("game start: me \(network.localPlayer), host \(network.hostPlayer), \(game.players.count) players, map \(game.map.id)")
     }
 
     private func name(_ player: Int) -> String { game.displayName(player, me: me) }

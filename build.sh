@@ -291,6 +291,8 @@ OSA
     #   lost      two devices: Bert's app is terminated after 30 s – Anna sees the lost connection (nearby:
     #             the round ends without a winner)
     #   guestquit three devices: Cleo gives up after 30 s, Anna and Bert play on
+    # SCENARIO_MAP=<file.creepmap>: every round on this own map – it is put into Anna's own maps, Anna opens
+    # the round with it, the guests get it with the round (and keep it under "From friends").
     local runtime="com.apple.CoreSimulator.SimRuntime.iOS-${UITEST_IOS:-26-5}"
     local devtype="com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro"
     local bundle=de.wanner-it.creepsmash.game names=(Anna Bert Cleo) sims=() i id code s list
@@ -304,6 +306,12 @@ OSA
       fi
       sims+=("$id")
     done
+    local map_id="" map_file="${SCENARIO_MAP:-}"
+    if [ -n "$map_file" ]; then
+      map_id=$(shasum -a 256 "$map_file" | cut -c1-16)
+      map_id="u:$map_id"
+      echo "▸ own map $(grep -m1 '^#!name' "$map_file" | cut -c8-) ($map_id)"
+    fi
     scen_log() { echo "$(xcrun simctl get_app_container "${sims[$1]}" $bundle data 2>/dev/null)/Documents/netlog.txt"; }
     # Waits until the network log of device $1 contains $2, at most $3 seconds.
     scen_wait() {
@@ -324,9 +332,17 @@ OSA
         xcrun simctl uninstall "${sims[$i]}" $bundle >/dev/null 2>&1
         xcrun simctl install "${sims[$i]}" "$APP"
       done
+      if [ -n "$map_file" ]; then
+        local own="$(xcrun simctl get_app_container "${sims[0]}" $bundle data)/Library/Application Support/CustomMaps/own"
+        mkdir -p "$own" && cp "$map_file" "$own/${map_id/:/-}.creepmap"
+      fi
       code=$(LC_ALL=C tr -dc 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' </dev/urandom | head -c5)
     }
-    scen_launch() { local d=$1; shift; xcrun simctl launch "${sims[$d]}" $bundle -playerName "${names[$d]}" -musicEnabled NO "$@" >/dev/null; }
+    scen_launch() {
+      local d=$1; shift
+      if [ "$d" = 0 ] && [ -n "$map_id" ]; then set -- "$@" -map "$map_id"; fi
+      xcrun simctl launch "${sims[$d]}" $bundle -playerName "${names[$d]}" -musicEnabled NO "$@" >/dev/null
+    }
     # Copies the network logs, ends the apps and prints per device: rounds, longest wait, desyncs, events.
     scen_end() {
       local f
@@ -340,6 +356,10 @@ OSA
         echo "  ${names[$i]}: $(grep -c 'game start' "$f") round(s), last tick $(grep -oE '^.*tick [0-9]+ waited' "$f" | tail -1 | grep -oE 'tick [0-9]+' | grep -oE '[0-9]+'),"\
 " longest wait $(grep -oE 'waited [0-9]+' "$f" | awk '$2 > m { m = $2 } END { print m + 0 }') ms per second, desyncs $(grep -c 'desync' "$f")"
         grep -E "game start|status|event|rematch|paused by|pause over|connection check|scenario:|net: " "$f" | sed -E 's/^/      /' | head -14
+        if [ -n "$map_id" ] && [ "$i" -gt 0 ]; then
+          [ -f "$(xcrun simctl get_app_container "${sims[$i]}" $bundle data)/Library/Application Support/CustomMaps/friends/${map_id/:/-}.creepmap" ] \
+            && echo "      map kept under From friends" || echo "      ✗ map not kept"
+        fi
       done
     }
     for s in $list; do
