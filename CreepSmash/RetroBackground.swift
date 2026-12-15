@@ -11,7 +11,7 @@ struct RetroBackground: View {
         // 30 frames are enough for slowly drifting stars and grid lines; with "Reduce Motion" a still picture.
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: paused || reduceMotion)) { timeline in
             Canvas { ctx, size in
-                draw(&ctx, size: size, time: timeline.date.timeIntervalSinceReferenceDate)
+                draw(&ctx, size: size, time: RenderClock.date(timeline.date).timeIntervalSinceReferenceDate)
             }
         }
         .ignoresSafeArea()

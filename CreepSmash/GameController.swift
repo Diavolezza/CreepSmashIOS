@@ -443,8 +443,11 @@ final class GameController {
 
     // MARK: - Runtime
 
+    /// False: the game does not run by itself (snapshot tests advance it by hand); `start()` does nothing.
+    @ObservationIgnored var runsByItself = true
+
     func start() {
-        guard link == nil else { return }
+        guard link == nil, runsByItself else { return }
         lastTimestamp = nil
         link = DisplayLinkProxy { [weak self] timestamp in
             self?.frame(timestamp: timestamp)
