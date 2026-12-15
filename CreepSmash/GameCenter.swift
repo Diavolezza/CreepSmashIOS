@@ -25,8 +25,17 @@ final class GameCenter: NSObject {
     private(set) var isAuthenticated = false
     /// The player's Game Center name while signed in; it is then the player's name everywhere in the app.
     var playerName: String? {
-        isAuthenticated ? GKLocalPlayer.local.displayName : nil
+        if let name = Self.screenshotName { return name }
+        return isAuthenticated ? GKLocalPlayer.local.displayName : nil
     }
+    /// Screenshots of the pages with the Game Center name: "-gameCenterName X" (only in debug builds).
+    private static let screenshotName: String? = {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-gameCenterName"), i + 1 < args.count { return args[i + 1] }
+        #endif
+        return nil
+    }()
     /// Progress of every app achievement as Game Center knows it (all devices of the player), by app
     /// achievement id; the records show the larger of this and the device's own value.
     var achievementValues: [String: Int] = [:]

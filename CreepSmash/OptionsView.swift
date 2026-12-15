@@ -23,12 +23,15 @@ struct OptionsView: View {
             Form {
                 Section(L("Player")) {
                     if let name = gameCenter.playerName {
-                        HStack(spacing: 12) {
-                            Image(systemName: "gamecontroller.fill").foregroundStyle(Theme.green)
-                                .frame(width: 28)
+                        // The symbol in a fixed box, as large as the text and clear of it and of the top.
+                        HStack(spacing: Theme.s(14)) {
+                            Image(systemName: "gamecontroller.fill")
+                                .font(.system(size: Theme.s(17)))
+                                .foregroundStyle(Theme.green)
+                                .frame(width: Theme.s(30), alignment: .center)
                             Text(verbatim: name).lineLimit(1).minimumScaleFactor(0.7)
                         }
-                        .padding(.vertical, 4)
+                        .padding(.vertical, Theme.s(8))
                         Text(L("Your name comes from Game Center."))
                             .font(.footnote).foregroundStyle(.secondary)
                     } else {
