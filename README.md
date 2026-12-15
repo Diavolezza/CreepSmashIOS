@@ -49,6 +49,7 @@ From the command line:
 ./build.sh duo        # two simulators play each other over the local network
 ./build.sh duo quick  # same, using "quick game" instead of a code
 ./build.sh play       # two visible simulators: you vs. the autopilot over the network
+./build.sh scenario   # online flows played through on three simulators of their own, checked in the network log (scenario rematch|pause|pauseout|lost|guestquit: only these)
 ./build.sh quad       # four simulators play one round (quad 3: three; quad 3 cpu: plus a computer; quad lobby: lobby screenshots; quad hostquit: the host leaves, another device takes over)
 ./build.sh shot …     # start the app invisibly with launch arguments, take a screenshot
 ./build.sh commit     # commit everything with the message in build/commit-msg.txt and push
