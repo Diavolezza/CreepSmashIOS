@@ -14,6 +14,9 @@ final class Matchmaker {
         case joining(code: String)
         /// Game Center looks for players (random opponents, the round of a code).
         case searchingOnline(OnlineKind)
+        /// Random opponents: the search time is over and Game Center found nobody. The player chooses: search
+        /// on, play against computers on this device, or stop.
+        case nobodyFound
         /// Connected, settings are being negotiated.
         case connecting
         /// In a lobby (own round or as a guest), see `lobby`.
@@ -67,7 +70,8 @@ final class Matchmaker {
     /// Random opponents: when the host starts the round by itself.
     @ObservationIgnored private var startsAt: Date?
     /// Random opponents: the search ends at this moment, counted from the tap on "Find opponents". Whoever
-    /// Game Center has found by then plays, computers take the free seats – also when nobody was found.
+    /// Game Center has found by then plays, computers take the free seats. With nobody found the round
+    /// never starts: an online round needs at least one other person.
     private(set) var searchEndsAt: Date?
     /// How long a search for random opponents lasts (tests make it short).
     var searchTime: TimeInterval = GameCenter.searchTime
@@ -162,27 +166,22 @@ final class Matchmaker {
         state = .searchingOnline(kind)
         guard kind == .random else { return }
         // Game Center itself never gives up while nobody else searches: after the search time the player
-        // plays against computers instead of waiting without end.
+        // gets the choice instead of waiting without end.
         let end = Date().addingTimeInterval(searchTime)
         searchEndsAt = end
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
             guard let self, self.searchEndsAt == end, self.state == .searchingOnline(.random) else { return }
-            self.playWithComputers()
+            self.nobodyFound()
         }
     }
 
-    /// Random opponents, nobody found within the search time: the search stops and the round starts with
-    /// computers (Normal) on the three free seats, on a built-in map drawn at random.
-    private func playWithComputers() {
+    /// Random opponents, nobody found within the search time: Game Center stops looking, the dialog offers
+    /// to search on, to play against computers or to stop.
+    private func nobodyFound() {
         gameCenterRounds.cancelSearch(nil)
-        let lobby = HostLobby(mapID: GameMap.all.randomElement()!.id, name: playerName, seats: 4)
-        lobby.onStart = { [weak self] match in
-            MainActor.assumeIsolated { self?.started(match) }
-        }
-        hostLobby = lobby
-        for seat in 1..<lobby.seats.count { lobby.setComputer(seat: seat, level: .normal) }
-        lobby.start()
+        searchEndsAt = nil
+        state = .nobodyFound
     }
 
     /// The Game Center search failed.

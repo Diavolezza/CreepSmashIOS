@@ -257,12 +257,12 @@
         }
       }
     },
-    "%lld s left. Then computers take the free seats." : {
+    "%lld s left" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch %lld s. Danach übernehmen Computer die freien Plätze."
+            "value" : "Noch %lld s"
           }
         }
       }
@@ -851,6 +851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Computer · %@"
+          }
+        }
+      }
+    },
+    "Computers take the free seats once a player is here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freie Plätze übernehmen Computer, sobald ein Mitspieler da ist."
           }
         }
       }
@@ -1983,6 +1993,16 @@
         }
       }
     },
+    "Keep searching" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter suchen"
+          }
+        }
+      }
+    },
     "Laser that also hits creeps near the target." : {
       "localizations" : {
         "de" : {
@@ -2569,6 +2589,16 @@
         }
       }
     },
+    "Nobody found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand gefunden"
+          }
+        }
+      }
+    },
     "Nobody is searching right now" : {
       "localizations" : {
         "de" : {
@@ -2976,6 +3006,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nochmal"
+          }
+        }
+      }
+    },
+    "Play against computers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gegen Computer spielen"
           }
         }
       }

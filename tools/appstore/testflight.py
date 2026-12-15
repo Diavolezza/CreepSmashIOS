@@ -25,15 +25,15 @@ WHATS_NEW = {
     "en-US": "New in 1.2: own maps now also work in rounds with several devices. In Multiplayer, open a round nearby, "
              "invite friends or share a code. Pick an own map or one from friends. The others get the map with the "
              "round. Afterwards they find it under \"From friends\". The quick game and random opponents stay on the "
-             "built-in maps. The search for random opponents now ends after 30 seconds with a countdown. Then "
-             "computers take the free seats. Online, 1.2 only plays with other 1.2 testers until 1.2 is in the App Store. "
+             "built-in maps. The search for random opponents now ends after 30 seconds with a countdown. If nobody "
+             "was found, you can search on or play against the computer. Online, 1.2 only plays with other 1.2 testers until 1.2 is in the App Store. "
              f"After playing, please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
     "de-DE": "Neu in 1.2: Eigene Karten lassen sich jetzt auch in Runden mit mehreren Geräten spielen. Unter "
              "Mehrspieler eine Runde in der Nähe eröffnen, Freunde einladen oder einen Code teilen und dabei eine eigene "
              "Karte oder eine Karte von Freunden wählen. Die anderen bekommen die Karte mit der Runde. Danach steht sie "
              "bei ihnen unter \u201eVon Freunden\u201c. Das schnelle Spiel und zufällige Gegner bleiben bei den "
-             "eingebauten Karten. Die Suche nach zufälligen Gegnern endet jetzt nach 30 Sekunden mit Countdown. Danach "
-             "übernehmen Computer die freien Plätze. Online spielt 1.2 nur mit anderen Testern von 1.2, bis 1.2 im App Store ist. "
+             "eingebauten Karten. Die Suche nach zufälligen Gegnern endet jetzt nach 30 Sekunden mit Countdown. Wurde "
+             "niemand gefunden, kannst du weitersuchen oder gegen den Computer spielen. Online spielt 1.2 nur mit anderen Testern von 1.2, bis 1.2 im App Store ist. "
              f"Nach dem Spiel bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (

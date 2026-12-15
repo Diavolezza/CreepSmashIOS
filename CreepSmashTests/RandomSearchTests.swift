@@ -3,30 +3,30 @@ import CreepSmashCore
 @testable import CreepSmash
 
 /// The search for random opponents ends after the search time even when Game Center finds nobody: then the
-/// player plays against computers. The hint on the card never counts the player's own searches.
+/// player chooses, and no online round starts with computers only. The hint on the card never counts the
+/// player's own searches.
 @MainActor
 final class RandomSearchTests: XCTestCase {
-    func testNobodyFoundStartsARoundWithComputers() async throws {
+    func testNobodyFoundOffersAChoiceAndStartsNothing() async throws {
         let services = TestServices()
         let matchmaker = Matchmaker(gameCenter: services)
         matchmaker.searchTime = 0.3
-        var started: NetworkMatch?
-        matchmaker.onMatch = { match, session in
-            started = match
-            XCTAssertNil(session)
-        }
+        var started = false
+        matchmaker.onMatch = { _, _ in started = true }
         matchmaker.searchingOnline(.random, name: "Anna")
         XCTAssertEqual(matchmaker.state, .searchingOnline(.random))
         XCTAssertNotNil(matchmaker.searchEndsAt, "the dialog counts down")
         try await Task.sleep(for: .seconds(1))
-        let match = try XCTUnwrap(started, "the search must end by itself")
-        XCTAssertEqual(match.setup.names.count, 4)
-        XCTAssertEqual(match.setup.names[0], "Anna")
-        XCTAssertEqual(match.setup.computers, [nil, .normal, .normal, .normal])
-        XCTAssertNotNil(GameMap.named(match.setup.mapID), "a built-in map")
+        XCTAssertEqual(matchmaker.state, .nobodyFound, "the search must end by itself")
+        XCTAssertFalse(started, "an online round never starts with computers only")
         XCTAssertEqual(services.cancelledSearches, 1, "Game Center stops looking")
-        XCTAssertEqual(matchmaker.state, .idle)
         XCTAssertNil(matchmaker.searchEndsAt)
+        // Keep searching: a new search with a new countdown.
+        matchmaker.searchingOnline(.random, name: "Anna")
+        XCTAssertEqual(matchmaker.state, .searchingOnline(.random))
+        XCTAssertNotNil(matchmaker.searchEndsAt)
+        matchmaker.cancel()
+        XCTAssertEqual(matchmaker.state, .idle)
     }
 
     func testCancellingEndsTheSearchWithoutAGame() async throws {

@@ -4,6 +4,7 @@ import CreepSmashCore
 /// Over the multiplayer page while something happens: the search, the connection, the lobby of a
 /// round (seats, map, code) or what went wrong – with the buttons that fit.
 struct MatchmakingStatus: View {
+    @Environment(GameCenter.self) private var gameCenter
     let matchmaker: Matchmaker
 
     var body: some View {
@@ -22,6 +23,8 @@ struct MatchmakingStatus: View {
                         Text(L("Looking for game \(code) …")).font(Theme.pixel(15)).foregroundStyle(Theme.green)
                     case let .searchingOnline(kind):
                         onlineSearch(kind)
+                    case .nobodyFound:
+                        Text(L("Nobody found")).font(Theme.pixel(15)).foregroundStyle(Theme.warning)
                     case .connecting:
                         ProgressView().tint(Theme.green)
                         Text(L("Connecting …")).font(Theme.pixel(15)).foregroundStyle(Theme.green)
@@ -73,14 +76,15 @@ struct MatchmakingStatus: View {
             ProgressView().tint(Theme.green)
             Text(L("Game Center is looking for players …")).font(Theme.pixel(15)).foregroundStyle(Theme.green)
                 .multilineTextAlignment(.center)
-            // The time left from the tap on: then computers take the seats nobody was found for.
+            // The time left from the tap on. Computers only fill seats next to at least one other person.
             if let end = matchmaker.searchEndsAt {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let left = max(0, Int(end.timeIntervalSince(context.date).rounded(.up)))
-                    Text(L("\(left) s left. Then computers take the free seats."))
-                        .font(Theme.mono(14)).foregroundStyle(Theme.text)
-                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    Text(L("\(left) s left")).font(Theme.pixel(13)).foregroundStyle(Theme.text)
                 }
+                Text(L("Computers take the free seats once a player is here."))
+                    .font(Theme.mono(14)).foregroundStyle(Theme.text)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -108,6 +112,19 @@ struct MatchmakingStatus: View {
         } else if matchmaker.state == .lobby {
             Button(L("Leave")) { matchmaker.cancel() }
                 .buttonStyle(MenuButtonStyle(color: Theme.text, minWidth: 160))
+        } else if matchmaker.state == .nobodyFound {
+            // An online round needs another person: search on, or play against computers on this device.
+            VStack(spacing: Theme.s(10)) {
+                Button(L("Keep searching")) { gameCenter.findRandomOpponents() }
+                    .buttonStyle(MenuButtonStyle(minWidth: 260))
+                Button(L("Play against computers")) {
+                    matchmaker.cancel()
+                    gameCenter.requestedSetup = .init(level: nil, opponents: nil)
+                }
+                .buttonStyle(MenuButtonStyle(minWidth: 260))
+                Button(L("Cancel")) { matchmaker.cancel() }
+                    .buttonStyle(MenuButtonStyle(color: Theme.text, minWidth: 260))
+            }
         } else {
             Button(isFailed ? "OK" : L("Cancel")) { matchmaker.cancel() }
                 .buttonStyle(MenuButtonStyle(color: Theme.text, minWidth: 160))
