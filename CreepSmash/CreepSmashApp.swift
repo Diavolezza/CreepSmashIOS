@@ -149,7 +149,7 @@ struct RootView: View {
             // Game Center looks for players (random opponents, a code): the multiplayer page shows it.
             services.gameCenter.onSearching = { kind in
                 withoutSliding { showMultiplayer = true }
-                matchmaker.searchingOnline(kind)
+                matchmaker.searchingOnline(kind, name: networkName)
             }
             services.gameCenter.onSearchFailed = { message in matchmaker.onlineFailed(message) }
             // onAppear fires again after a language switch; launch arguments count only once.

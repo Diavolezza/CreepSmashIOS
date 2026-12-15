@@ -67,7 +67,7 @@ struct OnlinePanels: View {
             // Small screens (iPhone SE): the line only where it fits above the button.
             ViewThatFits(in: .vertical) {
                 VStack(alignment: .leading, spacing: Theme.s(10)) {
-                    SearchActivityLine(ownSearch: false)
+                    SearchActivityLine()
                     findButton
                 }
                 findButton
@@ -113,13 +113,11 @@ struct OnlinePanels: View {
     }
 }
 
-/// How many others are looking for random opponents: the number of Game Center match requests of about the
-/// last minute with the same protocol version (not everyone online), shown as "searching right now".
-/// Asked when shown and every 30 s while visible.
-/// `ownSearch`: shown while the player searches too; their own request is not counted.
+/// How many others are looking for random opponents: the Game Center match requests of about the last minute
+/// with the same protocol version (not everyone online), without this device's own requests, so a search of
+/// one's own never shows up as another player. Asked when shown and every 30 s while visible.
 struct SearchActivityLine: View {
     @Environment(GameCenter.self) private var gameCenter
-    let ownSearch: Bool
     /// nil while loading; the line stays empty if Game Center does not answer.
     @State private var count: Int?
     @State private var failed = false
@@ -142,8 +140,8 @@ struct SearchActivityLine: View {
         .accessibilityElement(children: .combine)
         .task {
             while !Task.isCancelled {
-                if let total = await gameCenter.recentSearches() {
-                    count = ownSearch ? max(0, total - 1) : total
+                if let others = await gameCenter.recentSearches() {
+                    count = others
                     failed = false
                 } else if count == nil {
                     failed = true
@@ -155,13 +153,10 @@ struct SearchActivityLine: View {
 
     private var text: String {
         guard let count else { return "…" }
-        switch (count, ownSearch) {
-        case (0, false): return L("Nobody is searching right now")
-        case (0, true): return L("Nobody but you is searching right now")
-        case (1, false): return L("1 player is searching right now")
-        case (1, true): return L("1 other player is searching right now")
-        case (_, false): return L("\(count) players are searching right now")
-        case (_, true): return L("\(count) other players are searching right now")
+        switch count {
+        case 0: return L("Nobody is searching right now")
+        case 1: return L("1 player is searching right now")
+        default: return L("\(count) players are searching right now")
         }
     }
 }

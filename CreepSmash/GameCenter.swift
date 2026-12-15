@@ -87,6 +87,8 @@ final class GameCenter: NSObject {
     @ObservationIgnored var screenKind: OnlineKind?
     /// The request of a running search (random opponents, code): more players are added with it until the start.
     @ObservationIgnored var searchRequest: GKMatchRequest?
+    /// When this device sent its own match requests (Game Center counts them in `recentSearches()` too).
+    @ObservationIgnored var ownSearches: [Date] = []
     /// The Game Center activity of a code round (iOS 26); ends with the round.
     @ObservationIgnored var partyActivity: AnyObject?
 

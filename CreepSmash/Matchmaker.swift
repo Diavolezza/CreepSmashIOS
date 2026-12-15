@@ -66,6 +66,11 @@ final class Matchmaker {
     @ObservationIgnored private var onlineKind: OnlineKind?
     /// Random opponents: when the host starts the round by itself.
     @ObservationIgnored private var startsAt: Date?
+    /// Random opponents: the search ends at this moment, counted from the tap on "Find opponents". Whoever
+    /// Game Center has found by then plays, computers take the free seats – also when nobody was found.
+    private(set) var searchEndsAt: Date?
+    /// How long a search for random opponents lasts (tests make it short).
+    var searchTime: TimeInterval = GameCenter.searchTime
 
     init(gameCenter: any GameCenterRounds) {
         gameCenterRounds = gameCenter
@@ -136,7 +141,10 @@ final class Matchmaker {
     /// Online round through Game Center: the players found each other there. The inviter or the creator of the
     /// code opens the round (otherwise the device with the smallest player ID); all see its lobby.
     func gameCenter(_ session: GameCenterSession, name: String) {
+        // The end of a search for random opponents stays where it was (counted from the tap).
+        let searchEnd = session.kind == .random ? searchEndsAt : nil
         reset()
+        searchEndsAt = searchEnd
         playerName = name
         onlineKind = session.kind
         state = .connecting
@@ -147,10 +155,34 @@ final class Matchmaker {
     }
 
     /// Game Center looks for players (shown with a cancel button).
-    func searchingOnline(_ kind: OnlineKind) {
+    func searchingOnline(_ kind: OnlineKind, name: String) {
         reset()
+        playerName = name
         onlineKind = kind
         state = .searchingOnline(kind)
+        guard kind == .random else { return }
+        // Game Center itself never gives up while nobody else searches: after the search time the player
+        // plays against computers instead of waiting without end.
+        let end = Date().addingTimeInterval(searchTime)
+        searchEndsAt = end
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(0, end.timeIntervalSinceNow)))
+            guard let self, self.searchEndsAt == end, self.state == .searchingOnline(.random) else { return }
+            self.playWithComputers()
+        }
+    }
+
+    /// Random opponents, nobody found within the search time: the search stops and the round starts with
+    /// computers (Normal) on the three free seats, on a built-in map drawn at random.
+    private func playWithComputers() {
+        gameCenterRounds.cancelSearch(nil)
+        let lobby = HostLobby(mapID: GameMap.all.randomElement()!.id, name: playerName, seats: 4)
+        lobby.onStart = { [weak self] match in
+            MainActor.assumeIsolated { self?.started(match) }
+        }
+        hostLobby = lobby
+        for seat in 1..<lobby.seats.count { lobby.setComputer(seat: seat, level: .normal) }
+        lobby.start()
     }
 
     /// The Game Center search failed.
@@ -176,6 +208,7 @@ final class Matchmaker {
         lobby = nil
         onlineKind = nil
         startsAt = nil
+        searchEndsAt = nil
         state = .idle
         detail = ""
         versionNotice = nil
@@ -261,6 +294,7 @@ final class Matchmaker {
         gameCenterRounds.endOnlineRound()
         onlineKind = nil
         startsAt = nil
+        searchEndsAt = nil
         gameCenterSession?.disconnect()
         gameCenterSession = nil
         nearby?.stop()
@@ -361,10 +395,11 @@ final class Matchmaker {
             // Game Center looks for more for a while; then the free seats get computers and the round starts.
             session.keepRound()
             gameCenterRounds.addPlayers(to: session)
-            let at = Date().addingTimeInterval(GameCenter.searchTime)
+            // Until the end of the search that began with the tap (a few seconds at least, so the lobby is seen).
+            let at = max(searchEndsAt ?? Date().addingTimeInterval(searchTime), Date().addingTimeInterval(5))
             startsAt = at
             Task { [weak self, weak lobby] in
-                try? await Task.sleep(for: .seconds(GameCenter.searchTime))
+                try? await Task.sleep(for: .seconds(max(0, at.timeIntervalSinceNow)))
                 guard let self, let lobby, self.hostLobby === lobby, self.startsAt == at else { return }
                 self.startRandomRound()
             }
@@ -420,6 +455,7 @@ final class Matchmaker {
         if let session { gameCenterRounds.cancelSearch(session) }
         onlineKind = nil
         startsAt = nil
+        searchEndsAt = nil
         nearby?.stop()
         nearby = nil
         hostLobby = nil

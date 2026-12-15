@@ -73,7 +73,15 @@ struct MatchmakingStatus: View {
             ProgressView().tint(Theme.green)
             Text(L("Game Center is looking for players …")).font(Theme.pixel(15)).foregroundStyle(Theme.green)
                 .multilineTextAlignment(.center)
-            SearchActivityLine(ownSearch: true)
+            // The time left from the tap on: then computers take the seats nobody was found for.
+            if let end = matchmaker.searchEndsAt {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    let left = max(0, Int(end.timeIntervalSince(context.date).rounded(.up)))
+                    Text(L("\(left) s left. Then computers take the free seats."))
+                        .font(Theme.mono(14)).foregroundStyle(Theme.text)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
     }
 
@@ -161,6 +169,9 @@ struct MatchmakingStatus: View {
                     .font(Theme.mono(14)).foregroundStyle(Theme.text)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             } else if online == .random, let at = lobby.startsAt {
+                let found = lobby.seats.indices.filter { $0 != lobby.you && Self.isPerson(lobby.seats[$0]) }.count
+                Text(found == 1 ? L("1 player found") : L("\(found) players found"))
+                    .font(Theme.pixel(14)).foregroundStyle(Theme.green)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let left = max(0, Int(at.timeIntervalSince(context.date).rounded(.up)))
                     Text(L("Game Center is looking for more players. The round starts in \(left) s; free seats are taken by computers."))
@@ -234,6 +245,11 @@ struct MatchmakingStatus: View {
     }
 
     private func isHuman(_ seat: Seat) -> Bool {
+        if case .human = seat { true } else { false }
+    }
+
+    /// A seat taken by a person (not free, not a computer).
+    static func isPerson(_ seat: Seat) -> Bool {
         if case .human = seat { true } else { false }
     }
 

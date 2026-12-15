@@ -22,20 +22,17 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "New in this build: the map workshop (fourth button at the top of the start screen). Draw your own maps, "
-             "try them in a test game against the computer and share them as a file via AirDrop, Messages or Mail. "
-             "Since the last build: Multiplayer > Online > Random opponents shows how many players are searching, so you "
-             "know whether waiting is worth it. In the editor, cutting a corner with your finger gives a normal corner "
-             "instead of a diagonal. Path lengths count the cells the path covers. Map files show a preview in Files "
-             "and Quick Look. "
-             f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
-    "de-DE": "Neu in diesem Build: die Kartenwerkstatt (vierter Knopf oben auf dem Startbildschirm). Zeichne eigene Karten, "
-             "probiere sie in einem Probespiel gegen den Computer aus und teile sie als Datei per AirDrop, Nachrichten oder Mail. "
-             "Seit dem letzten Build: Unter Mehrspieler › Online › Zufällige Gegner steht, wie viele Spieler gerade suchen, "
-             "damit du weißt, ob sich das Warten lohnt. Im Editor wird aus einer abgeschnittenen Ecke eine normale Ecke statt "
-             "einer Diagonale. Pfadlängen zählen die Felder, die der Pfad belegt. Kartendateien zeigen in Dateien und in der "
-             "Übersicht eine Vorschau. "
-             f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
+    "en-US": "New in 1.2: own maps now also work in rounds with several devices. In Multiplayer, open a round nearby, "
+             "invite friends or share a code. Pick an own map or one from friends. The others get the map with the "
+             "round. Afterwards they find it under \"From friends\". The quick game and random opponents stay on the "
+             "built-in maps. Online, 1.2 only plays with other 1.2 testers until 1.2 is in the App Store. "
+             f"After playing, please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
+    "de-DE": "Neu in 1.2: Eigene Karten lassen sich jetzt auch in Runden mit mehreren Geräten spielen. Unter "
+             "Mehrspieler eine Runde in der Nähe eröffnen, Freunde einladen oder einen Code teilen und dabei eine eigene "
+             "Karte oder eine Karte von Freunden wählen. Die anderen bekommen die Karte mit der Runde. Danach steht sie "
+             "bei ihnen unter \u201eVon Freunden\u201c. Das schnelle Spiel und zufällige Gegner bleiben bei den "
+             "eingebauten Karten. Online spielt 1.2 nur mit anderen Testern von 1.2, bis 1.2 im App Store ist. "
+             f"Nach dem Spiel bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
     "This test build is for testing online play through Game Center with a few testers. No account or login of "

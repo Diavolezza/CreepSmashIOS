@@ -237,22 +237,32 @@
         }
       }
     },
-    "%lld other players are searching right now" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld andere suchen"
-          }
-        }
-      }
-    },
     "%lld players are searching right now" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Spieler suchen"
+          }
+        }
+      }
+    },
+    "%lld players found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Mitspieler gefunden"
+          }
+        }
+      }
+    },
+    "%lld s left. Then computers take the free seats." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %lld s. Danach übernehmen Computer die freien Plätze."
           }
         }
       }
@@ -298,12 +308,12 @@
         }
       }
     },
-    "1 other player is searching right now" : {
+    "1 player found" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 anderer sucht"
+            "value" : "1 Mitspieler gefunden"
           }
         }
       }
@@ -2555,16 +2565,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch keine Siege gegen %@. Hier erscheinen die schnellsten Siege."
-          }
-        }
-      }
-    },
-    "Nobody but you is searching right now" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Außer dir sucht niemand"
           }
         }
       }
