@@ -140,10 +140,10 @@ final class ReferenceGameTests: XCTestCase {
     }
 
     private func check(_ name: String, _ course: Course, file: StaticString = #filePath, line: UInt = #line) {
-        var references = Self.load()
+        var references = Self.loadReferences()
         guard let expected = references[name] else {
             references[name] = course
-            Self.save(references)
+            Self.saveReferences(references)
             return XCTFail("\(name): no reference yet, recorded now. Run the tests again.", file: file, line: line)
         }
         guard expected != course else { return }
@@ -158,12 +158,12 @@ final class ReferenceGameTests: XCTestCase {
     }
 
     /// Tests run in parallel processes only with `--parallel`; without it this file is read and written by one process.
-    private static func load() -> [String: Course] {
+    private static func loadReferences() -> [String: Course] {
         guard let data = try? Data(contentsOf: fileURL) else { return [:] }
         return (try? JSONDecoder().decode([String: Course].self, from: data)) ?? [:]
     }
 
-    private static func save(_ references: [String: Course]) {
+    private static func saveReferences(_ references: [String: Course]) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try? encoder.encode(references).write(to: fileURL)

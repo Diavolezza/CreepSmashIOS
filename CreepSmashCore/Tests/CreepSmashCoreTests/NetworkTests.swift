@@ -879,6 +879,7 @@ final class NetworkTests: XCTestCase {
         XCTAssertEqual(next[0]!.setup.names, ["Anna", "Bert", "CPU1", "CPU2"])
         run(net, [next[0]!, next[1]!], frames: 200)
         assertSameGame([next[0]!, next[1]!], net: net)
+        withExtendedLifetime(devices) {}                    // see testARematchGoesOnWithoutThePlayerWhoLeft
     }
 
     func testNoRematchAlone() {

@@ -43,7 +43,7 @@ final class MessageFormatTests: XCTestCase {
     ]
 
     func testMessagesKeepTheirFormat() throws {
-        var recorded = Self.load()
+        var recorded = Self.loadSamples()
         var missing: [String] = []
         for (name, message) in Self.samples.sorted(by: { $0.key < $1.key }) {
             let data = message.encoded()
@@ -58,17 +58,17 @@ final class MessageFormatTests: XCTestCase {
             XCTAssertEqual(now, then, "\(name): encoded differently than recorded")
         }
         if !missing.isEmpty {
-            Self.save(recorded)
+            Self.saveSamples(recorded)
             XCTFail("no recorded format yet for \(missing.joined(separator: ", ")), recorded now. Run the tests again.")
         }
     }
 
-    private static func load() -> [String: String] {
+    private static func loadSamples() -> [String: String] {
         guard let data = try? Data(contentsOf: fileURL) else { return [:] }
         return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
     }
 
-    private static func save(_ recorded: [String: String]) {
+    private static func saveSamples(_ recorded: [String: String]) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try? encoder.encode(recorded).write(to: fileURL)
