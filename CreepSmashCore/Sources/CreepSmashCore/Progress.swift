@@ -142,6 +142,9 @@ public struct GameSummary: Codable, Equatable, Sendable {
     /// Ticks between two income payments in this game; the samples are taken per income round
     /// (older records: nil, they were all played with 300 ticks).
     public var incomeIntervalTicks: Int?
+    /// Online games: how many other people played (0: only computers; older records: nil, they count as
+    /// with people).
+    public var humanOpponents: Int?
 
     /// Length of an income round of this game in ticks.
     public var incomeRoundTicks: Int { incomeIntervalTicks ?? 300 }
@@ -446,8 +449,11 @@ public struct PlayerRecord: Codable, Equatable, Sendable {
                 place = enter(game, name: playerName, key: Self.leaderboardKey(level, opponents: 1))
             }
         case .online:
-            onlineGames += 1
-            if game.won { onlineWins += 1 }
+            // A round against computers only (random opponents, nobody found) is no multiplayer game.
+            if game.humanOpponents != 0 {
+                onlineGames += 1
+                if game.won { onlineWins += 1 }
+            }
         case let .computerGroup(level, opponents):
             gamesByLevel[level.rawValue, default: 0] += 1
             if game.won {

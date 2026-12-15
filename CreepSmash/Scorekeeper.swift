@@ -66,7 +66,8 @@ final class Scorekeeper {
         let names = game.players.indices.map { game.displayName($0, me: me) }
         let opponents = isGroup ? game.players.indices.filter { $0 != me }.map { names[$0] }.joined(separator: ", ")
                                 : opponentName
-        let summary = stats.summary(game: game, won: won, opponentName: opponents, playerNames: names)
+        var summary = stats.summary(game: game, won: won, opponentName: opponents, playerNames: names)
+        if let network = match as? NetworkMatch { summary.humanOpponents = network.setup.humans.count - 1 }
         self.summary = summary
         // Games on own maps count for nothing: no records, achievements or leaderboards.
         guard !game.map.isCustom else { return }

@@ -23,6 +23,25 @@ final class ProgressTests: XCTestCase {
         XCTAssertEqual(record.leaderboard[PlayerRecord.leaderboardKey(.normal, opponents: 3)]?.count, 1)
     }
 
+    func testOnlyRoundsWithPeopleCountAsMultiplayerGames() {
+        var record = PlayerRecord()
+        func online(won: Bool, people: Int?) -> GameSummary {
+            var game = summary(won: won)
+            game.mode = .online
+            game.humanOpponents = people
+            return game
+        }
+        record.add(online(won: true, people: 0), playerName: "Me")
+        XCTAssertEqual(record.onlineGames, 0, "only computers: no multiplayer game")
+        XCTAssertEqual(record.onlineWins, 0)
+        record.add(online(won: true, people: 1), playerName: "Me")
+        record.add(online(won: false, people: 3), playerName: "Me")
+        record.add(online(won: true, people: nil), playerName: "Me")
+        XCTAssertEqual(record.onlineGames, 3, "older records without the number count as before")
+        XCTAssertEqual(record.onlineWins, 2)
+        XCTAssertEqual(record.wins, 3, "every win still counts as a win")
+    }
+
     func testTheLastGroupWinIsEnteredLater() {
         var record = PlayerRecord()
         let group = GameSummary(mode: .computerGroup(.normal, opponents: 3), mapID: "blue", won: true,
