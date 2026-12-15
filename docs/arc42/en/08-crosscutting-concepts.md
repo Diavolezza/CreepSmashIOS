@@ -213,7 +213,10 @@ a switch is on.
 
 | Level | Tool | Content |
 |---|---|---|
-| Unit and component tests of the core | `swift test` in `CreepSmashCore` (187 tests) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, handover, map rules, editor, saved games, robustness |
+| Unit and component tests of the core | `swift test -c release` in `CreepSmashCore` (200 tests) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, handover, map rules, editor, saved games, robustness |
+| Reference games | `ReferenceGameTests` with `ReferenceGames.json` | Whole games with fixed inputs. Their course and checksums must not change within a simulation version. |
+| Message format | `MessageFormatTests` with `MessageFormat.json` | The recorded wire format of every network message. A change shows up as a failing test and needs a new protocol version. |
+| App tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 screen snapshots on three device sizes (iPhone 667 × 375 and 956 × 440 points, iPad 1376 × 1032 points), unit tests of `GameHUD` and the Game Center rules, 3 XCUITest flows |
 | Network games on one Mac | `./build.sh duo`, `play`, `quad`, `quad hostquit` | Two to four simulators play each other over Bonjour with the autopilot. Screenshots at the end. |
 | Online games | TestFlight builds with `NETLOG=1` on real devices | Game Center works only on real devices. The network log shows waiting time, round trip, input delay and traffic per second. |
 | Energy | `tools/energy/measure.sh`, `online.sh` | The same scenes every time on the same iPhone |

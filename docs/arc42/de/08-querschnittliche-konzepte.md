@@ -218,7 +218,10 @@ wo ein Schalter an ist.
 
 | Ebene | Werkzeug | Inhalt |
 |---|---|---|
-| Unit- und Komponententests des Kerns | `swift test` in `CreepSmashCore` (187 Tests) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
+| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (200 Tests) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
+| Referenzspiele | `ReferenceGameTests` mit `ReferenceGames.json` | Ganze Spiele mit festen Eingaben. Verlauf und Prüfsummen dürfen sich innerhalb einer Simulationsversion nicht ändern. |
+| Nachrichtenformat | `MessageFormatTests` mit `MessageFormat.json` | Das aufgezeichnete Format jeder Netzwerknachricht. Eine Änderung lässt einen Test scheitern und braucht eine neue Protokollversion. |
+| App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD` und den Game-Center-Regeln, 3 XCUITest-Abläufe |
 | Netzwerkspiele auf einem Mac | `./build.sh duo`, `play`, `quad`, `quad hostquit` | Zwei bis vier Simulatoren spielen mit Autopilot über Bonjour gegeneinander. Am Ende Bildschirmfotos. |
 | Online-Spiele | TestFlight-Versionen mit `NETLOG=1` auf echten Geräten | Game Center läuft nur auf echten Geräten. Das Netzwerkprotokoll zeigt Wartezeit, Rundlauf, Eingabeverzögerung und Datenmenge pro Sekunde. |
 | Energie | `tools/energy/measure.sh`, `online.sh` | Jedes Mal dieselben Szenen auf demselben iPhone |

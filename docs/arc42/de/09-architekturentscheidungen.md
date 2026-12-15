@@ -117,11 +117,12 @@ Xcode-Framework-Target: dieselbe Trennung, aber auch dann laufen die Tests nur �
 
 **Konsequenzen.**
 
-- (+) `swift test` führt 187 Tests in wenigen Sekunden auf dem Mac aus. Netzwerkspiele mehrerer Geräte
+- (+) `swift test` führt 200 Tests in wenigen Sekunden auf dem Mac aus. Netzwerkspiele mehrerer Geräte
   laufen in einem einzigen Test mit Verbindungen im Speicher.
 - (+) Die Karten-Erweiterungen `MapPreview` und `MapThumbnail` verwenden das Lesen und Zeichnen der Karten
   mit.
-- (−) Das Paket wird auch in Debug-Builds optimiert übersetzt. Das erschwert das Debuggen des Kerns.
+- (−) Ohne Optimierung dauert das Nachspielen in den Tests etwa 13-mal so lange. `build.sh` testet deshalb
+  mit `swift test -c release`.
 
 ## ADR-5: Game Center für das Online-Spiel, Bonjour in der Nähe
 
@@ -243,8 +244,8 @@ ginge verloren, sobald iOS die App im Hintergrund beendet.
 - (+) Derselbe Mechanismus erlaubt exakte Wiederholungen in Tests.
 - (−) Ein gespeichertes Spiel einer anderen Simulationsversion lässt sich nicht fortsetzen und wird
   verworfen.
-- (−) Das Nachspielen eines langen Spiels braucht Zeit. Deshalb ist der Kern auch in Debug-Builds
-  optimiert.
+- (−) Das Nachspielen eines langen Spiels braucht Zeit. `build.sh` baut deshalb auch Debug-Versionen der
+  App mit Optimierung (`-O`).
 
 ## ADR-10: Alle Assets neu, unter der MIT-Lizenz
 

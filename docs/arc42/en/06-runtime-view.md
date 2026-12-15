@@ -183,5 +183,5 @@ sequenceDiagram
     end
 ```
 
-The core is compiled with optimization also in debug builds, so the replay of a long game takes only a
-moment.
+`build.sh` builds the app with `SWIFT_OPTIMIZATION_LEVEL=-O` also for debugging, so the replay of a long
+game takes only a moment.

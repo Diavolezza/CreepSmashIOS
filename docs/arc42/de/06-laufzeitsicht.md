@@ -182,5 +182,5 @@ sequenceDiagram
     end
 ```
 
-Der Kern wird auch in Debug-Builds optimiert übersetzt, damit das Nachspielen eines langen Spiels nur einen
-Moment dauert.
+`build.sh` baut die App auch zum Debuggen mit `SWIFT_OPTIMIZATION_LEVEL=-O`. Das Nachspielen eines langen
+Spiels dauert deshalb nur einen Moment.

@@ -108,10 +108,11 @@ the tests also run only through Xcode.
 
 **Consequences.**
 
-- (+) `swift test` runs 187 tests on the Mac in a few seconds. Network games of several devices run inside
+- (+) `swift test` runs 200 tests on the Mac in a few seconds. Network games of several devices run inside
   one test with in-memory transports.
 - (+) The map extensions `MapPreview` and `MapThumbnail` reuse map parsing and drawing.
-- (−) The package is compiled optimized also in debug builds, which makes debugging the core harder.
+- (−) Without optimization, replays in the tests take about 13 times longer. `build.sh` therefore tests with
+  `swift test -c release`.
 
 ## ADR-5: Game Center for online play, Bonjour nearby
 
@@ -228,7 +229,8 @@ would be lost whenever iOS ends the app in the background.
 - (+) Small files, no serialization of the bots' internal state.
 - (+) The same mechanism allows exact replays in tests.
 - (−) A saved game of another simulation version cannot be continued and is dropped.
-- (−) Replaying a long game takes time. The core is optimized also in debug builds for this reason.
+- (−) Replaying a long game takes time. `build.sh` therefore also builds debug versions of the app with
+  optimization (`-O`).
 
 ## ADR-10: All assets new, under the MIT License
 

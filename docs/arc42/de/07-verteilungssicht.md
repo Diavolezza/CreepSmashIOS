@@ -79,6 +79,6 @@ flowchart TB
 
 | Variante | Gebaut mit | Unterschiede |
 |---|---|---|
-| Debug | Xcode, `./build.sh` | Kartenwerkstatt an. Der Kern ist auch im Debug optimiert (`-O`), damit gespeicherte Spiele schnell nachgespielt werden. |
+| Debug | Xcode, `./build.sh` | Kartenwerkstatt an. `build.sh` setzt `SWIFT_OPTIMIZATION_LEVEL=-O`, damit gespeicherte Spiele schnell nachgespielt werden. |
 | TestFlight | `release.sh`, wahlweise mit `NETLOG=1` | Kartenwerkstatt an (erkannt am Sandbox-Beleg). Mit `NETLOG=1` wird das Netzwerkprotokoll einkompiliert. Eine `NETLOG`-Version wird nie zur App-Store-Prüfung eingereicht. |
 | App Store | `release.sh` | Kartenwerkstatt aus. Kein Netzwerkprotokoll. |
