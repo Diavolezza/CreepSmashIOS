@@ -1,5 +1,6 @@
 import SwiftUI
 import CreepSmashCore
+import CreepSmashMapArt
 
 /// "Map workshop": the player's own maps and the maps from friends; new maps, copies, the editor and
 /// test games start here. Only with `Features.customMaps`.
