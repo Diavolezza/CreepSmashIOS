@@ -4,28 +4,28 @@
 
 | Constraint | Background | Consequence |
 |---|---|---|
-| iOS and iPadOS 17 or later; Mac as "Designed for iPad" app | The Mac runs the iPad app unchanged on Apple silicon. There is no separate macOS target. | No code specific to macOS. The UI must also work with mouse and keyboard. Functions newer than iOS 17 need an availability check. |
-| Swift and SwiftUI, Xcode 16 or later | Native code for the lowest energy use and full access to GameKit and the Network framework. | No game engine: the boards are drawn with SwiftUI (section 4). An Android version would be a new app (R6). |
-| Game Center for online play | Game Center exists only on Apple devices. It does not run in the simulator, so every online test needs two real devices with two Apple accounts. | Online play only between Apple devices. Automated network tests use Bonjour between simulators instead. |
-| Party codes need iOS 26 | Game Center activities with a party code (`GKGameActivity`) exist only from iOS 26 on. Older devices can invite and find random opponents. | The party code functions run only behind `#available(iOS 26.0, *)`. |
-| Local network permission | Games nearby use Bonjour. The player is asked once for permission to use the local network. | Without the permission no game nearby is possible. The app shows where to allow it (section 3.2). |
-| Tick of 50 ms | The original computes 20 ticks per second. The remake keeps this, because all speeds and reload times in the rules are given in ticks. | Game loop, network protocol and input delay count in ticks of 50 ms. |
+| iOS and iPadOS 17 or later, Mac as "Designed for iPad" | The Mac runs the iPad app unchanged on Apple silicon. No macOS target. | No macOS-specific code. UI must work with mouse and keyboard. Newer APIs need an availability check. |
+| Swift and SwiftUI, Xcode 16 or later | Native: lowest energy use, full access to GameKit and Network framework. | No game engine, boards drawn with SwiftUI (section 4). Android would be a new app (R6). |
+| Game Center for online play | Apple devices only, not in the simulator. Online tests need two real devices and two Apple accounts. | Online play only between Apple devices. Automated network tests use Bonjour between simulators. |
+| Party codes need iOS 26 | `GKGameActivity` exists from iOS 26. Older devices can invite and find random opponents. | Party code functions only behind `#available(iOS 26.0, *)`. |
+| Local network permission | Bonjour needs the player's one-time permission. | Without it no game nearby. The app shows where to allow it (section 3.2). |
+| Tick of 50 ms | The original computes 20 ticks per second. All speeds and reload times in the rules are in ticks. | Game loop, protocol and input delay count in ticks of 50 ms. |
 
 ## 2.2 Organizational constraints
 
 | Constraint | Background | Consequence |
 |---|---|---|
-| One developer, working with an AI assistant | All code was written with Claude. Every rule must be visible in the code, in the tests or in `docs/`. | Decisions are recorded as ADRs (section 9), rules in `docs/SPEC.md`. |
-| No server of its own | The servers of the original from 2008 needed patches and restarts. The students who built them were gone after the semester. The remake must run without any service that someone has to maintain. | One device of each round acts as host (ADR-1). All devices compute the game themselves (ADR-2). |
-| Free app, no ads, no tracking | The App Store lists CreepSmash as an app without data collection. | No analytics. Network problems are diagnosed only with the network log of test builds (section 8.10). |
-| Few App Store releases | Each release goes through Apple's review. Releases are bundled. Test builds go to TestFlight. | Unfinished functions are hidden behind feature switches until a release (section 8.8). |
-| Tests on the developer's Mac | `./build.sh` runs the core tests and builds the app. `./build.sh duo` and `./build.sh quad` let two to four simulators play each other over the local network. | The core must run without a device and without a simulator (ADR-4). |
+| One developer, working with an AI assistant | All code written with Claude. Every rule must be visible in code, tests or `docs/`. | Decisions as ADRs (section 9), rules in `docs/SPEC.md`. |
+| No server of its own | The 2008 servers needed patches and restarts, their builders left after the semester. No service may need maintenance. | One device per round is host (ADR-1). All devices compute the game (ADR-2). |
+| Free app, no ads, no tracking | App Store: no data collected. | No analytics. Network problems only via the network log of test builds (section 8.10). |
+| Few App Store releases | Each release goes through Apple's review. Releases are bundled, test builds go to TestFlight. | Unfinished functions stay behind feature switches until a release (section 8.8). |
+| Tests on the developer's Mac | `./build.sh`: core tests and app build. `duo`, `quad`, `scenario`: two to four simulators play over the local network. | The core must run without device or simulator (ADR-4). |
 
 ## 2.3 Conventions and legal constraints
 
 | Constraint | Background | Consequence |
 |---|---|---|
-| MIT License for the remake | The original is under the GPLv3, which is considered incompatible with the App Store. The authors of the original could not be reached. Therefore every graphic, sound, piece of music and map is new. The tests only use the path points of the original map "Blue" to check the rules. | All assets are generated by scripts in `tools/` (ADR-10, section 8.12). |
+| MIT License for the remake | Original under GPLv3, considered incompatible with the App Store. Authors unreachable. So every graphic, sound, music and map is new. Tests use only the path points of the original map "Blue". | All assets are generated by scripts in `tools/` (ADR-10, section 8.12). |
 | Fonts under the SIL Open Font License | Press Start 2P and VT323 in the app, Orbitron for the logo. | The license files lie next to the fonts, in `CreepSmash/Fonts/` and `tools/logo/`. |
-| English in the repository | Code, comments, commit messages and documentation are in English. This architecture documentation also exists in German. The app itself is in English and German. | Every change of this documentation is made in both languages. |
-| Version scheme 1.M.P (build B) | M changes with every change that breaks network play, P counts the commits within M (see section 8.7). | Devices with a different M never play together (Q10 in section 10). |
+| English in the repository | Code, comments, commits, docs in English. This documentation also in German, the app in both. | Every change of this documentation in both languages. |
+| Version scheme 1.M.P (build B) | M changes when network play breaks, P counts commits within M (section 8.7). | Different M never play together (Q10). |

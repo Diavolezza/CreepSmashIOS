@@ -46,7 +46,7 @@ flowchart TB
 |---|---|
 | Developer's Mac | Builds, tests and releases. `./build.sh` runs the core tests and starts simulators. `tools/appstore/release.sh` archives the app and uploads it to App Store Connect. |
 | App Store Connect | App metadata in English and German, Game Center leaderboards and achievements (set up by `tools/appstore/game_center.py`), review and release. |
-| TestFlight | Test builds for friends and family. Only these builds can contain the network log (`NETLOG`) and the map workshop. |
+| TestFlight | Test builds for friends and family. Only these builds can contain the network log (`NETLOG`). |
 | App Store | The release builds for iPhone, iPad and Mac. |
 | Game Center | Sign-in, matchmaking, message relay between devices, leaderboards and achievements. Apple runs it. |
 | GitHub | The public repository with code and this documentation. The support page and the privacy policy lie in the repository `Diavolezza.github.io` (folder `creepsmash/`), the source files in `docs/appstore/web/`. |
@@ -55,7 +55,7 @@ flowchart TB
 
 | Building block or artifact (section 5) | Node |
 |---|---|
-| CreepSmash app with `CreepSmashCore`, `MapPreview`, `MapThumbnail` | Player devices, delivered by the App Store or TestFlight |
+| CreepSmash app with `CreepSmashCore`, `CreepSmashMapArt`, `MapPreview`, `MapThumbnail` | Player devices, delivered by the App Store or TestFlight |
 | Same app in Debug | iOS simulators and test devices on the developer's Mac |
 | `CreepSmashCore` tests (`swift test`) | Developer's Mac |
 | `tools/`, `build.sh` | Developer's Mac. Their output (assets, `BuiltInMaps.swift`) is part of the app. |
@@ -67,7 +67,7 @@ flowchart TB
 
 | Software | Packaging | Notes |
 |---|---|---|
-| CreepSmash app | `CreepSmash.app`, bundle ID `de.wanner-it.creepsmash` | Contains the app target with `CreepSmashCore` linked statically. |
+| CreepSmash app | `CreepSmash.app`, bundle ID `de.wanner-it.creepsmash` | App target, `CreepSmashCore` and `CreepSmashMapArt` linked statically. |
 | MapPreview | Quick Look preview extension | Reads at most 64 KB of a `.creepmap` file. |
 | MapThumbnail | Thumbnail extension | Draws the map picture as the file icon in the Files app. |
 | Data in `UserDefaults` | App container | Records, settings, name, language, values already sent to Game Center. |
@@ -79,6 +79,6 @@ flowchart TB
 
 | Variant | Built by | Differences |
 |---|---|---|
-| Debug | Xcode, `./build.sh` | Map workshop on. `build.sh` sets `SWIFT_OPTIMIZATION_LEVEL=-O`, so that saved games replay quickly. |
-| TestFlight | `release.sh`, optionally with `NETLOG=1` | Map workshop on (detected by the sandbox receipt). With `NETLOG=1` the network log is compiled in. A `NETLOG` build is never submitted for App Store review. |
-| App Store | `release.sh` | Map workshop off. No network log. |
+| Debug | Xcode, `./build.sh` | `build.sh` sets `SWIFT_OPTIMIZATION_LEVEL=-O`, so that saved games replay quickly. |
+| TestFlight | `release.sh`, optionally with `NETLOG=1` | With `NETLOG=1` the network log is compiled in. A `NETLOG` build is never submitted for App Store review. |
+| App Store | `release.sh` | No network log. |

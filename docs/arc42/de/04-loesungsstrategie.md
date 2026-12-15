@@ -1,7 +1,6 @@
 # 4 Lösungsstrategie
 
-Die Tabelle verbindet jedes Qualitätsziel aus Abschnitt 1.2 mit dem Ansatz, der es erreicht. Abschnitt 9
-erklärt die Entscheidungen im Einzelnen.
+Jedes Qualitätsziel aus Abschnitt 1.2 und wie es erreicht wird. Einzelheiten in Abschnitt 9.
 
 | Qualitätsziel | Ansatz | Szenarien | Details |
 |---|---|---|---|

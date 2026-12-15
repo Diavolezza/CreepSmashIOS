@@ -3,50 +3,49 @@
 ## 1.1 Requirements overview
 
 CreepSmash is a multiplayer tower defense game for iPhone, iPad and Mac. Each player has a board of
-16 × 16 cells with the same path on it. Creeps walk along the path. A creep that reaches the end costs the
-owner of the board one life. Players spend credits in two ways:
+16 × 16 cells with the same path. Creeps walk along it. A creep reaching the end costs the board's owner a
+life. Credits go into:
 
-- They build and upgrade towers on their own board. The towers shoot the creeps.
-- They send creeps to the board of the next player. Every creep sent raises the sender's income for the
-  rest of the game.
+- towers on the own board, which shoot creeps
+- creeps sent to the next player, which raise the sender's income for good
 
-A player with no lives left is out. The last player still in the game wins.
+No lives left: out. The last player in the game wins. Rules and values follow the 2008 Java original
+([`docs/SPEC.md`](../../SPEC.md)).
 
-The remake follows the rules and values of the Java original from 2008 (see [`docs/SPEC.md`](../../SPEC.md)).
-The main functions are:
+Main functions:
 
 | Function | Description |
 |---|---|
 | Game against the computer | One person against one to three computer opponents (easy, normal, hard) on one device |
-| Online game | Two to four people over Game Center: invite friends, find random opponents or share a code. Free seats can be given to computers |
-| Game nearby | Two to four people on the same Wi-Fi or peer-to-peer between nearby devices, without Game Center |
-| Continue later | A game against the computer can be interrupted and continued, also after the app was closed |
-| Records | Statistics, fastest wins and achievements on the device, mirrored to Game Center leaderboards and achievements |
+| Online game | Two to four people over Game Center: invite friends, random opponents (search ends after 30 s) or a code. Free seats can go to computers. |
+| Game nearby | Two to four people on the same Wi-Fi or peer-to-peer, without Game Center |
+| Continue later | Interrupt a game against the computer and continue it, also after closing the app |
+| Records | Statistics, fastest wins, achievements on the device, mirrored to Game Center |
 | Evaluation after the game | Each player's defense rated in Green IT terms (defense rate, utilization, defense share) |
-| Own maps (TestFlight only) | Map editor, test game, sharing maps as files |
+| Own maps | Editor, test game, sharing as file, playing in rounds with code or invitation |
 | Two languages | English and German, switchable on the start screen |
 
 ## 1.2 Quality goals
 
-The five most important quality goals, in order of priority:
+Top five, by priority:
 
 | Priority | Quality goal | Motivation | Scenarios |
 |---|---|---|---|
-| 1 | Game feel (responsiveness) | The game must never stall, not even rarely. A tap on a tower or creep button takes effect within about 0.2 to 0.4 seconds, also in online games. When game feel and energy saving conflict, game feel has priority. | Q1, Q2, Q8 |
-| 2 | Fault tolerance against external input | Everything from other devices, Game Center, Bonjour or files is checked before use. Wrong data leads to a rejected message or a dropped connection, never to a crash. | Q6, Q9, Q15 |
-| 3 | Consistency of the game state | All devices of an online game compute exactly the same game. A divergence is detected within one second. | Q7, Q10, Q15 |
-| 4 | Energy efficiency | The app uses little battery, in menus and in games. An online game costs only a little more energy than a game against the computer. | Q3, Q4, Q5 |
-| 5 | Operability without operations | The game runs for years without a server, without operating costs and without anybody patching or restarting a service. | Q14, Q16 |
+| 1 | Game feel (responsiveness) | Never stall, not even rarely. A tap takes effect within about 0.2 to 0.4 s, also online. Game feel beats energy saving. | Q1, Q2, Q8 |
+| 2 | Fault tolerance against external input | Everything from other devices, Game Center, Bonjour or files is checked before use. Wrong data: rejected message or dropped connection, never a crash. | Q6, Q9, Q15 |
+| 3 | Consistency of the game state | All devices compute exactly the same game. A divergence is detected within 1 s. | Q7, Q10, Q15 |
+| 4 | Energy efficiency | Little battery in menus and games. Online costs only a little more than against the computer. | Q3, Q4, Q5 |
+| 5 | Operability without operations | Runs for years without server, operating costs or anybody patching a service. | Q14, Q16 |
 
-Section 10 refines these goals into scenarios with measured values.
+Section 10 refines them into scenarios with measured values.
 
 ## 1.3 Stakeholders
 
 | Role | Expectation |
 |---|---|
-| Players | A fast, fair game with friends or alone. No account of its own, no ads, no tracking. |
-| Developer and maintainer (one person, Prof. Dr.-Ing. Gerhard Wanner) | Little effort for operations. Changes that can be tested on simulators. Clear rules for versions that play together. |
+| Players | A fast, fair game with friends or alone. No own account, no ads, no tracking. |
+| Developer and maintainer (one person, Prof. Dr.-Ing. Gerhard Wanner) | Little operations effort. Changes testable on simulators. Clear rules which versions play together. |
 | Testers (friends and family with TestFlight builds) | A way to send a network log after a failed game. |
-| Lecturers and students at HFT Stuttgart (software architecture, Green IT) | An example of network play without a server and of energy measurement on a mobile device, with code, measurements and decisions in one place. |
+| Lecturers and students at HFT Stuttgart (software architecture, Green IT) | Example of network play without a server and of energy measurement on a mobile device: code, measurements and decisions in one place. |
 | Authors of the original (ten students, 2008) | Credit in the app. None of their code, graphics or sounds is used. |
-| Apple (App Store review, Game Center) | Compliance with the App Store Review Guidelines and the privacy rules. |
+| Apple (App Store review, Game Center) | Compliance with App Store Review Guidelines and privacy rules. |
