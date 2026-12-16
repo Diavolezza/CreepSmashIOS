@@ -29,9 +29,18 @@ final class GameCenterRulesTests: XCTestCase {
     }
 
     func testTypedPartyCodesAreCleaned() {
-        XCTAssertEqual(GameCenter.normalizePartyCode("ab12-cd34"), "AB12-CD34")
-        XCTAssertEqual(GameCenter.normalizePartyCode(" ab 12 – cd34!"), "AB12CD34", "only letters, digits and the dash")
-        XCTAssertEqual(GameCenter.normalizePartyCode("äöü-ÄÖÜ"), "-", "no letters outside ASCII")
-        XCTAssertEqual(GameCenter.normalizePartyCode(String(repeating: "A", count: 40)).count, 13)
+        XCTAssertEqual(GameCenter.normalizePartyCode("ab12-cd34"), "AB12CD34", "the dash is not shown")
+        XCTAssertEqual(GameCenter.normalizePartyCode(" ab 12 – cd34!"), "AB12CD34", "only letters and digits")
+        XCTAssertEqual(GameCenter.normalizePartyCode("äöü-ÄÖÜ"), "", "no letters outside ASCII")
+        XCTAssertEqual(GameCenter.normalizePartyCode(String(repeating: "A", count: 40)).count, 12)
+    }
+
+    func testThePartyCodeGetsItsDashInTheMiddle() {
+        XCTAssertEqual(GameCenter.partyCode(fromInput: "7hqx2m"), "7HQ-X2M")
+        XCTAssertEqual(GameCenter.partyCode(fromInput: "7HQ-X2M"), "7HQ-X2M", "a pasted code with the dash")
+        XCTAssertEqual(GameCenter.partyCode(fromInput: "7H-QX2M"), "7HQ-X2M", "a dash in the wrong place")
+        XCTAssertEqual(GameCenter.partyCode(fromInput: "ABCDEFGH"), "ABCD-EFGH", "Game Center's longer codes")
+        XCTAssertEqual(GameCenter.partyCode(fromInput: "7HQX2"), "7HQX2", "odd length: not a code")
+        XCTAssertEqual(GameCenter.displayPartyCode("7HQ-X2M"), "7HQX2M")
     }
 }

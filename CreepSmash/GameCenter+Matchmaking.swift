@@ -154,9 +154,15 @@ extension GameCenter {
         partyActivity = nil
     }
 
-    /// A party code as it is typed: upper case, only letters, digits and the dash, at most 13 characters.
+    /// A party code as it is typed and shown: upper case, only letters and digits, at most 12 characters. The
+    /// dash Game Center needs is left out for the player (a pasted "7HQ-X2M" becomes "7HQX2M").
     static func normalizePartyCode(_ input: String) -> String {
-        String(input.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }.prefix(13))
+        String(input.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(12))
+    }
+
+    /// A party code as the player sees it: without the dash ("7HQX2M").
+    static func displayPartyCode(_ code: String) -> String {
+        code.replacingOccurrences(of: "-", with: "")
     }
 
     /// A new code: two parts of three characters from Game Center's alphabet (20 letters and digits that
@@ -192,11 +198,11 @@ extension GameCenter {
         }
     }
 
-    /// The code to look for: as typed, with the dash added in the middle when it was left out ("K7QX2M").
-    /// Game Center's longer codes (up to 6+6) stay as they are.
+    /// The code for Game Center: as typed, with the dash in the middle ("7HQX2M" → "7HQ-X2M"); also for
+    /// Game Center's longer codes (up to 6+6). A dash typed anywhere is ignored.
     static func partyCode(fromInput input: String) -> String {
         let code = normalizePartyCode(input)
-        guard !code.contains("-"), code.count >= 4, code.count <= 12, code.count.isMultiple(of: 2) else { return code }
+        guard code.count >= 4, code.count.isMultiple(of: 2) else { return code }
         let half = code.index(code.startIndex, offsetBy: code.count / 2)
         return code[..<half] + "-" + code[half...]
     }

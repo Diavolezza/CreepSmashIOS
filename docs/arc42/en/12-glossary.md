@@ -22,7 +22,7 @@ Terms with a specific meaning in this documentation, with the term used in the G
 | Lockstep | Lockstep | Network method in which all devices compute the same game and exchange only commands (ADR-2). |
 | Map | Karte | Path points and blocked cells. 14 built-in maps plus own maps. |
 | `Match` | `Match` | The protocol in the core for a running game. `LocalMatch` against the computer, `NetworkMatch` over the network. |
-| Party code | Party-Code | A code of Game Center activities (iOS 26) that friends enter to join a round; the app makes it as 3+3 characters, e.g. 7HQ-X2M. |
+| Party code | Party-Code | A code of Game Center activities (iOS 26) that friends enter to join a round; the app makes it as 3+3 characters, e.g. 7HQ-X2M. It is shown and typed without the dash (7HQX2M); the app adds it for Game Center. |
 | Postel's law | Postels Gesetz | "Be conservative in what you send, be liberal in what you accept." In CreepSmash: check every value from outside, never crash on it (section 8.3). |
 | Protocol version | Protokollversion | `NetMessage.protocolVersion`. Raised with every incompatible change. Only devices with the same version play together. |
 | Ring | Ring | The order of players: 1 → 2 → 3 → 4 → 1. Creeps go to the next living player in the ring. |

@@ -90,7 +90,7 @@ struct MatchmakingStatus: View {
             }
         } else if let code = kind.partyCode {
             ProgressView().tint(Theme.green)
-            Text(L("Looking for round \(code) …")).font(Theme.pixel(15)).foregroundStyle(Theme.green)
+            Text(L("Looking for round \(GameCenter.displayPartyCode(code)) …")).font(Theme.pixel(15)).foregroundStyle(Theme.green)
         } else {
             ProgressView().tint(Theme.green)
             Text(L("Game Center is looking for players …")).font(Theme.pixel(15)).foregroundStyle(Theme.green)
@@ -110,9 +110,9 @@ struct MatchmakingStatus: View {
 
     private func partyCodeText(_ code: String) -> some View {
         HStack(spacing: Theme.s(10)) {
-            Text(verbatim: code).font(Theme.pixel(28)).foregroundStyle(Theme.green).kerning(3)
-                .textSelection(.enabled)
-            ShareLink(item: code) { Image(systemName: "square.and.arrow.up").font(Theme.mono(18)) }
+            Text(verbatim: GameCenter.displayPartyCode(code)).font(Theme.pixel(28)).foregroundStyle(Theme.green)
+                .kerning(3).textSelection(.enabled)
+            ShareLink(item: GameCenter.displayPartyCode(code)) { Image(systemName: "square.and.arrow.up").font(Theme.mono(18)) }
                 .tint(Theme.green)
                 .accessibilityLabel(L("Share code"))
         }
