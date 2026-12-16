@@ -29,6 +29,10 @@ final class OnlinePresence {
 
     /// This run of the app (new at every start: not a lasting device id).
     private let recordID = CKRecord.ID(recordName: "p-" + UUID().uuidString)
+    /// The record of the previous run, kept on the device only: a run that ended without deleting its record
+    /// (quit from the app switcher, replaced by an update) would otherwise count as "another" for 3 minutes.
+    private static let lastRecordKey = "presence.lastRecord"
+    private var cleanedUp = false
     private var heartbeatTask: Task<Void, Never>?
     private var active = false
     private var searching = false
@@ -103,7 +107,10 @@ final class OnlinePresence {
         if let fake = Self.fakeCount { return Others(online: fake, searching: Self.fakeSearching, capped: false) }
         guard let database else { return nil }
         let since = Date().addingTimeInterval(-Self.window)
-        let query = CKQuery(recordType: Self.recordType, predicate: NSPredicate(format: "lastSeen > %@", since as NSDate))
+        // Only the same protocol version: older versions cannot play with this one.
+        let predicate = NSPredicate(format: "lastSeen > %@ AND protocolVersion == %d", since as NSDate,
+                                    NetMessage.protocolVersion)
+        let query = CKQuery(recordType: Self.recordType, predicate: predicate)
         do {
             let (results, _) = try await database.records(matching: query, desiredKeys: ["searching"],
                                                           resultsLimit: Self.limit)
@@ -119,6 +126,7 @@ final class OnlinePresence {
 
     private func renew() async {
         guard let database, active else { return }
+        await removePreviousRecord(database)
         let record = CKRecord(recordType: Self.recordType, recordID: recordID)
         record["lastSeen"] = Date() as NSDate
         record["protocolVersion"] = NetMessage.protocolVersion as NSNumber
@@ -130,6 +138,17 @@ final class OnlinePresence {
         } catch {
             NetLog.log("presence save failed: \(error)")
         }
+    }
+
+    /// Deletes the record of the previous run if it is still there (once per run) and notes this run's one.
+    private func removePreviousRecord(_ database: CKDatabase) async {
+        guard !cleanedUp else { return }
+        cleanedUp = true
+        let defaults = UserDefaults.standard
+        if let old = defaults.string(forKey: Self.lastRecordKey), old != recordID.recordName {
+            _ = try? await database.modifyRecords(saving: [], deleting: [CKRecord.ID(recordName: old)], atomically: false)
+        }
+        defaults.set(recordID.recordName, forKey: Self.lastRecordKey)
     }
 
     private func endBackgroundTask() {
