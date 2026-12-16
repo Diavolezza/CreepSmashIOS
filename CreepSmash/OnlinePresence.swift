@@ -3,8 +3,8 @@ import CreepSmashCore
 import UIKit
 
 /// "Players online": Game Center does not tell an app who is signed in, so every app that is open (in front)
-/// keeps one record in the public CloudKit database of the app and renews it every two minutes; leaving
-/// the app deletes it. Counted are the records renewed within the last five minutes.
+/// keeps one record in the public CloudKit database of the app and renews it every minute; leaving
+/// the app deletes it. Counted are the records renewed within the last three minutes.
 ///
 /// The record holds nothing personal: a random id that is made anew at every start of the app (no lasting
 /// device id), the time of the last renewal and the protocol version. Writing needs an iCloud account on the
@@ -19,9 +19,9 @@ final class OnlinePresence {
     static let containerID = "iCloud.de.wanner-it.creepsmash.game"
     static let recordType = "Presence"
     /// How often an open app renews its record.
-    static let heartbeat: Duration = .seconds(120)
+    static let heartbeat: Duration = .seconds(60)
     /// Records renewed within this time count as online.
-    static let window: TimeInterval = 300
+    static let window: TimeInterval = 180
     /// At most this many are counted ("100+" beyond).
     static let limit = 100
 
@@ -43,7 +43,7 @@ final class OnlinePresence {
         return Int(arguments[i + 1])
     }
 
-    /// The app came to the front (renew the record now and then every two minutes) or left it (delete the record).
+    /// The app came to the front (renew the record now and then every minute) or left it (delete the record).
     func setActive(_ isActive: Bool) {
         guard isActive != active else { return }
         active = isActive

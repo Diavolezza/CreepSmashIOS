@@ -8,8 +8,8 @@ does not give an app this number, so every open app keeps one record in the publ
   `Config/CreepSmash.entitlements`).
 - Record type `Presence`, one record per run of the app (record name `p-<random UUID>`, new at every start):
   `lastSeen` (date/time), `protocolVersion` (int64). Nothing personal, no lasting device id.
-- The app saves the record when it comes to the front and then every 2 minutes. It deletes the record when it leaves.
-  Counted are the records with `lastSeen` in the last 5 minutes, at most 100 ("100+"), without the own one.
+- The app saves the record when it comes to the front and then every minute. It deletes the record when it leaves.
+  Counted are the records with `lastSeen` in the last 3 minutes, at most 100 ("100+"), without the own one.
 - Writing needs an iCloud account on the device; reading does not. Without the schema in production the
   query fails and the page shows only the Game Center part ("niemand sucht").
 
