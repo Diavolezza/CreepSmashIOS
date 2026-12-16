@@ -1,0 +1,467 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:72add5d2-7f31-4a3c-bc15-4cec944a2114",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-16T07:07:45Z",
+    "lifecycles": [
+      {
+        "phase": "build"
+      }
+    ],
+    "authors": [
+      {
+        "name": "Gerhard Wanner"
+      }
+    ],
+    "supplier": {
+      "name": "Gerhard Wanner"
+    },
+    "component": {
+      "bom-ref": "CreepSmash",
+      "type": "application",
+      "name": "CreepSmash",
+      "version": "1.2.16",
+      "description": "Multiplayer tower defense for iPhone and iPad",
+      "supplier": {
+        "name": "Gerhard Wanner"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/Diavolezza/CreepSmashIOS"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "creepsmash:note",
+        "value": "No third-party code: no remote Swift packages, CocoaPods, Carthage or binary frameworks. Python scripts in tools/ (Pillow, numpy) generate assets at development time and are not part of the app."
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "CreepSmashCore",
+      "type": "library",
+      "name": "CreepSmashCore",
+      "version": "1.2.16",
+      "description": "Game logic, maps and network protocol (local Swift package)",
+      "supplier": {
+        "name": "Gerhard Wanner"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#CreepSmashCore"
+    },
+    {
+      "bom-ref": "CreepSmashMapArt",
+      "type": "library",
+      "name": "CreepSmashMapArt",
+      "version": "1.2.16",
+      "description": "Pictures of own maps with Core Graphics (local Swift package)",
+      "supplier": {
+        "name": "Gerhard Wanner"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#CreepSmashMapArt"
+    },
+    {
+      "bom-ref": "MapPreview",
+      "type": "application",
+      "name": "MapPreview",
+      "version": "1.2.16",
+      "description": "Quick Look preview extension for shared maps",
+      "supplier": {
+        "name": "Gerhard Wanner"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#MapPreview"
+    },
+    {
+      "bom-ref": "MapThumbnail",
+      "type": "application",
+      "name": "MapThumbnail",
+      "version": "1.2.16",
+      "description": "Quick Look thumbnail extension for shared maps",
+      "supplier": {
+        "name": "Gerhard Wanner"
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#MapThumbnail"
+    },
+    {
+      "bom-ref": "font:PressStart2P",
+      "type": "file",
+      "name": "Press Start 2P",
+      "description": "Font, bundled as CreepSmash/Fonts/PressStart2P-Regular.ttf",
+      "copyright": "Copyright 2012 The Press Start 2P Project Authors",
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://fonts.google.com/specimen/Press+Start+2P"
+        }
+      ]
+    },
+    {
+      "bom-ref": "font:VT323",
+      "type": "file",
+      "name": "VT323",
+      "description": "Font, bundled as CreepSmash/Fonts/VT323-Regular.ttf",
+      "copyright": "Copyright 2011, The VT323 Project Authors",
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://fonts.google.com/specimen/VT323"
+        }
+      ]
+    },
+    {
+      "bom-ref": "apple:AVFoundation",
+      "type": "framework",
+      "name": "AVFoundation",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:Charts",
+      "type": "framework",
+      "name": "Charts",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:CoreGraphics",
+      "type": "framework",
+      "name": "CoreGraphics",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:CoreText",
+      "type": "framework",
+      "name": "CoreText",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:CryptoKit",
+      "type": "framework",
+      "name": "CryptoKit",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:Foundation",
+      "type": "framework",
+      "name": "Foundation",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:GameKit",
+      "type": "framework",
+      "name": "GameKit",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:ImageIO",
+      "type": "framework",
+      "name": "ImageIO",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:Network",
+      "type": "framework",
+      "name": "Network",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:Observation",
+      "type": "framework",
+      "name": "Observation",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:os",
+      "type": "framework",
+      "name": "os",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:QuartzCore",
+      "type": "framework",
+      "name": "QuartzCore",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:QuickLook",
+      "type": "framework",
+      "name": "QuickLook",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:QuickLookThumbnailing",
+      "type": "framework",
+      "name": "QuickLookThumbnailing",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:StoreKit",
+      "type": "framework",
+      "name": "StoreKit",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:SwiftUI",
+      "type": "framework",
+      "name": "SwiftUI",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:UIKit",
+      "type": "framework",
+      "name": "UIKit",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    },
+    {
+      "bom-ref": "apple:UniformTypeIdentifiers",
+      "type": "framework",
+      "name": "UniformTypeIdentifiers",
+      "supplier": {
+        "name": "Apple Inc.",
+        "url": [
+          "https://www.apple.com"
+        ]
+      },
+      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
+      "scope": "required"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "CreepSmash",
+      "dependsOn": [
+        "CreepSmashCore",
+        "CreepSmashMapArt",
+        "MapPreview",
+        "MapThumbnail",
+        "font:PressStart2P",
+        "font:VT323",
+        "apple:AVFoundation",
+        "apple:Charts",
+        "apple:CoreGraphics",
+        "apple:CoreText",
+        "apple:CryptoKit",
+        "apple:Foundation",
+        "apple:GameKit",
+        "apple:ImageIO",
+        "apple:Network",
+        "apple:Observation",
+        "apple:os",
+        "apple:QuartzCore",
+        "apple:QuickLook",
+        "apple:QuickLookThumbnailing",
+        "apple:StoreKit",
+        "apple:SwiftUI",
+        "apple:UIKit",
+        "apple:UniformTypeIdentifiers"
+      ]
+    },
+    {
+      "ref": "CreepSmashMapArt",
+      "dependsOn": [
+        "CreepSmashCore"
+      ]
+    },
+    {
+      "ref": "MapPreview",
+      "dependsOn": [
+        "CreepSmashCore",
+        "CreepSmashMapArt"
+      ]
+    },
+    {
+      "ref": "MapThumbnail",
+      "dependsOn": [
+        "CreepSmashCore",
+        "CreepSmashMapArt"
+      ]
+    },
+    {
+      "ref": "CreepSmashCore",
+      "dependsOn": []
+    }
+  ]
+}
