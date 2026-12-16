@@ -22,17 +22,16 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "Test build for short app switches in online rounds. Start a round on two devices, send the app on one "
-             "device to the background for 5 seconds, come back and tap Continue. Then the same for 20 seconds. The "
-             "round should go on on both devices. If the connection drops during your opponent's pause, the game "
-             "goes on for you. Also new: on the iPad in landscape the code field no longer closes at once. "
-             f"Afterwards please tap \"Send log\" in the options on both devices and email the logs to {FEEDBACK}.",
-    "de-DE": "Testbuild für kurze App-Wechsel in Online-Runden. Starte eine Runde auf zwei Geräten. Schicke die App "
-             "auf einem Gerät 5 Sekunden in den Hintergrund, hole sie zurück und tippe auf Weiter. Danach dasselbe "
-             "mit 20 Sekunden. Die Runde soll auf beiden Geräten weiterlaufen. Reißt die Verbindung während der "
-             "Pause deines Gegners ab, geht das Spiel für dich weiter. Außerdem neu: Auf dem iPad quer klappt das "
-             "Code-Feld nicht mehr sofort zu. Danach bitte auf beiden Geräten in den Optionen \u201eProtokoll "
-             f"senden\u201c antippen und die Protokolle an {FEEDBACK} mailen.",
+    "en-US": "New in this build: under Multiplayer > Online > Random opponents you see how many other players have the "
+             "app open. A second line shows how many are searching. Each line is green when someone is there. The count "
+             "needs an iCloud account on the device. Also fixed: on the Mac the app no longer crashes when a page or "
+             "sheet opens. "
+             f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
+    "de-DE": "Neu in diesem Build: Unter Mehrspieler › Online › Zufällige Gegner steht, wie viele andere Spieler die App "
+             "gerade offen haben. Eine zweite Zeile zeigt, wie viele suchen. Jede Zeile ist grün, wenn jemand da ist. "
+             "Für die Zählung braucht das Gerät ein iCloud-Konto. Außerdem behoben: Auf dem Mac stürzt die App nicht mehr "
+             "ab, wenn sich eine Seite oder ein Fenster öffnet. "
+             f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
     "This test build is for testing online play through Game Center with a few testers. No account or login of "
