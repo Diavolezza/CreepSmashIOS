@@ -102,7 +102,7 @@ struct OnlinePanels: View {
 /// Who else is there, above "Find opponents": how many others have the app open (`OnlinePresence`, CloudKit)
 /// and how many are looking for random opponents (the Game Center match requests of about the last minute with
 /// the same protocol version, without this device's own requests). Asked when shown and every 30 s while visible.
-/// A part whose service does not answer is left out; if neither answers, the line stays empty.
+/// One line each, green when the number is above 0. A part whose service does not answer is left out.
 struct SearchActivityLine: View {
     @Environment(GameCenter.self) private var gameCenter
     @State private var online: (count: Int, capped: Bool)?
@@ -111,21 +111,16 @@ struct SearchActivityLine: View {
 
     static let interval: Duration = .seconds(30)
 
-    private var someone: Bool { (online?.count ?? 0) > 0 || (searching ?? 0) > 0 }
-
     var body: some View {
-        HStack(spacing: Theme.s(8)) {
-            Circle()
-                .fill(loaded ? (someone ? Theme.green : Color.gray.opacity(0.7)) : .clear)
-                .stroke(loaded ? .clear : Color.gray.opacity(0.7), lineWidth: Theme.s(1))
-                .frame(width: Theme.s(8), height: Theme.s(8))
-                .shadow(color: someone ? Theme.green : .clear, radius: Theme.s(3))
-            Text(text)
-                .foregroundStyle(someone ? Theme.green : .gray)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: Theme.s(2)) {
+            if !loaded {
+                line("…", active: false)
+            } else {
+                if let online { line(onlineText(online), active: online.count > 0) }
+                if let searching { line(searchText(searching), active: searching > 0) }
+            }
         }
         .font(Theme.mono(14))
-        .opacity(loaded && online == nil && searching == nil ? 0 : 1)
         .accessibilityElement(children: .combine)
         .task {
             while !Task.isCancelled {
@@ -141,23 +136,27 @@ struct SearchActivityLine: View {
         }
     }
 
-    private var text: String {
-        guard loaded else { return "…" }
-        let searchPart: String? = searching.map { count in
-            switch count {
-            case 0: return online == nil ? L("Nobody is searching right now") : L("nobody is searching")
-            case 1: return online == nil ? L("1 player is searching right now") : L("1 is searching")
-            default: return online == nil ? L("\(count) players are searching right now") : L("\(count) are searching")
-            }
-        }
-        guard let online else { return searchPart ?? "" }
-        let onlinePart: String = switch online.count {
+    /// Green when someone is there, grey otherwise.
+    private func line(_ text: String, active: Bool) -> some View {
+        Text(text)
+            .foregroundStyle(active ? Theme.green : .gray)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func onlineText(_ online: (count: Int, capped: Bool)) -> String {
+        switch online.count {
         case 0: L("Nobody else is online")
         case 1: L("1 other player online")
         default: online.capped ? L("\(online.count)+ others online") : L("\(online.count) others online")
         }
-        guard let searchPart else { return onlinePart }
-        return onlinePart + ", " + searchPart
+    }
+
+    private func searchText(_ count: Int) -> String {
+        switch count {
+        case 0: L("Nobody is searching right now")
+        case 1: L("1 player is searching right now")
+        default: L("\(count) players are searching right now")
+        }
     }
 }
 

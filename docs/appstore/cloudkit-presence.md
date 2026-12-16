@@ -1,6 +1,6 @@
 # CloudKit – players online
 
-The multiplayer page shows how many others have the app open ("7 andere online, niemand sucht"). Game Center
+The multiplayer page shows how many others have the app open ("7 andere online", one line above "Niemand sucht"). Game Center
 does not give an app this number, so every open app keeps one record in the public CloudKit database
 (`CreepSmash/OnlinePresence.swift`, switch `Features.onlinePresence`).
 
