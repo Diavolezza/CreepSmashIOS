@@ -22,15 +22,16 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "New in this build: under Multiplayer > Online > Random opponents, the second line now shows how many "
-             "other players are searching for random opponents right now. Your own search no longer counts. Both "
-             "lines update every 15 seconds. To test, please search on two devices at the same time and check the "
-             "number on a third. The count needs an iCloud account on the device. "
+    "en-US": "New in this build: under Multiplayer > Online > Random opponents, both lines now count only players "
+             "you can play with. Your own device no longer counts as another player after an update. Fixed: at the "
+             "start, the app sometimes did not count itself. To test, please open the app on two devices and check "
+             "that each one shows \"1 other player online\". The count needs an iCloud account on the device. "
              f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
-    "de-DE": "Neu in diesem Build: Unter Mehrspieler › Online › Zufällige Gegner zeigt die zweite Zeile jetzt, wie "
-             "viele andere Spieler gerade nach zufälligen Gegnern suchen. Deine eigene Suche zählt nicht mehr mit. "
-             "Beide Zeilen werden alle 15 Sekunden aktualisiert. Zum Testen bitte auf zwei Geräten gleichzeitig suchen "
-             "und auf einem dritten die Zahl prüfen. Für die Zählung braucht das Gerät ein iCloud-Konto. "
+    "de-DE": "Neu in diesem Build: Unter Mehrspieler › Online › Zufällige Gegner zählen beide Zeilen jetzt nur "
+             "Spieler, mit denen du auch spielen kannst. Dein eigenes Gerät zählt nach einem Update nicht mehr als anderer Spieler. "
+             "Behoben: Beim Start hat sich die App manchmal nicht selbst eingetragen. Zum Testen bitte die App auf "
+             "zwei Geräten öffnen und prüfen, dass jedes \u201e1 anderer online\u201c zeigt. Für die Zählung braucht "
+             "das Gerät ein iCloud-Konto. "
              f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
