@@ -3,9 +3,9 @@ import CreepSmashCore
 import UIKit
 
 /// "Players online" and "searching": Game Center does not tell an app who is signed in, so every app that is
-/// open (in front) keeps one record in the public CloudKit database of the app and renews it every minute;
+/// open (in front) keeps one record in the public CloudKit database of the app and renews it every 30 seconds;
 /// leaving the app deletes it. While the player searches for random opponents the record says so (saved at
-/// once when the search starts and ends). Counted are the records renewed within the last three minutes.
+/// once when the search starts and ends). Counted are the records renewed within the last 90 seconds.
 ///
 /// The record holds nothing personal: a random id that is made anew at every start of the app (no lasting
 /// device id), the time of the last renewal, the protocol version and whether the player is searching. Writing
@@ -21,16 +21,16 @@ final class OnlinePresence {
     static let containerID = "iCloud.de.wanner-it.creepsmash.game"
     static let recordType = "Presence"
     /// How often an open app renews its record.
-    static let heartbeat: Duration = .seconds(60)
+    static let heartbeat: Duration = .seconds(30)
     /// Records renewed within this time count as online.
-    static let window: TimeInterval = 180
+    static let window: TimeInterval = 90
     /// At most this many are counted ("100+" beyond).
     nonisolated static let limit = 100
 
     /// This run of the app (new at every start: not a lasting device id).
     private let recordID = CKRecord.ID(recordName: "p-" + UUID().uuidString)
     /// The record of the previous run, kept on the device only: a run that ended without deleting its record
-    /// (quit from the app switcher, replaced by an update) would otherwise count as "another" for 3 minutes.
+    /// (quit from the app switcher, replaced by an update) would otherwise count as "another" for 90 seconds.
     private static let lastRecordKey = "presence.lastRecord"
     private var cleanedUp = false
     private var heartbeatTask: Task<Void, Never>?
@@ -72,7 +72,7 @@ final class OnlinePresence {
                       capped: records.count >= limit)
     }
 
-    /// The app came to the front (renew the record now and then every minute) or left it (delete the record).
+    /// The app came to the front (renew the record now and then every 30 seconds) or left it (delete the record).
     func setActive(_ isActive: Bool) {
         guard isActive != active else { return }
         active = isActive

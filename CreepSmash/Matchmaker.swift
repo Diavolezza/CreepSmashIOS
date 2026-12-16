@@ -207,14 +207,24 @@ final class Matchmaker {
     }
 
     private func reset() {
-        gameCenterSession?.disconnect()
-        gameCenterSession = nil
-        nearby?.stop()
-        nearby = nil
+        // The lobby first: closing it tells the guests "closed" over the connection that is still there.
+        let hadGuests = hostLobby != nil
         hostLobby?.close()
         hostLobby = nil
         guestLobby?.leave()
         guestLobby = nil
+        if let session = gameCenterSession {
+            // Game Center drops what is still on the way when the match is cut at once: a moment for the
+            // "closed" to arrive, otherwise the guests only saw "Connection lost".
+            if hadGuests {
+                Task { try? await Task.sleep(for: .seconds(1)); session.disconnect() }
+            } else {
+                session.disconnect()
+            }
+        }
+        gameCenterSession = nil
+        nearby?.stop()
+        nearby = nil
         lobby = nil
         onlineKind = nil
         startsAt = nil

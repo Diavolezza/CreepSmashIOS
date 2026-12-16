@@ -10,9 +10,9 @@ database (`CreepSmash/OnlinePresence.swift`, switch `Features.onlinePresence`).
 - Record type `Presence`, one record per run of the app (record name `p-<random UUID>`, new at every start):
   `lastSeen` (date/time), `protocolVersion` (int64), `searching` (int64, 1 while searching for random
   opponents; added 16 Dec 2026). Nothing personal, no lasting device id.
-- The app saves the record when it comes to the front and then every minute. It deletes the record when it leaves.
+- The app saves the record when it comes to the front and then every 30 seconds. It deletes the record when it leaves.
   Starting and ending a search saves it at once. The name of the last record is kept in UserDefaults; the next
-  run deletes it first (a run quit from the app switcher or replaced by an update leaves its record behind). Counted are the records with `lastSeen` in the last 3 minutes,
+  run deletes it first (a run quit from the app switcher or replaced by an update leaves its record behind). Counted are the records with `lastSeen` in the last 90 seconds,
   and the same `protocolVersion`, at most 100 ("100+"), without the own one; "searching" are those of them with `searching` = 1.
 - Writing needs an iCloud account on the device; reading does not. Without the schema in production the
   query fails and the page shows neither line.

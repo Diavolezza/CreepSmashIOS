@@ -101,13 +101,13 @@ struct OnlinePanels: View {
 
 /// Who else is there, above "Find opponents": how many others have the app open and how many of them are
 /// looking for random opponents (both from `OnlinePresence`, CloudKit, without this device). Asked when shown
-/// and every 15 s while visible. One line each, green when the number is above 0. Left out while CloudKit
+/// and every 10 s while visible. One line each, green when the number is above 0. Left out while CloudKit
 /// does not answer.
 struct SearchActivityLine: View {
     @State private var others: OnlinePresence.Others?
     @State private var loaded = false
 
-    static let interval: Duration = .seconds(15)
+    static let interval: Duration = .seconds(10)
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.s(2)) {
