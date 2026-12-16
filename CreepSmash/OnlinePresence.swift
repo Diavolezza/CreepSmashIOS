@@ -117,7 +117,9 @@ final class OnlinePresence {
             let records = results.map { id, result in
                 (id: id.recordName, searching: ((try? result.get())?["searching"] as? Int64 ?? 0) == 1)
             }
-            return Self.count(records, own: recordID.recordName)
+            let counted = Self.count(records, own: recordID.recordName)
+            NetLog.log("presence query: own \(recordID.recordName), found \(records.map(\.id)), others \(counted.online)")
+            return counted
         } catch {
             NetLog.log("presence query failed: \(error)")
             return nil
@@ -134,7 +136,11 @@ final class OnlinePresence {
         do {
             let (saved, _) = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys,
                                                               atomically: false)
-            if case let .failure(error) = saved[recordID] { NetLog.log("presence save failed: \(error)") }
+            if case let .failure(error) = saved[recordID] {
+                NetLog.log("presence save failed: \(error)")
+            } else {
+                NetLog.log("presence saved \(recordID.recordName), searching \(searching)")
+            }
         } catch {
             NetLog.log("presence save failed: \(error)")
         }
@@ -160,7 +166,12 @@ final class OnlinePresence {
     private func leave() async {
         guard let database else { return }
         do {
-            _ = try await database.modifyRecords(saving: [], deleting: [recordID], atomically: false)
+            let (_, deleted) = try await database.modifyRecords(saving: [], deleting: [recordID], atomically: false)
+            if case let .failure(error) = deleted[recordID] {
+                NetLog.log("presence delete failed: \(error)")
+            } else {
+                NetLog.log("presence deleted \(recordID.recordName)")
+            }
         } catch {
             NetLog.log("presence delete failed: \(error)")
         }
