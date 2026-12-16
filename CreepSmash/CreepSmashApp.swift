@@ -97,6 +97,8 @@ struct RootView: View {
         // Background music only while the app is in front.
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { services.music.update() } else if phase == .background { services.music.stop() }
+            // "Players online": counted while the app is in front.
+            OnlinePresence.shared.setActive(phase == .active)
         }
     }
 

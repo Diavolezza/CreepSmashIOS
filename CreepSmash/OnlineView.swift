@@ -99,51 +99,65 @@ struct OnlinePanels: View {
     }
 }
 
-/// How many others are looking for random opponents: the Game Center match requests of about the last minute
-/// with the same protocol version (not everyone online), without this device's own requests, so a search of
-/// one's own never shows up as another player. Asked when shown and every 30 s while visible.
+/// Who else is there, above "Find opponents": how many others have the app open (`OnlinePresence`, CloudKit)
+/// and how many are looking for random opponents (the Game Center match requests of about the last minute with
+/// the same protocol version, without this device's own requests). Asked when shown and every 30 s while visible.
+/// A part whose service does not answer is left out; if neither answers, the line stays empty.
 struct SearchActivityLine: View {
     @Environment(GameCenter.self) private var gameCenter
-    /// nil while loading; the line stays empty if Game Center does not answer.
-    @State private var count: Int?
-    @State private var failed = false
+    @State private var online: (count: Int, capped: Bool)?
+    @State private var searching: Int?
+    @State private var loaded = false
 
     static let interval: Duration = .seconds(30)
+
+    private var someone: Bool { (online?.count ?? 0) > 0 || (searching ?? 0) > 0 }
 
     var body: some View {
         HStack(spacing: Theme.s(8)) {
             Circle()
-                .fill(count.map { $0 > 0 ? Theme.green : Color.gray.opacity(0.7) } ?? .clear)
-                .stroke(count == nil ? Color.gray.opacity(0.7) : .clear, lineWidth: Theme.s(1))
+                .fill(loaded ? (someone ? Theme.green : Color.gray.opacity(0.7)) : .clear)
+                .stroke(loaded ? .clear : Color.gray.opacity(0.7), lineWidth: Theme.s(1))
                 .frame(width: Theme.s(8), height: Theme.s(8))
-                .shadow(color: (count ?? 0) > 0 ? Theme.green : .clear, radius: Theme.s(3))
+                .shadow(color: someone ? Theme.green : .clear, radius: Theme.s(3))
             Text(text)
-                .foregroundStyle((count ?? 0) > 0 ? Theme.green : .gray)
+                .foregroundStyle(someone ? Theme.green : .gray)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .font(Theme.mono(14))
-        .opacity(failed ? 0 : 1)
+        .opacity(loaded && online == nil && searching == nil ? 0 : 1)
         .accessibilityElement(children: .combine)
         .task {
             while !Task.isCancelled {
-                if let others = await gameCenter.recentSearches() {
-                    count = others
-                    failed = false
-                } else if count == nil {
-                    failed = true
-                }
+                async let others = OnlinePresence.shared.othersOnline()
+                async let searches = gameCenter.recentSearches()
+                let (o, s) = await (others, searches)
+                // A part that did not answer keeps its last value.
+                if let o { online = o }
+                if let s { searching = s }
+                loaded = true
                 try? await Task.sleep(for: Self.interval)
             }
         }
     }
 
     private var text: String {
-        guard let count else { return "…" }
-        switch count {
-        case 0: return L("Nobody is searching right now")
-        case 1: return L("1 player is searching right now")
-        default: return L("\(count) players are searching right now")
+        guard loaded else { return "…" }
+        let searchPart: String? = searching.map { count in
+            switch count {
+            case 0: return online == nil ? L("Nobody is searching right now") : L("nobody is searching")
+            case 1: return online == nil ? L("1 player is searching right now") : L("1 is searching")
+            default: return online == nil ? L("\(count) players are searching right now") : L("\(count) are searching")
+            }
         }
+        guard let online else { return searchPart ?? "" }
+        let onlinePart: String = switch online.count {
+        case 0: L("Nobody else is online")
+        case 1: L("1 other player online")
+        default: online.capped ? L("\(online.count)+ others online") : L("\(online.count) others online")
+        }
+        guard let searchPart else { return onlinePart }
+        return onlinePart + ", " + searchPart
     }
 }
 
