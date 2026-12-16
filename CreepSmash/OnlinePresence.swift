@@ -25,7 +25,7 @@ final class OnlinePresence {
     /// Records renewed within this time count as online.
     static let window: TimeInterval = 180
     /// At most this many are counted ("100+" beyond).
-    static let limit = 100
+    nonisolated static let limit = 100
 
     /// This run of the app (new at every start: not a lasting device id).
     private let recordID = CKRecord.ID(recordName: "p-" + UUID().uuidString)
@@ -34,6 +34,10 @@ final class OnlinePresence {
     private static let lastRecordKey = "presence.lastRecord"
     private var cleanedUp = false
     private var heartbeatTask: Task<Void, Never>?
+    /// The last queued save or deletion. They run one after the other and are never cancelled: a short leave
+    /// of the front (a Game Center banner at the start) cancelled the save in flight, and a deletion could
+    /// overtake the next save.
+    private var lastOperation: Task<Void, Never>?
     private var active = false
     private var searching = false
     private var backgroundTask = UIBackgroundTaskIdentifier.invalid
@@ -78,7 +82,7 @@ final class OnlinePresence {
         if isActive {
             heartbeatTask = Task { [weak self] in
                 while !Task.isCancelled {
-                    await self?.renew()
+                    await self?.enqueue { await $0.renew() }.value
                     try? await Task.sleep(for: Self.heartbeat)
                 }
             }
@@ -87,9 +91,9 @@ final class OnlinePresence {
             backgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in
                 MainActor.assumeIsolated { self?.endBackgroundTask() }
             }
-            Task {
-                await self.leave()
-                self.endBackgroundTask()
+            enqueue {
+                await $0.leave()
+                $0.endBackgroundTask()
             }
         }
     }
@@ -98,7 +102,19 @@ final class OnlinePresence {
     func setSearching(_ isSearching: Bool) {
         guard isSearching != searching else { return }
         searching = isSearching
-        Task { await renew() }
+        enqueue { await $0.renew() }
+    }
+
+    /// Runs `operation` after the ones queued before it.
+    @discardableResult
+    private func enqueue(_ operation: @escaping @MainActor (OnlinePresence) async -> Void) -> Task<Void, Never> {
+        let previous = lastOperation
+        let task = Task { @MainActor [self] in
+            await previous?.value
+            await operation(self)
+        }
+        lastOperation = task
+        return task
     }
 
     /// How many others have the app open and how many of them are searching (without this device).
