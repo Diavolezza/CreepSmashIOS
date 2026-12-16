@@ -52,12 +52,12 @@ final class RandomSearchTests: XCTestCase {
         XCTAssertFalse(started)
     }
 
-    func testOwnRecentSearchesAreNotCountedAsOthers() {
-        let now = Date()
-        let own = [now.addingTimeInterval(-10), now.addingTimeInterval(-50), now.addingTimeInterval(-200)]
-        XCTAssertEqual(GameCenter.othersSearching(total: 2, ownSearches: own, now: now), 0, "two of them are mine")
-        XCTAssertEqual(GameCenter.othersSearching(total: 3, ownSearches: own, now: now), 1)
-        XCTAssertEqual(GameCenter.othersSearching(total: 1, ownSearches: [], now: now), 1)
-        XCTAssertEqual(GameCenter.othersSearching(total: 0, ownSearches: own, now: now), 0, "never below zero")
+    func testTheOwnRecordIsNotCountedAsOthers() {
+        let records = [(id: "me", searching: true), (id: "a", searching: true), (id: "b", searching: false)]
+        XCTAssertEqual(OnlinePresence.count(records, own: "me"), .init(online: 2, searching: 1, capped: false))
+        XCTAssertEqual(OnlinePresence.count([(id: "me", searching: true)], own: "me"),
+                       .init(online: 0, searching: 0, capped: false), "only me: nobody else")
+        let many = (0..<OnlinePresence.limit).map { (id: "p\($0)", searching: false) }
+        XCTAssertTrue(OnlinePresence.count(many, own: "me").capped)
     }
 }

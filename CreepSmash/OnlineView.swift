@@ -99,37 +99,31 @@ struct OnlinePanels: View {
     }
 }
 
-/// Who else is there, above "Find opponents": how many others have the app open (`OnlinePresence`, CloudKit)
-/// and how many are looking for random opponents (the Game Center match requests of about the last minute with
-/// the same protocol version, without this device's own requests). Asked when shown and every 30 s while visible.
-/// One line each, green when the number is above 0. A part whose service does not answer is left out.
+/// Who else is there, above "Find opponents": how many others have the app open and how many of them are
+/// looking for random opponents (both from `OnlinePresence`, CloudKit, without this device). Asked when shown
+/// and every 15 s while visible. One line each, green when the number is above 0. Left out while CloudKit
+/// does not answer.
 struct SearchActivityLine: View {
-    @Environment(GameCenter.self) private var gameCenter
-    @State private var online: (count: Int, capped: Bool)?
-    @State private var searching: Int?
+    @State private var others: OnlinePresence.Others?
     @State private var loaded = false
 
-    static let interval: Duration = .seconds(30)
+    static let interval: Duration = .seconds(15)
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.s(2)) {
             if !loaded {
                 line("…", active: false)
-            } else {
-                if let online { line(onlineText(online), active: online.count > 0) }
-                if let searching { line(searchText(searching), active: searching > 0) }
+            } else if let others {
+                line(onlineText(others), active: others.online > 0)
+                line(searchText(others.searching), active: others.searching > 0)
             }
         }
         .font(Theme.mono(14))
         .accessibilityElement(children: .combine)
         .task {
             while !Task.isCancelled {
-                async let others = OnlinePresence.shared.othersOnline()
-                async let searches = gameCenter.recentSearches()
-                let (o, s) = await (others, searches)
-                // A part that did not answer keeps its last value.
-                if let o { online = o }
-                if let s { searching = s }
+                // No answer keeps the last value.
+                if let o = await OnlinePresence.shared.others() { others = o }
                 loaded = true
                 try? await Task.sleep(for: Self.interval)
             }
@@ -143,11 +137,11 @@ struct SearchActivityLine: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func onlineText(_ online: (count: Int, capped: Bool)) -> String {
-        switch online.count {
+    private func onlineText(_ others: OnlinePresence.Others) -> String {
+        switch others.online {
         case 0: L("Nobody else is online")
         case 1: L("1 other player online")
-        default: online.capped ? L("\(online.count)+ others online") : L("\(online.count) others online")
+        default: others.capped ? L("\(others.online)+ others online") : L("\(others.online) others online")
         }
     }
 

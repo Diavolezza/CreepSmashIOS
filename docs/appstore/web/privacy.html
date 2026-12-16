@@ -50,9 +50,10 @@ Game Center und sucht dort Mitspieler. Game Center ist ein Dienst von Apple; daf
 <h3>Online-Anzeige</h3>
 <p>Solange die App geöffnet ist, legt sie in der öffentlichen CloudKit-Datenbank der App (einem Dienst von Apple)
 einen Eintrag an und erneuert ihn jede Minute. Der Eintrag enthält eine Zufallskennung, die bei jedem Start
-der App neu erzeugt wird, die Uhrzeit der letzten Erneuerung und die Version des Netzwerkprotokolls. Er enthält
-weder deinen Namen noch eine dauerhafte Kennung deines Geräts. Wenn du die App verlässt, löscht sie den Eintrag.
-Andere Geräte zählen nur die Einträge der letzten drei Minuten. Die Zahl steht auf der Seite „Mehrspieler“. Zum
+der App neu erzeugt wird, die Uhrzeit der letzten Erneuerung, die Version des Netzwerkprotokolls und ob du gerade
+nach zufälligen Gegnern suchst. Er enthält weder deinen Namen noch eine dauerhafte Kennung deines Geräts. Wenn du
+die App verlässt, löscht sie den Eintrag. Andere Geräte zählen nur die Einträge der letzten drei Minuten und
+davon die, die gerade suchen. Beide Zahlen stehen auf der Seite „Mehrspieler“. Zum
 Schreiben braucht die App ein iCloud-Konto auf dem Gerät; ohne Konto wird das Gerät nicht mitgezählt. Apple
 speichert die Einträge für mich. Ich könnte sie in der CloudKit-Konsole sehen, werte sie aber nicht aus.</p>
 
@@ -101,9 +102,10 @@ Center and looks for players there. Game Center is a service of Apple; Apple's
 <h3>Players online</h3>
 <p>While the app is open, it keeps an entry in the app's public CloudKit database (a service of Apple) and renews
 it every minute. The entry holds a random ID that is created anew at every start of the app, the time of the
-last renewal and the version of the network protocol. It holds neither your name nor a lasting ID of your device.
-When you leave the app, it deletes the entry. Other devices only count the entries of the last three minutes and
-show this number on the "Multiplayer" page. To write the entry, the app needs an iCloud account on the device.
+last renewal, the version of the network protocol and whether you are searching for random opponents right now.
+It holds neither your name nor a lasting ID of your device. When you leave the app, it deletes the entry. Other
+devices only count the entries of the last three minutes and how many of them are searching. They show both
+numbers on the "Multiplayer" page. To write the entry, the app needs an iCloud account on the device.
 Without one, the device is not counted. Apple stores the entries for me. I could see them in the CloudKit
 console, but I do not analyse them.</p>
 

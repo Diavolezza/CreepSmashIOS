@@ -41,7 +41,10 @@ final class Matchmaker {
         var startsAt: Date? = nil
     }
 
-    private(set) var state: State = .idle
+    private(set) var state: State = .idle {
+        // Others see "searching" while this device looks for random opponents (OnlinePresence).
+        didSet { OnlinePresence.shared.setSearching(state == .searchingOnline(.random)) }
+    }
     private(set) var lobby: Lobby?
     /// Open rounds nearby, while `listGames()` runs.
     private(set) var openGames: [OpenGame] = []

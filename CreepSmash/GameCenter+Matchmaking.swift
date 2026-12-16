@@ -8,33 +8,6 @@ extension GameCenter {
     /// then plays, computers take the free seats (see `Matchmaker.searchingOnline`).
     static let searchTime: TimeInterval = 30
 
-    /// How long Game Center counts a match request in its activity (about a minute; with some margin).
-    static let activityWindow: TimeInterval = 90
-
-    /// Others searching: Game Center's count without this device's own requests of the last
-    /// `activityWindow` (Game Center counts every request, also each repeated search of the same player).
-    nonisolated static func othersSearching(total: Int, ownSearches: [Date], now: Date) -> Int {
-        max(0, total - ownSearches.filter { now.timeIntervalSince($0) < activityWindow }.count)
-    }
-
-    /// How many match requests of others with the same protocol version Game Center saw in about the last
-    /// minute (not how many players are online); nil if Game Center did not answer.
-    func recentSearches() async -> Int? {
-        // Screenshots in the Simulator (with "-onlinePreview"): "-searchActivity N" shows N searches.
-        let arguments = ProcessInfo.processInfo.arguments
-        if let i = arguments.firstIndex(of: "-searchActivity"), i + 1 < arguments.count { return Int(arguments[i + 1]) }
-        guard isAuthenticated else { return nil }
-        do {
-            let total = try await GKMatchmaker.shared().queryPlayerGroupActivity(NetMessage.protocolVersion)
-            let now = Date()
-            ownSearches.removeAll { now.timeIntervalSince($0) >= Self.activityWindow }
-            return Self.othersSearching(total: total, ownSearches: ownSearches, now: now)
-        } catch {
-            NetLog.log("gc activity query failed: \(error)")
-            return nil
-        }
-    }
-
     private static func request() -> GKMatchRequest {
         let request = GKMatchRequest()
         request.minPlayers = 2
@@ -64,7 +37,6 @@ extension GameCenter {
         cancelSearch()
         let request = Self.request()
         searchRequest = request
-        ownSearches.append(Date())
         onSearching?(.random)
         NetLog.log("gc search for random opponents")
         let search = ObjectIdentifier(request)
@@ -138,7 +110,6 @@ extension GameCenter {
         let request = activity.makeMatchRequest() ?? Self.request()
         request.playerGroup = NetMessage.protocolVersion
         searchRequest = request
-        ownSearches.append(Date())
         let search = ObjectIdentifier(request)
         onSearching?(kind)
         activity.findMatch { match, error in

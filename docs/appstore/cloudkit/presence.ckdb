@@ -9,6 +9,7 @@ DEFINE SCHEMA
         "___recordID"   REFERENCE QUERYABLE,
         lastSeen        TIMESTAMP QUERYABLE SORTABLE,
         protocolVersion INT64,
+        searching       INT64,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
         GRANT READ TO "_world"
