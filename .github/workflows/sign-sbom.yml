@@ -1,0 +1,40 @@
+# Signs docs/sbom.cdx.json with Sigstore (cosign keyless, GitHub OIDC identity of this workflow)
+# and commits the bundle as docs/sbom.cdx.json.sigstore.json. Verify with the command in the README.
+name: Sign SBOM
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/sbom.cdx.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit the bundle
+  id-token: write   # OIDC token for Sigstore
+
+concurrency:
+  group: sign-sbom
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign
+        run: cosign sign-blob --yes --bundle docs/sbom.cdx.json.sigstore.json docs/sbom.cdx.json
+      - name: Verify
+        run: |
+          cosign verify-blob --bundle docs/sbom.cdx.json.sigstore.json \
+            --certificate-identity "https://github.com/${GITHUB_REPOSITORY}/.github/workflows/sign-sbom.yml@${GITHUB_REF}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            docs/sbom.cdx.json
+      - name: Commit bundle
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/sbom.cdx.json.sigstore.json
+          git commit -m "Sign SBOM (Sigstore bundle)" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -22,6 +22,7 @@ Blog post on how this remake was built with AI and where the limits were: [Rebui
 | `docs/appstore/` | App Store texts (English, German), privacy policy and support page (`web/`), Game Center identifiers |
 | `tools/` | Python scripts that generate the maps, the tower and creep sprites, the sound effects, the music, the logo and the app icon; App Store and Game Center setup (`appstore/`) |
 | `tools/energy/` | Measurement scripts (Instruments Power Profiler and Time Profiler on the device, report scripts) |
+| `tools/sbom/` | Generator of the SBOM `docs/sbom.cdx.json`; signed by the workflow in `.github/workflows/` |
 
 ## Energy efficiency
 
@@ -70,6 +71,21 @@ VT323 and Orbitron are under the SIL Open Font License 1.1 (OFL files next to th
 idea, rules and values follow the original CreepSmash (2008), which was published under the GPLv3;
 the tests use the path points of its map "Blue" (`OriginalBlueMap.swift`) to check the rules
 against known values.
+
+## SBOM
+
+[`docs/sbom.cdx.json`](docs/sbom.cdx.json) is the software bill of materials (CycloneDX 1.6). The app has
+no third-party code; the SBOM lists the own modules, the two fonts and the Apple frameworks it uses.
+Regenerate it with `tools/sbom/sbom.py` (on a Mac with Xcode, or with `--sdk <iOS SDK version>`).
+On every push that changes it, the workflow *Sign SBOM* signs it with Sigstore and commits the bundle
+`docs/sbom.cdx.json.sigstore.json`. Check the signature with:
+
+```sh
+cosign verify-blob --bundle docs/sbom.cdx.json.sigstore.json \
+  --certificate-identity https://github.com/Diavolezza/CreepSmashIOS/.github/workflows/sign-sbom.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  docs/sbom.cdx.json
+```
 
 ## Known limits
 

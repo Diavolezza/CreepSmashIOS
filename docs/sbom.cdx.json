@@ -1,15 +1,34 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:72add5d2-7f31-4a3c-bc15-4cec944a2114",
+  "serialNumber": "urn:uuid:a53f2e5c-e168-4997-9bcb-3ec90643844c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-16T07:07:45Z",
+    "timestamp": "2026-12-16T13:07:32Z",
     "lifecycles": [
       {
         "phase": "build"
       }
     ],
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "CreepSmash sbom.py",
+          "version": "1.0.0",
+          "supplier": {
+            "name": "Gerhard Wanner"
+          },
+          "description": "tools/sbom/sbom.py in the app repository",
+          "externalReferences": [
+            {
+              "type": "vcs",
+              "url": "https://github.com/Diavolezza/CreepSmashIOS/tree/main/tools/sbom"
+            }
+          ]
+        }
+      ]
+    },
     "authors": [
       {
         "name": "Gerhard Wanner"
@@ -35,6 +54,12 @@
         }
       ],
       "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2458b4762a5ecbfc7bd1fd4371f6d65a50b075a905ae3b797e8bca1d1fc39773"
+        }
+      ],
       "externalReferences": [
         {
           "type": "vcs",
@@ -43,6 +68,10 @@
       ]
     },
     "properties": [
+      {
+        "name": "creepsmash:git-commit",
+        "value": "548c6ac5f9e58ecd3745b2562a1d1b51978f6abf"
+      },
       {
         "name": "creepsmash:note",
         "value": "No third-party code: no remote Swift packages, CocoaPods, Carthage or binary frameworks. Python scripts in tools/ (Pillow, numpy) generate assets at development time and are not part of the app."
@@ -66,7 +95,13 @@
           }
         }
       ],
-      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#CreepSmashCore"
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#CreepSmashCore/Sources/CreepSmashCore",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "011aaeb9469c9294e97b1c693bbe38dfd61b536a96153ed6e5a3eb122eab050c"
+        }
+      ]
     },
     {
       "bom-ref": "CreepSmashMapArt",
@@ -84,7 +119,13 @@
           }
         }
       ],
-      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#CreepSmashMapArt"
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#CreepSmashCore/Sources/CreepSmashMapArt",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a4777d605bf0b44831fe94cb047568f2ce51b9bfd675fe8cea8dd24f3eda3fcb"
+        }
+      ]
     },
     {
       "bom-ref": "MapPreview",
@@ -102,7 +143,13 @@
           }
         }
       ],
-      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#MapPreview"
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#MapPreview",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8ea0531e7899c2e6156cbba0db9d7a05341ef6ee3817186c8be5d8c3aa1846c6"
+        }
+      ]
     },
     {
       "bom-ref": "MapThumbnail",
@@ -120,13 +167,22 @@
           }
         }
       ],
-      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#MapThumbnail"
+      "purl": "pkg:github/Diavolezza/CreepSmashIOS@1.2.16#MapThumbnail",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c06f822e24fde220a547d9e0050be5343f43aac2bf9ae3c60998c19192e7e658"
+        }
+      ]
     },
     {
       "bom-ref": "font:PressStart2P",
       "type": "file",
       "name": "Press Start 2P",
       "description": "Font, bundled as CreepSmash/Fonts/PressStart2P-Regular.ttf",
+      "supplier": {
+        "name": "Press Start 2P Project Authors"
+      },
       "copyright": "Copyright 2012 The Press Start 2P Project Authors",
       "licenses": [
         {
@@ -153,6 +209,9 @@
       "type": "file",
       "name": "VT323",
       "description": "Font, bundled as CreepSmash/Fonts/VT323-Regular.ttf",
+      "supplier": {
+        "name": "VT323 Project Authors"
+      },
       "copyright": "Copyright 2011, The VT323 Project Authors",
       "licenses": [
         {
@@ -178,235 +237,523 @@
       "bom-ref": "apple:AVFoundation",
       "type": "framework",
       "name": "AVFoundation",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/AVFoundation@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:Charts",
       "type": "framework",
       "name": "Charts",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/Charts@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:CoreGraphics",
       "type": "framework",
       "name": "CoreGraphics",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/CoreGraphics@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:CoreText",
       "type": "framework",
       "name": "CoreText",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/CoreText@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:CryptoKit",
       "type": "framework",
       "name": "CryptoKit",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/CryptoKit@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:Foundation",
       "type": "framework",
       "name": "Foundation",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/Foundation@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:GameKit",
       "type": "framework",
       "name": "GameKit",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/GameKit@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:ImageIO",
       "type": "framework",
       "name": "ImageIO",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/ImageIO@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:Network",
       "type": "framework",
       "name": "Network",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/Network@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:Observation",
       "type": "framework",
       "name": "Observation",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/Observation@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:os",
       "type": "framework",
       "name": "os",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/os@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:QuartzCore",
       "type": "framework",
       "name": "QuartzCore",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/QuartzCore@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:QuickLook",
       "type": "framework",
       "name": "QuickLook",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/QuickLook@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:QuickLookThumbnailing",
       "type": "framework",
       "name": "QuickLookThumbnailing",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/QuickLookThumbnailing@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:StoreKit",
       "type": "framework",
       "name": "StoreKit",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/StoreKit@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:SwiftUI",
       "type": "framework",
       "name": "SwiftUI",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/SwiftUI@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:UIKit",
       "type": "framework",
       "name": "UIKit",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/UIKit@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     },
     {
       "bom-ref": "apple:UniformTypeIdentifiers",
       "type": "framework",
       "name": "UniformTypeIdentifiers",
+      "version": "27.3",
+      "description": "Apple system framework from the iOS 27.3 SDK; part of iOS (17.0 or later) on the device, not shipped with the app",
       "supplier": {
         "name": "Apple Inc.",
         "url": [
           "https://www.apple.com"
         ]
       },
-      "description": "Apple system framework, part of iOS 17+ and not shipped with the app",
-      "scope": "required"
+      "scope": "required",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary (Apple SDK and iOS license terms)",
+            "url": "https://www.apple.com/legal/sla/"
+          }
+        }
+      ],
+      "purl": "pkg:generic/apple/UniformTypeIdentifiers@27.3?type=ios-sdk",
+      "properties": [
+        {
+          "name": "creepsmash:version-meaning",
+          "value": "iOS SDK version at build time; at run time the framework of the installed iOS is used"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -423,44 +770,130 @@
         "apple:Charts",
         "apple:CoreGraphics",
         "apple:CoreText",
-        "apple:CryptoKit",
         "apple:Foundation",
         "apple:GameKit",
-        "apple:ImageIO",
         "apple:Network",
         "apple:Observation",
         "apple:os",
         "apple:QuartzCore",
-        "apple:QuickLook",
-        "apple:QuickLookThumbnailing",
         "apple:StoreKit",
         "apple:SwiftUI",
-        "apple:UIKit",
-        "apple:UniformTypeIdentifiers"
+        "apple:UIKit"
       ]
     },
     {
       "ref": "CreepSmashMapArt",
       "dependsOn": [
-        "CreepSmashCore"
+        "CreepSmashCore",
+        "apple:CoreGraphics",
+        "apple:Foundation",
+        "apple:ImageIO",
+        "apple:UniformTypeIdentifiers"
       ]
     },
     {
       "ref": "MapPreview",
       "dependsOn": [
         "CreepSmashCore",
-        "CreepSmashMapArt"
+        "CreepSmashMapArt",
+        "apple:QuickLook",
+        "apple:UIKit"
       ]
     },
     {
       "ref": "MapThumbnail",
       "dependsOn": [
         "CreepSmashCore",
-        "CreepSmashMapArt"
+        "CreepSmashMapArt",
+        "apple:QuickLookThumbnailing",
+        "apple:UIKit"
       ]
     },
     {
       "ref": "CreepSmashCore",
+      "dependsOn": [
+        "apple:CryptoKit",
+        "apple:Foundation"
+      ]
+    },
+    {
+      "ref": "font:PressStart2P",
+      "dependsOn": []
+    },
+    {
+      "ref": "font:VT323",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:AVFoundation",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:Charts",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:CoreGraphics",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:CoreText",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:CryptoKit",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:Foundation",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:GameKit",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:ImageIO",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:Network",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:Observation",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:os",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:QuartzCore",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:QuickLook",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:QuickLookThumbnailing",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:StoreKit",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:SwiftUI",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:UIKit",
+      "dependsOn": []
+    },
+    {
+      "ref": "apple:UniformTypeIdentifiers",
       "dependsOn": []
     }
   ]
