@@ -22,15 +22,15 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "New in this build: under Multiplayer > Online > Random opponents you see how many other players have the "
-             "app open. A second line shows how many are searching. Each line is green when someone is there. The count "
-             "needs an iCloud account on the device. Also fixed: on the Mac the app no longer crashes when a page or "
-             "sheet opens. "
+    "en-US": "New in this build: under Multiplayer > Online > Random opponents, the second line now shows how many "
+             "other players are searching for random opponents right now. Your own search no longer counts. Both "
+             "lines update every 15 seconds. To test, please search on two devices at the same time and check the "
+             "number on a third. The count needs an iCloud account on the device. "
              f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
-    "de-DE": "Neu in diesem Build: Unter Mehrspieler › Online › Zufällige Gegner steht, wie viele andere Spieler die App "
-             "gerade offen haben. Eine zweite Zeile zeigt, wie viele suchen. Jede Zeile ist grün, wenn jemand da ist. "
-             "Für die Zählung braucht das Gerät ein iCloud-Konto. Außerdem behoben: Auf dem Mac stürzt die App nicht mehr "
-             "ab, wenn sich eine Seite oder ein Fenster öffnet. "
+    "de-DE": "Neu in diesem Build: Unter Mehrspieler › Online › Zufällige Gegner zeigt die zweite Zeile jetzt, wie "
+             "viele andere Spieler gerade nach zufälligen Gegnern suchen. Deine eigene Suche zählt nicht mehr mit. "
+             "Beide Zeilen werden alle 15 Sekunden aktualisiert. Zum Testen bitte auf zwei Geräten gleichzeitig suchen "
+             "und auf einem dritten die Zahl prüfen. Für die Zählung braucht das Gerät ein iCloud-Konto. "
              f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
