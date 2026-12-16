@@ -212,7 +212,7 @@ struct HallOfFameView: View {
                 ForEach(cards, id: \.title) { $0 }
             }
         }
-        .fullScreenCover(isPresented: $showLastGame) {
+        .pageCover(isPresented: $showLastGame) {
             if let last = r.lastGame { GameReportView(summary: last, myName: L("You")) }
         }
     }

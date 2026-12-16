@@ -136,16 +136,16 @@ struct RootView: View {
         // An opened file goes to the window that is there (iPad): no second window with a new menu.
         .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
         .onChange(of: controller == nil, initial: true) { _, menu in services.mapInbox.gameRunning = !menu }
-        .fullScreenCover(isPresented: $showRecords) { HallOfFameView(lastMode: services.records.record.lastGame?.mode) }
+        .pageCover(isPresented: $showRecords) { HallOfFameView(lastMode: services.records.record.lastGame?.mode) }
         // The workshop sits above menu and game alike, so going to a test game and back never shows the
         // start screen in between: the game starts under the workshop, then the workshop closes.
-        .fullScreenCover(isPresented: $showWorkshop) {
+        .pageCover(isPresented: $showWorkshop) {
             MapWorkshopView { map in
                 startTestGame(map)
                 withoutSliding { showWorkshop = false }
             }
         }
-        .fullScreenCover(isPresented: $showReport) {
+        .pageCover(isPresented: $showReport) {
             if let last = services.records.record.lastGame { GameReportView(summary: last, myName: displayName) }
         }
         .onAppear {

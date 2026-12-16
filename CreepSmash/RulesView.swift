@@ -38,7 +38,7 @@ struct RulesView: View {
         .background(Theme.background.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .pageSizedSheet()
-        .fullScreenCover(isPresented: $showTour) { TourView() }
+        .pageCover(isPresented: $showTour) { TourView() }
     }
 
     private func section(_ title: String, _ text: String) -> some View {

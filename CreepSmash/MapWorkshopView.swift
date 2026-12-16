@@ -82,7 +82,7 @@ struct MapWorkshopView: View {
             reload()
             list = .friends
         }
-        .fullScreenCover(item: $editing, onDismiss: {
+        .pageCover(item: $editing, onDismiss: {
             reload()
             if let id = workshopRoute.lastSaved {
                 workshopRoute.lastSaved = nil
@@ -95,7 +95,7 @@ struct MapWorkshopView: View {
                 onTestGame(map)
             }
         }
-        .sheet(isPresented: $choosingCopy) { copyChooser }
+        .pageSheet(isPresented: $choosingCopy) { copyChooser }
         .confirmationDialog(L("Delete this map?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                             titleVisibility: .visible, presenting: deleting) { entry in
             Button(L("Delete “\(entry.map.name)”"), role: .destructive) {

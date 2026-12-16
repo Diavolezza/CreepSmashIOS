@@ -100,10 +100,10 @@ struct MenuView: View {
             .padding(.top, Theme.s(12))
             .padding(.trailing, Theme.s(20))
         }
-        .fullScreenCover(isPresented: $showRecords) { HallOfFameView(lastMode: records.record.lastGame?.mode) }
-        .sheet(isPresented: $showRules) { RulesView() }
-        .fullScreenCover(isPresented: $showTour) { TourView() }
-        .sheet(isPresented: $showCredits) { CreditsView() }
+        .pageCover(isPresented: $showRecords) { HallOfFameView(lastMode: records.record.lastGame?.mode) }
+        .pageSheet(isPresented: $showRules) { RulesView() }
+        .pageCover(isPresented: $showTour) { TourView() }
+        .pageSheet(isPresented: $showCredits) { CreditsView() }
         // Launch arguments "-credits" and "-setup" open those pages (screenshots).
         .onAppear {
             let arguments = ProcessInfo.processInfo.arguments
@@ -131,12 +131,12 @@ struct MenuView: View {
                 .padding(.bottom, Theme.s(6))
                 .allowsHitTesting(false)
         }
-        .sheet(isPresented: $showOptions) { OptionsView() }
-        .fullScreenCover(isPresented: $showMultiplayer, onDismiss: { matchmaker.cancel() }) {
+        .pageSheet(isPresented: $showOptions) { OptionsView() }
+        .pageCover(isPresented: $showMultiplayer, onDismiss: { matchmaker.cancel() }) {
             MultiplayerView(matchmaker: matchmaker, mapID: $mapID, playerName: $playerName,
                           onCancel: { withoutSliding { showMultiplayer = false } })
         }
-        .fullScreenCover(isPresented: $showSetup) {
+        .pageCover(isPresented: $showSetup) {
             SetupView(level: $level, mapID: $mapID, playerName: $playerName,
                       onStart: { withoutSliding { showSetup = false }; onStart() },
                       onCancel: { withoutSliding { showSetup = false } })

@@ -58,10 +58,10 @@ struct GameScreen: View {
         .overlay {
             if let note = controller.handoverNote, controller.connectionProblem == nil { HandoverOverlay(text: note, onBack: exit) }
         }
-        .sheet(isPresented: $showOptions) { OptionsView() }
+        .pageSheet(isPresented: $showOptions) { OptionsView() }
         // Records and evaluation fill the screen: over the game behind them they were hard to read.
-        .fullScreenCover(isPresented: $showRecords) { HallOfFameView(tab: .statistics, lastMode: records.record.lastGame?.mode) }
-        .fullScreenCover(isPresented: $showReport) {
+        .pageCover(isPresented: $showRecords) { HallOfFameView(tab: .statistics, lastMode: records.record.lastGame?.mode) }
+        .pageCover(isPresented: $showReport) {
             if let summary = controller.summary {
                 GameReportView(summary: summary, myName: controller.hud.myName)
             }

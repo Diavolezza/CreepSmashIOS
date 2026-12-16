@@ -84,3 +84,32 @@ extension EnvironmentValues {
     /// The background music, for the options; nil unless the app sets it.
     @Entry var music: MusicPlayer? = nil
 }
+
+extension View {
+    /// The services and the chosen language for a page that opens above the others. On the Mac
+    /// ("Designed for iPad") a sheet or full-screen page does not always get the environment of the view
+    /// that opens it, and the first `@Environment(GameCenter.self)` in it stops the app (crash report of
+    /// 1.2.15 on macOS). So every page gets them again here.
+    func presentedPage() -> some View {
+        services(.live)
+            .environment(\.locale, AppLanguage.current.locale)
+    }
+
+    /// `sheet(isPresented:)` whose page gets the services again (see `presentedPage`).
+    func pageSheet<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil,
+                                  @ViewBuilder content: @escaping () -> Content) -> some View {
+        sheet(isPresented: isPresented, onDismiss: onDismiss) { content().presentedPage() }
+    }
+
+    /// `fullScreenCover(isPresented:)` whose page gets the services again (see `presentedPage`).
+    func pageCover<Content: View>(isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil,
+                                  @ViewBuilder content: @escaping () -> Content) -> some View {
+        fullScreenCover(isPresented: isPresented, onDismiss: onDismiss) { content().presentedPage() }
+    }
+
+    /// `fullScreenCover(item:)` whose page gets the services again (see `presentedPage`).
+    func pageCover<Item: Identifiable, Content: View>(item: Binding<Item?>, onDismiss: (() -> Void)? = nil,
+                                                      @ViewBuilder content: @escaping (Item) -> Content) -> some View {
+        fullScreenCover(item: item, onDismiss: onDismiss) { content($0).presentedPage() }
+    }
+}
