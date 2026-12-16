@@ -159,34 +159,30 @@ CreepSmash entstand 2008 in Java als Projekt von zehn Informatik-Studierenden an
 Keine Werbung, keine In-App-Käufe, kein Tracking. Auf Deutsch und Englisch.
 ```
 
-## What's new in version 1.2
+## What's new in version 1.2.36
 
 **What's new** (max. 4000)
 
 ```
-Your own maps: In the map workshop you draw paths, fast lanes, jumps and obstacles in six worlds. Before you share a map, you play it once against the computer.
+Players online: Under Multiplayer › Online › Random opponents you now see how many other players have the app open and how many of them are searching right now. To be counted yourself, the device needs an iCloud account.
 
-Play with friends: When you invite friends, share a code or play nearby, you can pick one of your own maps. The others get it with the round and keep it under "From friends". You can also send maps as a file, for example via AirDrop.
+Codes for a round are now shown and typed without a dash, for example 7HQX2M.
 
-Random opponents: The search now takes at most 30 seconds and shows the time left. If nobody is found, you can keep searching or play against the computer.
+If the host cancels a round instead of starting it, the others now see that the round was closed.
 
-Online games now use the same computer players as games on one device.
-
-Important: Version 1.2 only plays online with 1.2. Please ask your friends to update.
+Fixed: on the Mac the app no longer crashes when a page or sheet opens.
 ```
 
 **Neuerungen** (max. 4000)
 
 ```
-Eigene Karten: In der Kartenwerkstatt zeichnest du Bahnen, Schnellspuren, Sprünge und Hindernisse in sechs Welten. Vor dem Teilen spielst du jede Karte einmal gegen den Computer.
+Spieler online: Unter Mehrspieler › Online › Zufällige Gegner siehst du jetzt, wie viele andere die App gerade offen haben und wie viele davon suchen. Damit du selbst mitzählst, braucht dein Gerät ein iCloud-Konto.
 
-Mit Freunden spielen: Bei Einladung, Code oder in der Nähe wählst du eine eigene Karte. Die anderen bekommen sie mit der Runde und behalten sie unter „Von Freunden“. Karten lassen sich auch als Datei verschicken, etwa per AirDrop.
+Codes für eine Runde stehen jetzt ohne Bindestrich da und werden auch so getippt, zum Beispiel 7HQX2M.
 
-Zufällige Gegner: Die Suche dauert jetzt höchstens 30 Sekunden und zeigt die Restzeit. Findet sie niemanden, kannst du weitersuchen oder gegen den Computer spielen.
+Bricht der Ersteller eine Runde ab, statt sie zu starten, sehen die anderen jetzt, dass die Runde geschlossen wurde.
 
-Online spielen jetzt dieselben Computer wie auf dem Gerät.
-
-Wichtig: Version 1.2 spielt online nur mit 1.2 zusammen. Bitte sagt euren Mitspielern, dass sie aktualisieren sollen.
+Behoben: Auf dem Mac stürzt die App nicht mehr ab, wenn sich eine Seite oder ein Fenster öffnet.
 ```
 
 ## Notes for App Review
@@ -206,11 +202,11 @@ No account, login or sample files are needed. After launching:
 - "Vs computer": choose a map, 1 to 3 computer opponents and the difficulty, then "Start game".
 - Trophy button (top left): records with best times, statistics and achievements; "Evaluate the last game" shows the evaluation.
 - "?" button: how to play; "i" button: credits; gear: options (sound, music, and the name when not signed in to Game Center); flag: language (English or German).
-- "Multiplayer" > "Online" (new in 1.1; needs Game Center and a second device signed in with another Game Center account): "Invite friends" opens Apple's invitation screen, then the inviter chooses the map and taps "Start" in the waiting room; "Random opponents" searches for 30 seconds; with at least one other person found the round starts and computers take the free seats, with nobody found the player can search again or play against the computer; "Share a code" (iOS 26) creates a Game Center party code that the others enter under "Share a code".
+- "Multiplayer" > "Online" (needs Game Center and a second device with another Game Center account): "Invite friends" opens Apple's invitation screen, then the inviter chooses the map and taps "Start" in the waiting room; "Random opponents" searches for 30 seconds; with at least one other person found the round starts and computers take the free seats, with nobody found the player can search again or play against the computer; "Share a code" (iOS 26) creates a Game Center party code that the others enter under "Share a code".
 - "Multiplayer" > "Nearby": games for 2 to 4 people on the local network (needs a second device with the app): one device taps "Open a round" > "Open", the other selects the round in the list > "Join", then the first taps "Start". "Quick game for two" pairs two devices that both tap it. The app asks for permission to use the local network the first time.
 
 4. External services
-Only Apple's Game Center, for leaderboards, achievements and online games (invitations, matchmaking, party codes and the messages between the devices during an online game); it is optional and everything except online games works without signing in. When the connection to the last opponent of an online game is lost, the app loads Apple's page https://www.apple.com/library/test/success.html once to find out whether its own device is still online. No server of its own, no other authentication, no payments, no analytics, no ads, no AI service. Games nearby connect the devices directly on the local network (Bonjour and peer-to-peer Wi-Fi through Apple's Network framework). Records, settings and a saved game stay on the device.
+Apple's Game Center, for leaderboards, achievements and online games (invitations, matchmaking, party codes and the messages between the devices during an online game); it is optional and everything except online games works without signing in. Also Apple's CloudKit (public database): while the app is open it keeps one anonymous entry (random ID per start, time, protocol version, searching or not) to show how many players are online; it is deleted on leaving. Writing needs iCloud. When the connection to the last online opponent is lost, the app loads https://www.apple.com/library/test/success.html once to check its own connection. No server of its own, no other authentication, no payments, no analytics, no ads, no AI service. Games nearby connect the devices directly (Bonjour, peer-to-peer Wi-Fi). Records, settings and a saved game stay on the device.
 
 5. Regional differences
 None. The app works the same in all regions. The interface is in English or German, following the device language, and can be switched in the app.
