@@ -34,7 +34,8 @@ Step 4 (deploy to production) is always done in the console.
 
 ## Privacy
 
-The records leave the device: the privacy policy (`docs/appstore/web/privacy.html`) and the App Privacy
-answers in App Store Connect have to mention them before a release with this switch on.
+The records leave the device. The privacy policy (`docs/appstore/web/privacy.html`) has a section on them,
+the privacy manifest declares product interaction (not linked, app functionality), and App Store Connect
+App Privacy says the same (published 16 Dec 2026). The schema is deployed to production (16 Dec 2026).
 
 Screenshots in the Simulator: `-onlineCount N` shows N others online (with `-onlinePreview`).
