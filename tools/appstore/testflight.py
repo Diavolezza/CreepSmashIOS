@@ -22,16 +22,15 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "New in this build: under Multiplayer > Online > Random opponents, both lines now count only players "
-             "you can play with. Your own device no longer counts as another player after an update. Fixed: at the "
-             "start, the app sometimes did not count itself. To test, please open the app on two devices and check "
-             "that each one shows \"1 other player online\". The count needs an iCloud account on the device. "
+    "en-US": "New in this build: when the host of a round cancels instead of starting, the other players now see "
+             "\"The round has been closed\" instead of \"Connection lost\". The online count reacts faster: a "
+             "player who closes the app drops out after at most 90 seconds. To test, please open a round on one "
+             "device, join it from a second and cancel it on the first. "
              f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
-    "de-DE": "Neu in diesem Build: Unter Mehrspieler › Online › Zufällige Gegner zählen beide Zeilen jetzt nur "
-             "Spieler, mit denen du auch spielen kannst. Dein eigenes Gerät zählt nach einem Update nicht mehr als anderer Spieler. "
-             "Behoben: Beim Start hat sich die App manchmal nicht selbst eingetragen. Zum Testen bitte die App auf "
-             "zwei Geräten öffnen und prüfen, dass jedes \u201e1 anderer online\u201c zeigt. Für die Zählung braucht "
-             "das Gerät ein iCloud-Konto. "
+    "de-DE": "Neu in diesem Build: Bricht der Ersteller einer Runde ab, statt sie zu starten, sehen die anderen jetzt "
+             "\u201eDie Runde wurde geschlossen\u201c statt \u201eVerbindung abgebrochen\u201c. Die Online-Anzeige "
+             "reagiert schneller: Wer die App schließt, fällt nach höchstens 90 Sekunden heraus. Zum Testen bitte auf "
+             "einem Gerät eine Runde öffnen, mit einem zweiten beitreten und auf dem ersten abbrechen. "
              f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
