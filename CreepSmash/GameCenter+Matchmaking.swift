@@ -83,10 +83,14 @@ extension GameCenter {
             do {
                 let definition = try await Self.onlineActivity()
                 // An own short code (3+3); Game Center's own, longer one if it does not take it.
-                let own = Self.makePartyCode()
-                let activity = Self.isValidPartyCode(own)
-                    ? try GKGameActivity.start(definition: definition, partyCode: own)
-                    : try GKGameActivity.start(definition: definition)
+                let activity = try Self.startWithOwnCode(
+                    Self.makePartyCode(),
+                    own: { code in
+                        let activity = try GKGameActivity.start(definition: definition, partyCode: code)
+                        guard activity.partyCode != nil else { activity.end(); throw CocoaError(.featureUnsupported) }
+                        return activity
+                    },
+                    apple: { try GKGameActivity.start(definition: definition) })
                 guard let code = activity.partyCode else { throw CocoaError(.featureUnsupported) }
                 NetLog.log("gc party code created")
                 self.findMatch(of: activity, kind: .party(code: code, mapID: mapID))
@@ -199,6 +203,22 @@ extension GameCenter {
             if letters.count >= 10 { return letters }
         }
         return Array("23456789CFGHJMPQRVWX")
+    }
+
+    /// Starts with the own code; if Game Center refuses it (not valid, or an error), with Game Center's own
+    /// code, without a message to the player.
+    static func startWithOwnCode<Activity>(_ code: String, own: (String) throws -> Activity,
+                                           apple: () throws -> Activity) throws -> Activity {
+        guard isValidPartyCode(code) else {
+            NetLog.log("gc own code rejected: not valid, using Apple code")
+            return try apple()
+        }
+        do {
+            return try own(code)
+        } catch {
+            NetLog.log("gc own code rejected: \(error), using Apple code")
+            return try apple()
+        }
     }
 
     /// The code to look for: as typed, with the dash added in the middle when it was left out ("K7QX2M").

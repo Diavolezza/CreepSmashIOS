@@ -47,4 +47,16 @@ final class CodeTests: XCTestCase {
         }
         XCTAssertTrue(GameCenter.isValidPartyCode(GameCenter.partyCode(fromInput: "7hqx2m")))
     }
+
+    func testARefusedOwnCodeFallsBackToGameCentersCode() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("party codes need iOS 26") }
+        let own = GameCenter.makePartyCode()
+        XCTAssertEqual(try GameCenter.startWithOwnCode(own, own: { $0 }, apple: { "2345-CFGH" }), own)
+        XCTAssertEqual(try GameCenter.startWithOwnCode(own, own: { _ in throw CocoaError(.featureUnsupported) },
+                                                       apple: { "2345-CFGH" }), "2345-CFGH")
+        XCTAssertEqual(try GameCenter.startWithOwnCode("AB-CD", own: { $0 }, apple: { "2345-CFGH" }), "2345-CFGH",
+                       "not a valid code")
+        XCTAssertThrowsError(try GameCenter.startWithOwnCode(own, own: { _ in throw CocoaError(.featureUnsupported) },
+                                                             apple: { throw CocoaError(.featureUnsupported) }))
+    }
 }
