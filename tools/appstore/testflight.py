@@ -22,15 +22,13 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "New in this build: when the host of a round cancels instead of starting, the other players now see "
-             "\"The round has been closed\" instead of \"Connection lost\". The online count reacts faster: a "
-             "player who closes the app drops out after at most 90 seconds. To test, please open a round on one "
-             "device, join it from a second and cancel it on the first. "
+    "en-US": "New in this build: the code for an online round is shown and typed without a dash, for example 7HQX2M. "
+             "A pasted code with a dash works too. To test, please create a code on one device and join with it on a "
+             "second. "
              f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
-    "de-DE": "Neu in diesem Build: Bricht der Ersteller einer Runde ab, statt sie zu starten, sehen die anderen jetzt "
-             "\u201eDie Runde wurde geschlossen\u201c statt \u201eVerbindung abgebrochen\u201c. Die Online-Anzeige "
-             "reagiert schneller: Wer die App schließt, fällt nach höchstens 90 Sekunden heraus. Zum Testen bitte auf "
-             "einem Gerät eine Runde öffnen, mit einem zweiten beitreten und auf dem ersten abbrechen. "
+    "de-DE": "Neu in diesem Build: Der Code für eine Online-Runde steht ohne Bindestrich da und wird auch so getippt, "
+             "zum Beispiel 7HQX2M. Ein eingefügter Code mit Bindestrich geht auch. Zum Testen bitte auf einem Gerät "
+             "einen Code erzeugen und mit einem zweiten damit beitreten. "
              f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
