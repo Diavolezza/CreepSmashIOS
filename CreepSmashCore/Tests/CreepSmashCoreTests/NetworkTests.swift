@@ -987,7 +987,9 @@ final class NetworkTests: XCTestCase {
         var next: [Int: NetworkMatch] = [:]
         for (i, d) in devices.enumerated() { d.onRematch = { next[i] = $0 } }
         devices.forEach { $0.requestRematch() }
-        settle(net)
+        // The transports hold the matches only weakly: in a release build the matches would otherwise be
+        // freed after their last use above, and the guest would never get the rematch.
+        withExtendedLifetime(devices) { settle(net) }
         XCTAssertEqual(next.count, 2)
         XCTAssertEqual(next[1]?.setup.mapText, map.canonicalText)
         XCTAssertEqual(next[1]?.game.map.id, map.id)
