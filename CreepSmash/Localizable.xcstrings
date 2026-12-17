@@ -227,32 +227,22 @@
         }
       }
     },
+    "%lld online" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld online"
+          }
+        }
+      }
+    },
     "%lld opponents" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Gegner"
-          }
-        }
-      }
-    },
-    "%lld others online" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld andere online"
-          }
-        }
-      }
-    },
-    "%lld players are searching right now" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Spieler suchen"
           }
         }
       }
@@ -273,6 +263,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch %lld s"
+          }
+        }
+      }
+    },
+    "%lld searching" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld suchen"
           }
         }
       }
@@ -298,12 +298,12 @@
         }
       }
     },
-    "%lld+ others online" : {
+    "%lld+ online" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld+ andere online"
+            "value" : "%lld+ online"
           }
         }
       }
@@ -328,16 +328,6 @@
         }
       }
     },
-    "1 other player online" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 anderer online"
-          }
-        }
-      }
-    },
     "1 player found" : {
       "localizations" : {
         "de" : {
@@ -348,12 +338,12 @@
         }
       }
     },
-    "1 player is searching right now" : {
+    "1 searching" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 Spieler sucht"
+            "value" : "Einer sucht"
           }
         }
       }
@@ -2649,16 +2639,6 @@
         }
       }
     },
-    "Nobody else is online" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Außer dir ist niemand online"
-          }
-        }
-      }
-    },
     "Nobody found" : {
       "localizations" : {
         "de" : {
@@ -2669,7 +2649,7 @@
         }
       }
     },
-    "Nobody is searching right now" : {
+    "Nobody searching" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2815,6 +2795,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Online-Runden laufen über Game Center. Melde dich in der App „Einstellungen“ bei Game Center an; dann erscheinen hier die drei Wege, online zu spielen."
+          }
+        }
+      }
+    },
+    "Only you online" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur du online"
           }
         }
       }

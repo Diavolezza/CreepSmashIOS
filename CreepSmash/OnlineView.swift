@@ -137,19 +137,18 @@ struct SearchActivityLine: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// One short line each (they must fit next to the button on an iPhone SE). "Online" counts the player too.
     private func onlineText(_ others: OnlinePresence.Others) -> String {
-        switch others.online {
-        case 0: L("Nobody else is online")
-        case 1: L("1 other player online")
-        default: others.capped ? L("\(others.online)+ others online") : L("\(others.online) others online")
-        }
+        let all = others.online + 1
+        if others.online == 0 { return L("Only you online") }
+        return others.capped ? L("\(all)+ online") : L("\(all) online")
     }
 
     private func searchText(_ count: Int) -> String {
         switch count {
-        case 0: L("Nobody is searching right now")
-        case 1: L("1 player is searching right now")
-        default: L("\(count) players are searching right now")
+        case 0: L("Nobody searching")
+        case 1: L("1 searching")
+        default: L("\(count) searching")
         }
     }
 }
