@@ -17,6 +17,7 @@ final class StreamTransport: Transport {
         connection.stateUpdateHandler = { [weak self] state in
             switch state {
             case .ready:
+                self?.logPath()
                 self?.onReady?()
                 self?.onReady = nil
             case .failed, .cancelled:
@@ -46,6 +47,9 @@ final class StreamTransport: Transport {
         onReceive = nil
         onClose = nil
         onReady = nil
+        // An attempt given up before it got through ends at once: otherwise it could still get through a moment
+        // later, and the other side would take it for a player who leaves right away.
+        guard self.connection.state == .ready else { return self.connection.cancel() }
         // Messages still queued (the goodbye when leaving) go out first; then the connection ends. A hard
         // cancel would drop them, and the other side would see a lost connection instead of a goodbye.
         let connection = connection
@@ -90,7 +94,16 @@ final class StreamTransport: Transport {
         callback?()
     }
 
-    static var parameters: NWParameters {
+    /// Which way the connection runs, for the network log: "awdl…" is directly from device to device.
+    private func logPath() {
+        let interface = connection.currentPath?.availableInterfaces.first?.name ?? "?"
+        NetLog.log("net: nearby connection over \(interface)\(interface.hasPrefix("awdl") ? " (direct)" : "")")
+    }
+
+    /// Parameters of listeners, searches and connections.
+    /// - Parameter direct: also directly between nearby devices, without a shared Wi-Fi network. Then the system
+    ///   chooses the way – possibly the direct one although both devices are in the same network.
+    static func parameters(direct: Bool = true) -> NWParameters {
         let tcp = NWProtocolTCP.Options()
         tcp.noDelay = true
         tcp.enableKeepalive = true
@@ -98,8 +111,7 @@ final class StreamTransport: Transport {
         tcp.keepaliveInterval = 2
         tcp.keepaliveCount = 3
         let parameters = NWParameters(tls: nil, tcp: tcp)
-        // Also directly between nearby devices, without a shared Wi-Fi network.
-        parameters.includePeerToPeer = true
+        parameters.includePeerToPeer = direct
         return parameters
     }
 }
@@ -196,7 +208,7 @@ final class NearbyFinder {
 
     /// Lists the open rounds nearby (`onGames`); never connects.
     func listGames() {
-        let browser = NWBrowser(for: .bonjourWithTXTRecord(type: Self.serviceType, domain: nil), using: StreamTransport.parameters)
+        let browser = NWBrowser(for: .bonjourWithTXTRecord(type: Self.serviceType, domain: nil), using: StreamTransport.parameters())
         browser.browseResultsChangedHandler = { [weak self] results, _ in self?.report(results) }
         browser.stateUpdateHandler = { [weak self] state in
             if case let .waiting(error) = state { self?.checkPermission(error) }
@@ -258,7 +270,7 @@ final class NearbyFinder {
     private func advertise(name: String, txt: [String: String] = [:]) {
         serviceName = name
         do {
-            let listener = try NWListener(using: StreamTransport.parameters)
+            let listener = try NWListener(using: StreamTransport.parameters())
             listener.service = NWListener.Service(name: name, type: Self.serviceType, txtRecord: Self.txt(txt))
             listener.newConnectionHandler = { [weak self] connection in
                 guard let self, !self.finished else { return connection.cancel() }
@@ -288,7 +300,7 @@ final class NearbyFinder {
 
     private func browse(accept: @escaping (String) -> Bool) {
         self.accept = accept
-        let browser = NWBrowser(for: .bonjour(type: Self.serviceType, domain: nil), using: StreamTransport.parameters)
+        let browser = NWBrowser(for: .bonjour(type: Self.serviceType, domain: nil), using: StreamTransport.parameters())
         browser.browseResultsChangedHandler = { [weak self] _, _ in self?.connectToResults() }
         browser.stateUpdateHandler = { [weak self] state in
             guard let self else { return }
@@ -325,7 +337,7 @@ final class NearbyFinder {
             guard accept(name) else { continue }
             found += 1
             guard attempts[name] == nil else { continue }
-            attempt(NWConnection(to: result.endpoint, using: StreamTransport.parameters), name: name, role: .guest)
+            connectAsGuest(to: result.endpoint, name: name)
         }
         if versions != otherVersions {
             otherVersions = versions
@@ -334,12 +346,37 @@ final class NearbyFinder {
         reportStatus()
     }
 
-    private func attempt(_ connection: NWConnection, name: String, role: Role) {
+    /// How long a connection through the shared network may take before the direct way is allowed too.
+    private static let networkTime: TimeInterval = 2
+    /// The same during a handover, where a candidate has only a few seconds in all.
+    private static let networkTimeInHandover: TimeInterval = 1
+
+    /// First only through the shared network (the router): on the direct way a device in a Wi-Fi network has to
+    /// switch between two channels, which can delay the messages. Without a shared network, or if the devices
+    /// cannot reach each other in it, the direct way is allowed after a moment.
+    private func connectAsGuest(to endpoint: NWEndpoint, name: String) {
+        // The endpoint found may be tied to the direct interface: look the service up on all of them.
+        var anywhere = endpoint
+        if case let .service(service, type, domain, _) = endpoint {
+            anywhere = .service(name: service, type: type, domain: domain, interface: nil)
+        }
+        let time = wanted.kind == "M" ? Self.networkTimeInHandover : Self.networkTime
+        attempt(NWConnection(to: anywhere, using: StreamTransport.parameters(direct: false)), name: name, role: .guest,
+                timeout: time) { [weak self] in
+            self?.attempt(NWConnection(to: endpoint, using: StreamTransport.parameters()), name: name, role: .guest)
+        }
+    }
+
+    /// One connection attempt, given up after `timeout` seconds. `otherwise`: what to do when it does not get
+    /// through (nil: the name is free for the next try).
+    private func attempt(_ connection: NWConnection, name: String, role: Role, timeout: TimeInterval = 8,
+                         otherwise: (() -> Void)? = nil) {
         let transport = StreamTransport(connection: connection)
         attempts[name] = transport
         transport.onClose = { [weak self, weak transport] in
             guard let self, let transport, self.attempts[name] === transport else { return }
             self.attempts[name] = nil
+            if !self.finished { otherwise?() }
             self.reportStatus()
         }
         transport.onReady = { [weak self, weak transport] in
@@ -352,10 +389,11 @@ final class NearbyFinder {
             self.reportStatus()
         }
         // An attempt that does not get through within a few seconds is given up and repeated.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self, weak transport] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self, weak transport] in
             guard let self, let transport, !self.finished, self.attempts[name] === transport else { return }
             self.attempts[name] = nil
             transport.close()
+            otherwise?()
             self.reportStatus()
         }
         reportStatus()
