@@ -38,9 +38,9 @@ from the repository Diavolezza/Diavolezza.github.io (folder `creepsmash/`, next 
 - Reason: the online count. While the app is open, it keeps one entry with a random ID in the public CloudKit
   database, see `docs/appstore/cloudkit-presence.md`.
 - Not collected: anything else. The app has no accounts, no analytics and no ads. Records and the saved game
-  stay on the device. In a multiplayer game the player name and the game inputs go to the other devices –
-  nearby directly over the local network, online through Game Center – and are not stored by anyone. Game
-  Center is Apple's service; data Apple processes there is not declared by the developer.
+  stay on the device. In a multiplayer game the player name and the game inputs go to the other devices
+  (nearby directly over the local network, online through Game Center). Nobody stores them. Game Center is
+  Apple's service. The developer does not declare data Apple processes there.
 - Privacy manifest: `CreepSmash/PrivacyInfo.xcprivacy` (no tracking; product interaction as above; UserDefaults
   with reason CA92.1).
 - Export compliance: `ITSAppUsesNonExemptEncryption = NO` in `Config/Info.plist` (no own encryption).
