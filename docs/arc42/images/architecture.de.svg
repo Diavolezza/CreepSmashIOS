@@ -1537,8 +1537,8 @@ opened. The complete license is preserved in
         </g>
 
         <!-- Components -->
-        <g id="node-spieler" data-node-id="spieler" data-node-label="Spieler" tabindex="0" role="button" aria-label="Focus Spieler, iPhone, iPad oder Mac, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="iPhone, iPad oder Mac" data-node-context="Architecture component" data-node-card="">
-          <title>Spieler · iPhone, iPad oder Mac · Architecture component</title>
+        <g id="node-spieler" data-node-id="spieler" data-node-label="Spieler" tabindex="0" role="button" aria-label="Spieler fokussieren, iPhone, iPad oder Mac, Architekturkomponente" aria-pressed="false" data-node-kind="external" data-node-sublabel="iPhone, iPad oder Mac" data-node-context="Architekturkomponente" data-node-card="">
+          <title>Spieler · iPhone, iPad oder Mac · Architekturkomponente</title>
           <rect x="932" y="69" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="932" y="69" width="170" height="72" rx="8" class="c-external" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="person" class="semantic-sigil s-external" transform="translate(944 97) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1548,7 +1548,7 @@ opened. The complete license is preserved in
           <text x="970" y="121" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="970" dy="-8">iPhone, </tspan><tspan x="970" dy="16">iPad oder Mac</tspan></text>
         </g>
 
-        <g id="node-ui" data-node-id="ui" data-node-label="Oberfläche" tabindex="0" role="button" aria-label="Focus Oberfläche, SwiftUI: Menü, Spielfeld, Panel, App CreepSmash" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="SwiftUI: Menü, Spielfeld, Panel" data-node-context="App CreepSmash" data-node-card="">
+        <g id="node-ui" data-node-id="ui" data-node-label="Oberfläche" tabindex="0" role="button" aria-label="Oberfläche fokussieren, SwiftUI: Menü, Spielfeld, Panel, App CreepSmash" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="SwiftUI: Menü, Spielfeld, Panel" data-node-context="App CreepSmash" data-node-card="">
           <title>Oberfläche · SwiftUI: Menü, Spielfeld, Panel · App CreepSmash</title>
           <rect x="932" y="255" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="932" y="255" width="170" height="72" rx="8" class="c-frontend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
@@ -1562,7 +1562,7 @@ opened. The complete license is preserved in
           <text x="970" y="307" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="970" dy="-8">SwiftUI: Menü, </tspan><tspan x="970" dy="16">Spielfeld, Panel</tspan></text>
         </g>
 
-        <g id="node-werkstatt" data-node-id="werkstatt" data-node-label="Werkstatt" tabindex="0" role="button" aria-label="Focus Werkstatt, Eigene Karten bauen und teilen, App CreepSmash" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Eigene Karten bauen und teilen" data-node-context="App CreepSmash" data-node-card="">
+        <g id="node-werkstatt" data-node-id="werkstatt" data-node-label="Werkstatt" tabindex="0" role="button" aria-label="Werkstatt fokussieren, Eigene Karten bauen und teilen, App CreepSmash" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Eigene Karten bauen und teilen" data-node-context="App CreepSmash" data-node-card="">
           <title>Werkstatt · Eigene Karten bauen und teilen · App CreepSmash</title>
           <rect x="70" y="405" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="70" y="405" width="170" height="72" rx="8" class="c-frontend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
@@ -1576,7 +1576,7 @@ opened. The complete license is preserved in
           <text x="108" y="457" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="108" dy="-8">Eigene Karten </tspan><tspan x="108" dy="16">bauen und teilen</tspan></text>
         </g>
 
-        <g id="node-ctrl" data-node-id="ctrl" data-node-label="GameController" tabindex="0" role="button" aria-label="Focus GameController, Spielsteuerung im Bildtakt, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Spielsteuerung im Bildtakt" data-node-context="App CreepSmash" data-node-card="">
+        <g id="node-ctrl" data-node-id="ctrl" data-node-label="GameController" tabindex="0" role="button" aria-label="GameController fokussieren, Spielsteuerung im Bildtakt, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Spielsteuerung im Bildtakt" data-node-context="App CreepSmash" data-node-card="">
           <title>GameController · Spielsteuerung im Bildtakt · App CreepSmash</title>
           <rect x="932" y="563" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="932" y="563" width="170" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
@@ -1587,7 +1587,7 @@ opened. The complete license is preserved in
           <text x="970" y="615" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="970" dy="-8">Spielsteuerung </tspan><tspan x="970" dy="16">im Bildtakt</tspan></text>
         </g>
 
-        <g id="node-mm" data-node-id="mm" data-node-label="Matchmaker" tabindex="0" role="button" aria-label="Focus Matchmaker, Spielersuche und Warteraum, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Spielersuche und Warteraum" data-node-context="App CreepSmash" data-node-card="">
+        <g id="node-mm" data-node-id="mm" data-node-label="Matchmaker" tabindex="0" role="button" aria-label="Matchmaker fokussieren, Spielersuche und Warteraum, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Spielersuche und Warteraum" data-node-context="App CreepSmash" data-node-card="">
           <title>Matchmaker · Spielersuche und Warteraum · App CreepSmash</title>
           <rect x="1210" y="405" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="1210" y="405" width="170" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
@@ -1598,7 +1598,7 @@ opened. The complete license is preserved in
           <text x="1248" y="457" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="1248" dy="-8">Spielersuche </tspan><tspan x="1248" dy="16">und Warteraum</tspan></text>
         </g>
 
-        <g id="node-netz" data-node-id="netz" data-node-label="Verbindungen" tabindex="0" role="button" aria-label="Focus Verbindungen, TCP oder GameKit, App CreepSmash" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="TCP oder GameKit" data-node-context="App CreepSmash" data-node-card="">
+        <g id="node-netz" data-node-id="netz" data-node-label="Verbindungen" tabindex="0" role="button" aria-label="Verbindungen fokussieren, TCP oder GameKit, App CreepSmash" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="TCP oder GameKit" data-node-context="App CreepSmash" data-node-card="">
           <title>Verbindungen · TCP oder GameKit · App CreepSmash</title>
           <rect x="1210" y="566" width="170" height="66" rx="8" class="c-mask"/>
           <rect x="1210" y="566" width="170" height="66" rx="8" class="c-messagebus" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
@@ -1612,7 +1612,7 @@ opened. The complete license is preserved in
           <text x="1248" y="615" class="t-muted" font-size="11" text-anchor="start" data-card-width="126">TCP oder GameKit</text>
         </g>
 
-        <g id="node-score" data-node-id="score" data-node-label="Scorekeeper" tabindex="0" role="button" aria-label="Focus Scorekeeper, Statistik, Rekorde, Spielstand, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Statistik, Rekorde, Spielstand" data-node-context="App CreepSmash" data-node-card="">
+        <g id="node-score" data-node-id="score" data-node-label="Scorekeeper" tabindex="0" role="button" aria-label="Scorekeeper fokussieren, Statistik, Rekorde, Spielstand, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Statistik, Rekorde, Spielstand" data-node-context="App CreepSmash" data-node-card="">
           <title>Scorekeeper · Statistik, Rekorde, Spielstand · App CreepSmash</title>
           <rect x="376" y="555" width="170" height="88" rx="8" class="c-mask"/>
           <rect x="376" y="555" width="170" height="88" rx="8" class="c-backend" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
@@ -1623,7 +1623,7 @@ opened. The complete license is preserved in
           <text x="414" y="615" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="414" dy="-16">Statistik, </tspan><tspan x="414" dy="16">Rekorde, </tspan><tspan x="414" dy="16">Spielstand</tspan></text>
         </g>
 
-        <g id="node-praesenz" data-node-id="praesenz" data-node-label="OnlinePresence" tabindex="0" role="button" aria-label="Focus OnlinePresence, Zählt Spieler, die online sind, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Zählt Spieler, die online sind" data-node-context="App CreepSmash" data-node-card="">
+        <g id="node-praesenz" data-node-id="praesenz" data-node-label="OnlinePresence" tabindex="0" role="button" aria-label="OnlinePresence fokussieren, Zählt Spieler, die online sind, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Zählt Spieler, die online sind" data-node-context="App CreepSmash" data-node-card="">
           <title>OnlinePresence · Zählt Spieler, die online sind · App CreepSmash</title>
           <rect x="1210" y="255" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="1210" y="255" width="170" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
@@ -1634,7 +1634,7 @@ opened. The complete license is preserved in
           <text x="1248" y="307" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="1248" dy="-8">Zählt Spieler, </tspan><tspan x="1248" dy="16">die online sind</tspan></text>
         </g>
 
-        <g id="node-speicher" data-node-id="speicher" data-node-label="Gerätespeicher" tabindex="0" role="button" aria-label="Focus Gerätespeicher, UserDefaults und Dateien, App CreepSmash" aria-pressed="false" data-node-kind="database" data-node-sublabel="UserDefaults und Dateien" data-node-context="App CreepSmash" data-node-card="">
+        <g id="node-speicher" data-node-id="speicher" data-node-label="Gerätespeicher" tabindex="0" role="button" aria-label="Gerätespeicher fokussieren, UserDefaults und Dateien, App CreepSmash" aria-pressed="false" data-node-kind="database" data-node-sublabel="UserDefaults und Dateien" data-node-context="App CreepSmash" data-node-card="">
           <title>Gerätespeicher · UserDefaults und Dateien · App CreepSmash</title>
           <rect x="376" y="405" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="376" y="405" width="170" height="72" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-13;" stroke-width="1.5"/>
@@ -1646,7 +1646,7 @@ opened. The complete license is preserved in
           <text x="414" y="457" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="414" dy="-8">UserDefaults </tspan><tspan x="414" dy="16">und Dateien</tspan></text>
         </g>
 
-        <g id="node-lokal" data-node-id="lokal" data-node-label="LocalMatch" tabindex="0" role="button" aria-label="Focus LocalMatch, Spiel gegen den Computer, CreepSmashCore: Regeln und Simulation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Spiel gegen den Computer" data-node-context="CreepSmashCore: Regeln und Simulation" data-node-card="">
+        <g id="node-lokal" data-node-id="lokal" data-node-label="LocalMatch" tabindex="0" role="button" aria-label="LocalMatch fokussieren, Spiel gegen den Computer, CreepSmashCore: Regeln und Simulation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Spiel gegen den Computer" data-node-context="CreepSmashCore: Regeln und Simulation" data-node-card="">
           <title>LocalMatch · Spiel gegen den Computer · CreepSmashCore: Regeln und Simulation</title>
           <rect x="626" y="761" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="626" y="761" width="170" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-9;" stroke-width="1.5"/>
@@ -1657,7 +1657,7 @@ opened. The complete license is preserved in
           <text x="664" y="813" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="664" dy="-8">Spiel gegen </tspan><tspan x="664" dy="16">den Computer</tspan></text>
         </g>
 
-        <g id="node-online" data-node-id="online" data-node-label="NetworkMatch" tabindex="0" role="button" aria-label="Focus NetworkMatch, Lockstep, 2 bis 4 Spieler, CreepSmashCore: Regeln und Simulation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Lockstep, 2 bis 4 Spieler" data-node-context="CreepSmashCore: Regeln und Simulation" data-node-card="">
+        <g id="node-online" data-node-id="online" data-node-label="NetworkMatch" tabindex="0" role="button" aria-label="NetworkMatch fokussieren, Lockstep, 2 bis 4 Spieler, CreepSmashCore: Regeln und Simulation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Lockstep, 2 bis 4 Spieler" data-node-context="CreepSmashCore: Regeln und Simulation" data-node-card="">
           <title>NetworkMatch · Lockstep, 2 bis 4 Spieler · CreepSmashCore: Regeln und Simulation</title>
           <rect x="932" y="761" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="932" y="761" width="170" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
@@ -1668,7 +1668,7 @@ opened. The complete license is preserved in
           <text x="970" y="813" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="970" dy="-8">Lockstep, </tspan><tspan x="970" dy="16">2 bis 4 Spieler</tspan></text>
         </g>
 
-        <g id="node-bot" data-node-id="bot" data-node-label="Bot" tabindex="0" role="button" aria-label="Focus Bot, Computergegner, CreepSmashCore: Regeln und Simulation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Computergegner" data-node-context="CreepSmashCore: Regeln und Simulation" data-node-card="">
+        <g id="node-bot" data-node-id="bot" data-node-label="Bot" tabindex="0" role="button" aria-label="Bot fokussieren, Computergegner, CreepSmashCore: Regeln und Simulation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Computergegner" data-node-context="CreepSmashCore: Regeln und Simulation" data-node-card="">
           <title>Bot · Computergegner · CreepSmashCore: Regeln und Simulation</title>
           <rect x="626" y="914" width="170" height="66" rx="8" class="c-mask"/>
           <rect x="626" y="914" width="170" height="66" rx="8" class="c-backend" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-12;" stroke-width="1.5"/>
@@ -1679,7 +1679,7 @@ opened. The complete license is preserved in
           <text x="664" y="963" class="t-muted" font-size="11" text-anchor="start" data-card-width="126">Computergegner</text>
         </g>
 
-        <g id="node-game" data-node-id="game" data-node-label="Game" tabindex="0" role="button" aria-label="Focus Game, Simulation aller Spielfelder, CreepSmashCore: Regeln und Simulation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Simulation aller Spielfelder" data-node-context="CreepSmashCore: Regeln und Simulation" data-node-card="">
+        <g id="node-game" data-node-id="game" data-node-label="Game" tabindex="0" role="button" aria-label="Game fokussieren, Simulation aller Spielfelder, CreepSmashCore: Regeln und Simulation" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Simulation aller Spielfelder" data-node-context="CreepSmashCore: Regeln und Simulation" data-node-card="">
           <title>Game · Simulation aller Spielfelder · CreepSmashCore: Regeln und Simulation</title>
           <rect x="932" y="911" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="932" y="911" width="170" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 9; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
@@ -1690,8 +1690,8 @@ opened. The complete license is preserved in
           <text x="970" y="963" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="970" dy="-8">Simulation aller </tspan><tspan x="970" dy="16">Spielfelder</tspan></text>
         </g>
 
-        <g id="node-bilder" data-node-id="bilder" data-node-label="MapRenderer" tabindex="0" role="button" aria-label="Focus MapRenderer, Zeichnet Kartenbilder, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Zeichnet Kartenbilder" data-node-context="Architecture component" data-node-card="">
-          <title>MapRenderer · Zeichnet Kartenbilder · Architecture component</title>
+        <g id="node-bilder" data-node-id="bilder" data-node-label="MapRenderer" tabindex="0" role="button" aria-label="MapRenderer fokussieren, Zeichnet Kartenbilder, Architekturkomponente" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Zeichnet Kartenbilder" data-node-context="Architekturkomponente" data-node-card="">
+          <title>MapRenderer · Zeichnet Kartenbilder · Architekturkomponente</title>
           <rect x="376" y="1247" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="376" y="1247" width="170" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-15;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(388 1275) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1701,8 +1701,8 @@ opened. The complete license is preserved in
           <text x="414" y="1299" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="414" dy="-8">Zeichnet </tspan><tspan x="414" dy="16">Kartenbilder</tspan></text>
         </g>
 
-        <g id="node-vorschau" data-node-id="vorschau" data-node-label="Quick Look" tabindex="0" role="button" aria-label="Focus Quick Look, Vorschau und Symbol, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Vorschau und Symbol" data-node-context="Architecture component" data-node-card="">
-          <title>Quick Look · Vorschau und Symbol · Architecture component</title>
+        <g id="node-vorschau" data-node-id="vorschau" data-node-label="Quick Look" tabindex="0" role="button" aria-label="Quick Look fokussieren, Vorschau und Symbol, Architekturkomponente" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="Vorschau und Symbol" data-node-context="Architekturkomponente" data-node-card="">
+          <title>Quick Look · Vorschau und Symbol · Architekturkomponente</title>
           <rect x="70" y="1247" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="70" y="1247" width="170" height="72" rx="8" class="c-frontend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-18;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(82 1275) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1715,8 +1715,8 @@ opened. The complete license is preserved in
           <text x="108" y="1299" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="108" dy="-8">Vorschau </tspan><tspan x="108" dy="16">und Symbol</tspan></text>
         </g>
 
-        <g id="node-gc" data-node-id="gc" data-node-label="Game Center" tabindex="0" role="button" aria-label="Focus Game Center, Spielersuche, Bestenlisten, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Spielersuche, Bestenlisten" data-node-context="Architecture component" data-node-card="">
-          <title>Game Center · Spielersuche, Bestenlisten · Architecture component</title>
+        <g id="node-gc" data-node-id="gc" data-node-label="Game Center" tabindex="0" role="button" aria-label="Game Center fokussieren, Spielersuche, Bestenlisten, Architekturkomponente" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Spielersuche, Bestenlisten" data-node-context="Architekturkomponente" data-node-card="">
+          <title>Game Center · Spielersuche, Bestenlisten · Architekturkomponente</title>
           <rect x="626" y="1247" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="626" y="1247" width="170" height="72" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-16;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(638 1275) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1726,8 +1726,8 @@ opened. The complete license is preserved in
           <text x="664" y="1299" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="664" dy="-8">Spielersuche, </tspan><tspan x="664" dy="16">Bestenlisten</tspan></text>
         </g>
 
-        <g id="node-ck" data-node-id="ck" data-node-label="CloudKit" tabindex="0" role="button" aria-label="Focus CloudKit, Öffentliche Datenbank, Architecture component" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Öffentliche Datenbank" data-node-context="Architecture component" data-node-card="">
-          <title>CloudKit · Öffentliche Datenbank · Architecture component</title>
+        <g id="node-ck" data-node-id="ck" data-node-label="CloudKit" tabindex="0" role="button" aria-label="CloudKit fokussieren, Öffentliche Datenbank, Architekturkomponente" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="Öffentliche Datenbank" data-node-context="Architekturkomponente" data-node-card="">
+          <title>CloudKit · Öffentliche Datenbank · Architekturkomponente</title>
           <rect x="1210" y="1097" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="1210" y="1097" width="170" height="72" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(1222 1125) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1737,8 +1737,8 @@ opened. The complete license is preserved in
           <text x="1248" y="1149" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="1248" dy="-8">Öffentliche </tspan><tspan x="1248" dy="16">Datenbank</tspan></text>
         </g>
 
-        <g id="node-geraete" data-node-id="geraete" data-node-label="Andere Geräte" tabindex="0" role="button" aria-label="Focus Andere Geräte, CreepSmash der Mitspieler, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="CreepSmash der Mitspieler" data-node-context="Architecture component" data-node-card="">
-          <title>Andere Geräte · CreepSmash der Mitspieler · Architecture component</title>
+        <g id="node-geraete" data-node-id="geraete" data-node-label="Andere Geräte" tabindex="0" role="button" aria-label="Andere Geräte fokussieren, CreepSmash der Mitspieler, Architekturkomponente" aria-pressed="false" data-node-kind="external" data-node-sublabel="CreepSmash der Mitspieler" data-node-context="Architekturkomponente" data-node-card="">
+          <title>Andere Geräte · CreepSmash der Mitspieler · Architekturkomponente</title>
           <rect x="932" y="1247" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="932" y="1247" width="170" height="72" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-17;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="mobile" class="semantic-sigil s-external" transform="translate(944 1275) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -1748,8 +1748,8 @@ opened. The complete license is preserved in
           <text x="970" y="1299" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="970" dy="-8">CreepSmash </tspan><tspan x="970" dy="16">der Mitspieler</tspan></text>
         </g>
 
-        <g id="node-dateien" data-node-id="dateien" data-node-label="Kartendateien" tabindex="0" role="button" aria-label="Focus Kartendateien, Dateien, AirDrop, Nachrichten, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="Dateien, AirDrop, Nachrichten" data-node-context="Architecture component" data-node-card="">
-          <title>Kartendateien · Dateien, AirDrop, Nachrichten · Architecture component</title>
+        <g id="node-dateien" data-node-id="dateien" data-node-label="Kartendateien" tabindex="0" role="button" aria-label="Kartendateien fokussieren, Dateien, AirDrop, Nachrichten, Architekturkomponente" aria-pressed="false" data-node-kind="external" data-node-sublabel="Dateien, AirDrop, Nachrichten" data-node-context="Architekturkomponente" data-node-card="">
+          <title>Kartendateien · Dateien, AirDrop, Nachrichten · Architekturkomponente</title>
           <rect x="70" y="1097" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="70" y="1097" width="170" height="72" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="doc" class="semantic-sigil s-external" transform="translate(82 1125) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>

@@ -1,7 +1,9 @@
 # Overview picture
 
-`architecture.de.svg` and `architecture.en.svg` are generated from the `.json` file next to them with
-[Archify](https://github.com/tt-a1i/archify) 3.4. Do not edit the SVG files.
+`architecture.de.svg` and `architecture.en.svg` and the interactive pages
+([German](https://diavolezza.github.io/creepsmash/architektur.html),
+[English](https://diavolezza.github.io/creepsmash/architecture.html)) are generated from the `.json` files here with
+[Archify](https://github.com/tt-a1i/archify) 3.4. Do not edit the SVG files or the pages.
 
 ## Checking the picture
 
@@ -13,20 +15,16 @@ connections, new external services. Small changes inside a building block do not
 1. Change `architecture.de.json` and `architecture.en.json` alike. Each building block names its source
    lines.
 2. Set `meta.repository.revision` in both files to the current commit and correct the source lines.
-3. Run Archify from the root of this repository, for each language (`de`, `en`). `<archify>` is the folder of
-   the skill, for example `~/.claude/skills/archify`. Chrome is needed. The first command also checks that the
-   source lines exist.
+3. Run the script. It needs Archify in `~/.claude/skills/archify` (or its folder in `ARCHIFY`) and Chrome. It
+   checks that the source lines exist, writes both SVG files here and the interactive pages to
+   `build/architecture/`.
 
 ```bash
-node <archify>/bin/archify.mjs finalize architecture docs/arc42/images/architecture.de.json build/architecture.de.html --repo-root . --quality showcase
+docs/arc42/images/make.sh
 ```
 
-```bash
-rm docs/arc42/images/architecture.de.svg
-```
-
-```bash
-node <archify>/bin/export-svg.mjs build/architecture.de.html docs/arc42/images/architecture.de.svg auto
-```
+4. Copy `architektur.html` and `architecture.html` from `build/architecture/` to `creepsmash/` in the
+   repository [Diavolezza.github.io](https://github.com/Diavolezza/Diavolezza.github.io), commit and push.
+   The picture in the docs links to these pages.
 
 Or ask Claude Code: "Update the overview picture as in docs/arc42/images/README.md."

@@ -9,7 +9,9 @@ with two to four people without a server of its own.
 
 ## Architecture at a glance
 
-![Architecture of CreepSmash: app, game core CreepSmashCore and Apple's services](../images/architecture.en.svg)
+[![Architecture of CreepSmash: app, game core CreepSmashCore and Apple's services](../images/architecture.en.svg)](https://diavolezza.github.io/creepsmash/architecture.html)
+
+To click through, with explanations and links to the code: [interactive page](https://diavolezza.github.io/creepsmash/architecture.html).
 
 Green is the course of a game. The lobby is drawn with the `Matchmaker`, its code lies in `CreepSmashCore`.
 Sound, music, the online check and `tools/` are left out. Details in section 5.

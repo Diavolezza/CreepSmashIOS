@@ -4,7 +4,7 @@
  "meta": {
   "title": "Architecture of CreepSmash",
   "locale": "en",
-  "output": "architecture.en.html",
+  "output": "architecture.html",
   "quality_profile": "showcase",
   "repository": {
    "url": "https://github.com/Diavolezza/CreepSmashIOS.git",
@@ -31,7 +31,12 @@
      "label": "Outside the app"
     }
    }
-  }
+  },
+  "return": {
+   "href": "https://github.com/Diavolezza/CreepSmashIOS/blob/main/docs/arc42/en/README.md",
+   "label": "To the docs"
+  },
+  "feedback_links": false
  },
  "layout": {
   "mode": "auto"
@@ -55,7 +60,8 @@
      "line": 105,
      "end_line": 131
     }
-   ]
+   ],
+   "detail": "Menu, multiplayer page, game screen, records and options. RootView shows either the menu or the running game."
   },
   {
    "id": "werkstatt",
@@ -73,7 +79,8 @@
      "line": 69,
      "end_line": 88
     }
-   ]
+   ],
+   "detail": "Editor, map lists and sharing of own maps. Map files received are checked before they are offered."
   },
   {
    "id": "ctrl",
@@ -86,7 +93,8 @@
      "line": 247,
      "end_line": 278
     }
-   ]
+   ],
+   "detail": "Computes all ticks due in each frame, at most five. Then effects, sound and display are updated."
   },
   {
    "id": "mm",
@@ -104,7 +112,8 @@
      "line": 373,
      "end_line": 387
     }
-   ]
+   ],
+   "detail": "The same steps for rounds nearby and over Game Center. The lobby itself (HostLobby, GuestLobby) is in CreepSmashCore."
   },
   {
    "id": "netz",
@@ -126,7 +135,8 @@
      "line": 7,
      "end_line": 14
     }
-   ]
+   ],
+   "detail": "Nearby: StreamTransport over TCP and Bonjour. Online: GameCenterSession with MeshLink over GameKit. Both conform to the protocol Transport."
   },
   {
    "id": "score",
@@ -144,7 +154,8 @@
      "line": 60,
      "end_line": 76
     }
-   ]
+   ],
+   "detail": "Keeps the statistics during the game and evaluates it once at the end. Games on own maps do not count."
   },
   {
    "id": "praesenz",
@@ -157,7 +168,8 @@
      "line": 76,
      "end_line": 102
     }
-   ]
+   ],
+   "detail": "While the app is in the foreground, an entry with a random ID is renewed every 30 seconds. It is deleted on leaving."
   },
   {
    "id": "speicher",
@@ -180,7 +192,8 @@
      "line": 13,
      "end_line": 17
     }
-   ]
+   ],
+   "detail": "Records in UserDefaults. Saved game and own maps as files in Application Support."
   },
   {
    "id": "lokal",
@@ -193,7 +206,8 @@
      "line": 12,
      "end_line": 54
     }
-   ]
+   ],
+   "detail": "Runs a game on one device and records the inputs for the saved game."
   },
   {
    "id": "online",
@@ -210,7 +224,8 @@
      "line": 193,
      "end_line": 220
     }
-   ]
+   ],
+   "detail": "Transfers commands only. A tick is computed only when the commands of all players for it have arrived."
   },
   {
    "id": "bot",
@@ -228,7 +243,8 @@
      "line": 160,
      "end_line": 164
     }
-   ]
+   ],
+   "detail": "Three strengths. In network games the bot is computed on every device with the same seed."
   },
   {
    "id": "game",
@@ -246,7 +262,8 @@
      "line": 86,
      "end_line": 105
     }
-   ]
+   ],
+   "detail": "Deterministic simulation with integers. The same commands in the same tick give the same state on every device."
   },
   {
    "id": "bilder",
@@ -259,7 +276,8 @@
      "line": 7,
      "end_line": 20
     }
-   ]
+   ],
+   "detail": "Part of the library CreepSmashMapArt in the same Swift package as CreepSmashCore. Draws with Core Graphics."
   },
   {
    "id": "vorschau",
@@ -275,7 +293,8 @@
      "path": "MapThumbnail/ThumbnailProvider.swift",
      "line": 12
     }
-   ]
+   ],
+   "detail": "MapPreview shows a map file in Quick Look. MapThumbnail makes its icon in the Files app."
   },
   {
    "id": "gc",
@@ -292,7 +311,8 @@
      "line": 18,
      "end_line": 35
     }
-   ]
+   ],
+   "detail": "Apple service for online rounds, leaderboards and achievements."
   },
   {
    "id": "ck",
@@ -305,7 +325,8 @@
      "line": 20,
      "end_line": 31
     }
-   ]
+   ],
+   "detail": "One entry per open app with time, protocol version and search status."
   },
   {
    "id": "geraete",
@@ -333,7 +354,8 @@
      "line": 10,
      "end_line": 31
     }
-   ]
+   ],
+   "detail": "Map files with the extension .creepmap."
   }
  ],
  "boundaries": [
@@ -436,7 +458,8 @@
      "line": 259
     }
    ],
-   "variant": "emphasis"
+   "variant": "emphasis",
+   "detail": "GameController calls only the protocol Match: issue for commands, advance for the next tick."
   },
   {
    "from": "ctrl",
@@ -453,7 +476,8 @@
      "line": 259
     }
    ],
-   "variant": "emphasis"
+   "variant": "emphasis",
+   "detail": "The same protocol Match as in the game against the computer."
   },
   {
    "from": "ctrl",
@@ -495,7 +519,8 @@
      "end_line": 207
     }
    ],
-   "variant": "emphasis"
+   "variant": "emphasis",
+   "detail": "If commands of a player are missing, the game waits."
   },
   {
    "from": "lokal",
@@ -536,7 +561,8 @@
      "line": 470,
      "end_line": 487
     }
-   ]
+   ],
+   "detail": "HostLobby or GuestLobby creates the NetworkMatch. The Matchmaker hands it to the app."
   },
   {
    "from": "mm",
@@ -571,7 +597,8 @@
      "end_line": 296
     }
    ],
-   "variant": "emphasis"
+   "variant": "emphasis",
+   "detail": "A device sends its own commands and checksums of the game state. The commands of the other players come back the same way."
   },
   {
    "from": "netz",
@@ -722,6 +749,30 @@
      "path": "MapThumbnail/ThumbnailProvider.swift",
      "line": 12
     }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "No game server",
+   "items": [
+    "Every device computes the whole game. Only the commands of the players are transferred.",
+    "Checksums show whether the devices computed different results."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Lost connection",
+   "items": [
+    "One device connects all players as host. If it drops out, the next device takes over."
+   ]
+  },
+  {
+   "dot": "emerald",
+   "title": "Game against the computer",
+   "items": [
+    "It runs entirely on the device and can be continued later."
    ]
   }
  ]

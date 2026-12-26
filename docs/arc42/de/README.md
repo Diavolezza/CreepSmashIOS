@@ -9,7 +9,9 @@ im App Store und spielt online mit zwei bis vier Personen ohne eigenen Server.
 
 ## Architektur auf einen Blick
 
-![Architektur von CreepSmash: App, Spielkern CreepSmashCore und die Dienste von Apple](../images/architecture.de.svg)
+[![Architektur von CreepSmash: App, Spielkern CreepSmashCore und die Dienste von Apple](../images/architecture.de.svg)](https://diavolezza.github.io/creepsmash/architektur.html)
+
+Anklickbar mit Erklärungen und Links zum Code: [interaktive Seite](https://diavolezza.github.io/creepsmash/architektur.html).
 
 Grün ist der Spielablauf. Der Warteraum steht beim `Matchmaker`, sein Code liegt in `CreepSmashCore`. Ton, Musik,
 die Online-Prüfung und `tools/` fehlen im Bild. Einzelheiten in Abschnitt 5.
