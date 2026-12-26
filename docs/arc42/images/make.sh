@@ -1,5 +1,6 @@
 #!/bin/bash
-# Makes the overview picture (SVG, here) and its interactive page (HTML, in build/) in both languages.
+# Makes the overview picture (SVG, here), its interactive page and the animation of the online game (HTML,
+# in build/) in both languages.
 # Needs Archify 3.4 (ARCHIFY, default ~/.claude/skills/archify) and Chrome.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
@@ -9,6 +10,19 @@ out=build/architecture
 rm -rf "$out"          # Archify does not overwrite the reports of an earlier run
 mkdir -p "$out"
 
+# The legal notice of the website, like on its other pages: legal_notice <page> <end tag it goes before>
+legal_notice() {
+    python3 - "$1" "$2" <<'PY'
+import sys
+path, tag = sys.argv[1:]
+page = open(path, encoding="utf-8").read()
+head, end, tail = page.rpartition(tag)
+assert end, "no " + tag
+link = '<p style="text-align:center;font:13px system-ui"><a href="../impressum.html" style="color:#64748b">Impressum / legal notice</a></p>'
+open(path, "w", encoding="utf-8").write(head + link + end + tail)
+PY
+}
+
 for lang in de en; do
     page=architecture.html
     [ "$lang" = de ] && page=architektur.html
@@ -17,16 +31,7 @@ for lang in de en; do
     node "$archify/bin/archify.mjs" finalize architecture "$images/architecture.$lang.json" "$out/$page" \
         --repo-root . --quality showcase --out-dir "$out/review-$lang"
 
-    # The legal notice of the website, like on its other pages.
-    python3 - "$out/$page" <<'PY'
-import sys
-path = sys.argv[1]
-page = open(path, encoding="utf-8").read()
-head, end, tail = page.rpartition("</body>")
-assert end, "no </body>"
-link = '<p style="text-align:center;font:13px system-ui"><a href="../impressum.html" style="color:#64748b">Impressum / legal notice</a></p>'
-open(path, "w", encoding="utf-8").write(head + link + end + tail)
-PY
+    legal_notice "$out/$page" "</body>"
 
     # Picture: without the explanations, which Archify would print below it as a numbered list.
     python3 - "$images/architecture.$lang.json" "$out/plain.$lang.json" <<'PY'
@@ -43,5 +48,11 @@ PY
     rm -f "$out/architecture.$lang.svg"
     node "$archify/bin/export-svg.mjs" "$out/plain.$lang.html" "$out/architecture.$lang.svg" auto
     mv "$out/architecture.$lang.svg" "$images/"
+
+    # Animation of the online game (section 6).
+    page=online-game.html
+    [ "$lang" = de ] && page=online-spiel.html
+    node "$archify/bin/archify.mjs" story stage "$images/online-game.$lang.json" "$out/$page" --theme light
+    legal_notice "$out/$page" "</main>"
 done
-echo "Pages: $out/architektur.html, $out/architecture.html"
+echo "Pages: $out/{architektur,architecture,online-spiel,online-game}.html"

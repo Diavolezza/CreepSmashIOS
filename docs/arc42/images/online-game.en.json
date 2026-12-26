@@ -1,0 +1,480 @@
+{
+ "schema_version": 1,
+ "kind": "story-choreography",
+ "title": "CreepSmash: how the online game stays the same on all devices",
+ "locale": "en",
+ "views": [
+  {
+   "id": "lock",
+   "type": "architecture",
+   "diagram": {
+    "schema_version": 1,
+    "diagram_type": "architecture",
+    "meta": {
+     "title": "A move in the online game",
+     "locale": "en",
+     "output": "lockstep.html",
+     "quality_profile": "showcase",
+     "legend": {
+      "entries": {
+       "frontend": {
+        "label": "User interface"
+       },
+       "backend": {
+        "label": "Simulation"
+       },
+       "messagebus": {
+        "label": "Device"
+       },
+       "external": {
+        "label": "Person"
+       }
+      }
+     }
+    },
+    "components": [
+     {
+      "id": "spieler",
+      "type": "external",
+      "label": "Player",
+      "sublabel": "taps \"build tower\"",
+      "pos": [
+       60,
+       40
+      ],
+      "size": [
+       210,
+       84
+      ],
+      "icon": "person"
+     },
+     {
+      "id": "g1",
+      "type": "messagebus",
+      "label": "Guest 1",
+      "sublabel": "iPhone",
+      "pos": [
+       60,
+       190
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "host",
+      "type": "messagebus",
+      "label": "Host",
+      "sublabel": "forwards all commands",
+      "pos": [
+       430,
+       190
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "g2",
+      "type": "messagebus",
+      "label": "Guest 2",
+      "sublabel": "iPad",
+      "pos": [
+       800,
+       190
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "s1",
+      "type": "backend",
+      "label": "Game on guest 1",
+      "sublabel": "computes tick by tick",
+      "pos": [
+       60,
+       340
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "sh",
+      "type": "backend",
+      "label": "Game on the host",
+      "sublabel": "computes tick by tick",
+      "pos": [
+       430,
+       340
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "s2",
+      "type": "backend",
+      "label": "Game on guest 2",
+      "sublabel": "computes tick by tick",
+      "pos": [
+       800,
+       340
+      ],
+      "size": [
+       210,
+       84
+      ]
+     }
+    ],
+    "connections": [
+     {
+      "id": "tipp",
+      "from": "spieler",
+      "to": "g1",
+      "label": "Tick 100",
+      "variant": "emphasis"
+     },
+     {
+      "id": "g1h",
+      "from": "g1",
+      "to": "host",
+      "label": "Commands guest 1",
+      "variant": "emphasis"
+     },
+     {
+      "id": "hg2",
+      "from": "host",
+      "to": "g2",
+      "label": "Host and guest 1",
+      "variant": "emphasis"
+     },
+     {
+      "id": "g2h",
+      "from": "g2",
+      "to": "host",
+      "label": "Commands guest 2"
+     },
+     {
+      "id": "hg1",
+      "from": "host",
+      "to": "g1",
+      "label": "Host and guest 2"
+     },
+     {
+      "id": "r1",
+      "from": "g1",
+      "to": "s1",
+      "label": "Tick 105"
+     },
+     {
+      "id": "rh",
+      "from": "host",
+      "to": "sh",
+      "label": "Tick 105"
+     },
+     {
+      "id": "r2",
+      "from": "g2",
+      "to": "s2",
+      "label": "Tick 105"
+     }
+    ]
+   }
+  },
+  {
+   "id": "hand",
+   "type": "architecture",
+   "diagram": {
+    "schema_version": 1,
+    "diagram_type": "architecture",
+    "meta": {
+     "title": "The host drops out",
+     "locale": "en",
+     "output": "uebergabe.html",
+     "quality_profile": "showcase",
+     "legend": {
+      "entries": {
+       "frontend": {
+        "label": "User interface"
+       },
+       "backend": {
+        "label": "Simulation"
+       },
+       "messagebus": {
+        "label": "Device"
+       },
+       "external": {
+        "label": "Person"
+       }
+      }
+     }
+    },
+    "components": [
+     {
+      "id": "alt",
+      "type": "messagebus",
+      "label": "Old host",
+      "sublabel": "not reachable",
+      "pos": [
+       430,
+       40
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "n",
+      "type": "messagebus",
+      "label": "Guest 1",
+      "sublabel": "iPhone",
+      "pos": [
+       60,
+       190
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "g",
+      "type": "messagebus",
+      "label": "Guest 2",
+      "sublabel": "iPad",
+      "pos": [
+       800,
+       190
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "sn",
+      "type": "backend",
+      "label": "Game on guest 1",
+      "sublabel": "stopped",
+      "pos": [
+       60,
+       340
+      ],
+      "size": [
+       210,
+       84
+      ]
+     },
+     {
+      "id": "sg",
+      "type": "backend",
+      "label": "Game on guest 2",
+      "sublabel": "stopped",
+      "pos": [
+       800,
+       340
+      ],
+      "size": [
+       210,
+       84
+      ]
+     }
+    ],
+    "connections": [
+     {
+      "id": "an",
+      "from": "alt",
+      "to": "n",
+      "label": "Connection"
+     },
+     {
+      "id": "ag",
+      "from": "alt",
+      "to": "g",
+      "label": "Connection"
+     },
+     {
+      "id": "resync",
+      "from": "g",
+      "to": "n",
+      "label": "Last 200 ticks"
+     },
+     {
+      "id": "resume",
+      "from": "n",
+      "to": "g",
+      "label": "Missing commands",
+      "variant": "emphasis"
+     },
+     {
+      "id": "wn",
+      "from": "n",
+      "to": "sn",
+      "label": "Same state"
+     },
+     {
+      "id": "wg",
+      "from": "g",
+      "to": "sg",
+      "label": "Same state"
+     }
+    ]
+   }
+  }
+ ],
+ "steps": [
+  {
+   "title": "Three devices, one round",
+   "body": "Every device computes the whole game itself. Only the commands of the players are transferred.",
+   "view": "lock"
+  },
+  {
+   "title": "A player builds a tower",
+   "body": "Guest 1 taps in tick 100. The tower will appear in tick 105. This leaves time for the transfer.",
+   "view": "lock",
+   "trace": {
+    "edges": [
+     "tipp"
+    ]
+   }
+  },
+  {
+   "title": "The command goes to the host",
+   "body": "The guests are connected only to the host, not to each other.",
+   "view": "lock",
+   "trace": {
+    "edges": [
+     "g1h"
+    ]
+   }
+  },
+  {
+   "title": "The host forwards it",
+   "body": "Guest 2 gets the command of guest 1 and also the commands of the host.",
+   "view": "lock",
+   "trace": {
+    "edges": [
+     "hg2"
+    ]
+   }
+  },
+  {
+   "title": "Guest 2 reports too",
+   "body": "Guest 2 has done nothing and still sends a message: \"Nothing from me up to tick 105.\" The host forwards this one too.",
+   "view": "lock",
+   "trace": {
+    "edges": [
+     "g2h",
+     "hg1"
+    ]
+   }
+  },
+  {
+   "title": "Tick 105 on all devices",
+   "body": "A device computes tick 105 only when it has the commands of all players. Then the tower is there on all devices in the same tick.",
+   "view": "lock",
+   "trace": {
+    "edges": [
+     "r1",
+     "rh",
+     "r2"
+    ],
+    "action": "parallel"
+   },
+   "relabel": [
+    {
+     "node": "s1",
+     "subtitle": "tower is there"
+    },
+    {
+     "node": "sh",
+     "subtitle": "tower is there"
+    },
+    {
+     "node": "s2",
+     "subtitle": "tower is there"
+    }
+   ]
+  },
+  {
+   "title": "The host is gone",
+   "body": "The game stops on both devices. The person with the lowest player number becomes the new host.",
+   "view": "hand",
+   "transition": {
+    "from": "lock",
+    "shared": [
+     {
+      "id": "g2",
+      "targetId": "g"
+     }
+    ]
+   },
+   "fade": {
+    "nodes": [
+     "alt"
+    ],
+    "edges": [
+     "an",
+     "ag"
+    ],
+    "to": 0.2
+   }
+  },
+  {
+   "title": "Guest 1 takes over",
+   "body": "Guest 2 connects to it and sends the commands of the last 200 ticks, that is 10 seconds.",
+   "view": "hand",
+   "relabel": [
+    {
+     "node": "n",
+     "label": "New host"
+    }
+   ],
+   "trace": {
+    "edges": [
+     "resync"
+    ]
+   }
+  },
+  {
+   "title": "Filling the gaps",
+   "body": "The new host merges both lists and sends back what is missing. It also sets the tick in which the old host drops out.",
+   "view": "hand",
+   "trace": {
+    "edges": [
+     "resume"
+    ]
+   }
+  },
+  {
+   "title": "On from the same state",
+   "body": "After a countdown of 3 seconds both play on.",
+   "view": "hand",
+   "trace": {
+    "edges": [
+     "wn",
+     "wg"
+    ],
+    "action": "parallel"
+   },
+   "relabel": [
+    {
+     "node": "sn",
+     "subtitle": "goes on"
+    },
+    {
+     "node": "sg",
+     "subtitle": "goes on"
+    }
+   ]
+  }
+ ]
+}
