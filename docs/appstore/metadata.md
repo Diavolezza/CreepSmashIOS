@@ -33,13 +33,16 @@ from the repository Diavolezza/Diavolezza.github.io (folder `creepsmash/`, next 
 
 ## App privacy ("nutrition label")
 
-- Data collection: **"No, we do not collect data from this app."**
-- Reason: no accounts, no server, no analytics, no ads. Records and the saved game stay on the device; in a
-  multiplayer game the player name and the game inputs go to the other devices – nearby directly over the local
-  network, online through Game Center – and are not stored by anyone. Game Center is Apple's service; data
-  Apple processes there is not declared by the developer.
-- Privacy manifest: `CreepSmash/PrivacyInfo.xcprivacy` (no tracking, no collected data; UserDefaults with
-  reason CA92.1).
+- Data collection: **Yes**, one data type: **Usage Data › Product Interaction**, for app functionality, not
+  linked to the user, not used for tracking (published 16 Dec 2026).
+- Reason: the online count. While the app is open, it keeps one entry with a random ID in the public CloudKit
+  database, see `docs/appstore/cloudkit-presence.md`.
+- Not collected: anything else. The app has no accounts, no analytics and no ads. Records and the saved game
+  stay on the device. In a multiplayer game the player name and the game inputs go to the other devices –
+  nearby directly over the local network, online through Game Center – and are not stored by anyone. Game
+  Center is Apple's service; data Apple processes there is not declared by the developer.
+- Privacy manifest: `CreepSmash/PrivacyInfo.xcprivacy` (no tracking; product interaction as above; UserDefaults
+  with reason CA92.1).
 - Export compliance: `ITSAppUsesNonExemptEncryption = NO` in `Config/Info.plist` (no own encryption).
 
 ## Age rating (questionnaire)

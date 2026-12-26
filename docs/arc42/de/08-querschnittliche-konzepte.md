@@ -160,7 +160,7 @@ stateDiagram-v2
     [*] --> läuft
     läuft --> pausiert : pausiert
     pausiert --> Countdown : fortgesetzt (1 s nach einer Pause unter 5 s, sonst 3 s)
-    pausiert --> Countdown : nach 2 min abgelaufen, wer pausiert hat, scheidet aus
+    pausiert --> Countdown : nach 60 s abgelaufen, wer pausiert hat, scheidet aus
     Countdown --> pausiert : erneut pausiert vom selben Spieler, die Pausenzeit läuft weiter
     Countdown --> läuft : Countdown vorbei
 ```

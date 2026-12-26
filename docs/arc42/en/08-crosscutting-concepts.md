@@ -158,7 +158,7 @@ stateDiagram-v2
     [*] --> running
     running --> paused : paused
     paused --> countdown : resumed (1 s after a pause under 5 s, otherwise 3 s)
-    paused --> countdown : expired after 2 min, the player who paused is out
+    paused --> countdown : expired after 60 s, the player who paused is out
     countdown --> paused : paused again by the same player, time paused counts on
     countdown --> running : countdown over
 ```
