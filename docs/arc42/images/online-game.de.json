@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "kind": "story-choreography",
- "title": "CreepSmash: So bleibt das Online-Spiel auf allen Geräten gleich",
+ "title": "CreepSmash: Online-Spiel Schritt für Schritt",
  "locale": "de",
  "views": [
   {
@@ -93,8 +93,8 @@
      {
       "id": "s1",
       "type": "backend",
-      "label": "Game auf Gast 1",
-      "sublabel": "rechnet Tick für Tick",
+      "label": "Spiel auf Gast 1",
+      "sublabel": "berechnet jeden Tick",
       "pos": [
        60,
        340
@@ -107,8 +107,8 @@
      {
       "id": "sh",
       "type": "backend",
-      "label": "Game auf dem Host",
-      "sublabel": "rechnet Tick für Tick",
+      "label": "Spiel auf dem Host",
+      "sublabel": "berechnet jeden Tick",
       "pos": [
        430,
        340
@@ -121,8 +121,8 @@
      {
       "id": "s2",
       "type": "backend",
-      "label": "Game auf Gast 2",
-      "sublabel": "rechnet Tick für Tick",
+      "label": "Spiel auf Gast 2",
+      "sublabel": "berechnet jeden Tick",
       "pos": [
        800,
        340
@@ -152,7 +152,7 @@
       "id": "hg2",
       "from": "host",
       "to": "g2",
-      "label": "Host und Gast 1",
+      "label": "Befehle Host, Gast 1",
       "variant": "emphasis"
      },
      {
@@ -165,7 +165,7 @@
       "id": "hg1",
       "from": "host",
       "to": "g1",
-      "label": "Host und Gast 2"
+      "label": "Befehle Host, Gast 2"
      },
      {
       "id": "r1",
@@ -262,8 +262,8 @@
      {
       "id": "sn",
       "type": "backend",
-      "label": "Game auf Gast 1",
-      "sublabel": "steht",
+      "label": "Spiel auf Gast 1",
+      "sublabel": "angehalten",
       "pos": [
        60,
        340
@@ -276,8 +276,8 @@
      {
       "id": "sg",
       "type": "backend",
-      "label": "Game auf Gast 2",
-      "sublabel": "steht",
+      "label": "Spiel auf Gast 2",
+      "sublabel": "angehalten",
       "pos": [
        800,
        340
@@ -333,13 +333,13 @@
  "steps": [
   {
    "view": "lock",
-   "title": "Drei Geräte, eine Runde",
-   "body": "Jedes Gerät rechnet das ganze Spiel selbst. Übertragen werden nur die Befehle der Spieler."
+   "title": "Eine Runde mit drei Geräten",
+   "body": "Jedes Gerät berechnet das ganze Spiel selbst. Zwischen den Geräten werden nur die Befehle der Spieler übertragen."
   },
   {
    "view": "lock",
    "title": "Ein Spieler baut einen Turm",
-   "body": "Gast 1 tippt in Tick 100. Der Turm soll erst in Tick 105 entstehen. So bleibt Zeit für die Übertragung.",
+   "body": "Das Spiel läuft in Ticks von 50 Millisekunden. Gast 1 tippt in Tick 100, der Turm entsteht aber erst in Tick 105. In der Zwischenzeit wird der Befehl übertragen.",
    "trace": {
     "edges": [
      "tipp"
@@ -349,7 +349,7 @@
   {
    "view": "lock",
    "title": "Der Befehl geht zum Host",
-   "body": "Die Gäste sind nur mit dem Host verbunden, nicht untereinander.",
+   "body": "Ein Gerät ist der Host. Alle anderen sind Gäste und nur mit dem Host verbunden. Deshalb geht der Befehl zuerst an den Host.",
    "trace": {
     "edges": [
      "g1h"
@@ -358,8 +358,8 @@
   },
   {
    "view": "lock",
-   "title": "Der Host leitet ihn weiter",
-   "body": "Gast 2 bekommt den Befehl von Gast 1 und dazu die Befehle des Hosts.",
+   "title": "Der Host leitet den Befehl weiter",
+   "body": "Der Host schickt den Befehl von Gast 1 an Gast 2. Seine eigenen Befehle schickt er ebenfalls.",
    "trace": {
     "edges": [
      "hg2"
@@ -368,8 +368,8 @@
   },
   {
    "view": "lock",
-   "title": "Auch Gast 2 meldet sich",
-   "body": "Gast 2 hat nichts getan und schickt trotzdem eine Nachricht: „Bis Tick 105 kommt von mir nichts.“ Der Host leitet auch sie weiter.",
+   "title": "Auch Gast 2 schickt eine Nachricht",
+   "body": "Gast 2 hat nichts gebaut und meldet: „Keine Befehle bis Tick 105.“ Der Host leitet auch diese Nachricht an Gast 1 weiter.",
    "trace": {
     "edges": [
      "g2h",
@@ -379,8 +379,8 @@
   },
   {
    "view": "lock",
-   "title": "Tick 105 auf allen Geräten",
-   "body": "Ein Gerät rechnet Tick 105 erst, wenn es die Befehle aller Spieler hat. Dann steht der Turm auf allen Geräten im selben Tick.",
+   "title": "Der Turm entsteht überall in Tick 105",
+   "body": "Jedes Gerät wartet, bis es die Befehle aller Spieler bis Tick 105 hat. Erst dann berechnet es diesen Tick. So entsteht der Turm auf allen Geräten im selben Tick.",
    "trace": {
     "edges": [
      "r1",
@@ -392,22 +392,22 @@
    "relabel": [
     {
      "node": "s1",
-     "subtitle": "Turm steht"
+     "subtitle": "Turm gebaut"
     },
     {
      "node": "sh",
-     "subtitle": "Turm steht"
+     "subtitle": "Turm gebaut"
     },
     {
      "node": "s2",
-     "subtitle": "Turm steht"
+     "subtitle": "Turm gebaut"
     }
    ]
   },
   {
    "view": "hand",
-   "title": "Der Host ist weg",
-   "body": "Das Spiel hält auf beiden Geräten an. Der Mensch mit der kleinsten Spielernummer wird neuer Host.",
+   "title": "Der Host fällt aus",
+   "body": "Das Spiel hält auf den beiden anderen Geräten an. Neuer Host wird der Spieler mit der kleinsten Spielernummer, hier Gast 1.",
    "transition": {
     "from": "lock",
     "shared": [
@@ -430,8 +430,8 @@
   },
   {
    "view": "hand",
-   "title": "Gast 1 übernimmt",
-   "body": "Gast 2 verbindet sich mit ihm und schickt die Befehle der letzten 200 Ticks, also von 10 Sekunden.",
+   "title": "Gast 1 wird neuer Host",
+   "body": "Gast 2 verbindet sich mit Gast 1 und schickt ihm die Befehle der letzten 10 Sekunden (200 Ticks).",
    "relabel": [
     {
      "node": "n",
@@ -446,8 +446,8 @@
   },
   {
    "view": "hand",
-   "title": "Lücken schließen",
-   "body": "Der neue Host führt beide Listen zusammen und schickt zurück, was noch fehlt. Er legt auch fest, in welchem Tick der alte Host ausscheidet.",
+   "title": "Der neue Host ergänzt fehlende Befehle",
+   "body": "Er führt die Befehle beider Geräte zusammen und schickt Gast 2 die fehlenden. Er legt auch fest, in welchem Tick der alte Host ausscheidet.",
    "trace": {
     "edges": [
      "resume"
@@ -456,8 +456,8 @@
   },
   {
    "view": "hand",
-   "title": "Weiter vom selben Stand",
-   "body": "Nach einem Countdown von 3 Sekunden spielen beide weiter.",
+   "title": "Das Spiel geht weiter",
+   "body": "Beide Geräte haben jetzt denselben Spielstand. Nach einem Countdown von 3 Sekunden geht das Spiel weiter.",
    "trace": {
     "edges": [
      "wn",

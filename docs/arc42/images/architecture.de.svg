@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg data-layout-choice="%7B%22strategy%22%3A%22compact-tiers-8%22%2C%22candidates%22%3A%5B%7B%22strategy%22%3A%22tiers-5-2%22%2C%22score%22%3A506.37%2C%22coverage%22%3A0.13%2C%22crossings%22%3A14%2C%22bends%22%3A45%2C%22length%22%3A10178%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22tiers-5-2-compact%22%2C%22score%22%3A506.37%2C%22coverage%22%3A0.13%2C%22crossings%22%3A14%2C%22bends%22%3A45%2C%22length%22%3A10178%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22tiers-4-1%22%2C%22score%22%3A449.06%2C%22coverage%22%3A0.15%2C%22crossings%22%3A12%2C%22bends%22%3A31%2C%22length%22%3A10799%2C%22stretch%22%3A1.02%7D%2C%7B%22strategy%22%3A%22tiers-4-1-compact%22%2C%22score%22%3A449.64%2C%22coverage%22%3A0.14%2C%22crossings%22%3A12%2C%22bends%22%3A30%2C%22length%22%3A11126%2C%22stretch%22%3A1.02%7D%2C%7B%22strategy%22%3A%22tiers-5-3%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22tiers-5-3-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-0%22%2C%22score%22%3A448.51%2C%22coverage%22%3A0.1%2C%22crossings%22%3A11%2C%22bends%22%3A31%2C%22length%22%3A12776%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22folded-tiers-0-compact%22%2C%22score%22%3A448.51%2C%22coverage%22%3A0.1%2C%22crossings%22%3A11%2C%22bends%22%3A31%2C%22length%22%3A12776%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22folded-tiers-1%22%2C%22score%22%3A271.04%2C%22coverage%22%3A0.13%2C%22crossings%22%3A4%2C%22bends%22%3A35%2C%22length%22%3A10610%2C%22stretch%22%3A1.04%7D%2C%7B%22strategy%22%3A%22folded-tiers-1-compact%22%2C%22score%22%3A269.91%2C%22coverage%22%3A0.12%2C%22crossings%22%3A4%2C%22bends%22%3A32%2C%22length%22%3A10690%2C%22stretch%22%3A1.04%7D%2C%7B%22strategy%22%3A%22folded-tiers-2%22%2C%22score%22%3A286.44%2C%22coverage%22%3A0.11%2C%22crossings%22%3A5%2C%22bends%22%3A29%2C%22length%22%3A10717%2C%22stretch%22%3A1.01%7D%2C%7B%22strategy%22%3A%22folded-tiers-2-compact%22%2C%22score%22%3A286.44%2C%22coverage%22%3A0.11%2C%22crossings%22%3A5%2C%22bends%22%3A29%2C%22length%22%3A10717%2C%22stretch%22%3A1.01%7D%2C%7B%22strategy%22%3A%22folded-tiers-5%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-5-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-7%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-7-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-3%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-3-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-8%22%2C%22score%22%3A180.96%2C%22coverage%22%3A0.11%2C%22crossings%22%3A1%2C%22bends%22%3A25%2C%22length%22%3A10130%2C%22stretch%22%3A1.02%7D%2C%7B%22strategy%22%3A%22compact-tiers-8-compact%22%2C%22score%22%3A180.96%2C%22coverage%22%3A0.11%2C%22crossings%22%3A1%2C%22bends%22%3A25%2C%22length%22%3A10130%2C%22stretch%22%3A1.02%7D%2C%7B%22strategy%22%3A%22beside-frame-3%22%2C%22score%22%3A342.68%2C%22coverage%22%3A0.18%2C%22crossings%22%3A8%2C%22bends%22%3A37%2C%22length%22%3A8535%2C%22stretch%22%3A1.1%7D%2C%7B%22strategy%22%3A%22beside-frame-3-compact%22%2C%22score%22%3A362.59%2C%22coverage%22%3A0.17%2C%22crossings%22%3A9%2C%22bends%22%3A33%2C%22length%22%3A8144%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22beside-frame-9%22%2C%22score%22%3A279.13%2C%22coverage%22%3A0.15%2C%22crossings%22%3A6%2C%22bends%22%3A20%2C%22length%22%3A5896%2C%22stretch%22%3A1.05%7D%2C%7B%22strategy%22%3A%22beside-frame-9-compact%22%2C%22score%22%3A278.11%2C%22coverage%22%3A0.15%2C%22crossings%22%3A6%2C%22bends%22%3A20%2C%22length%22%3A5886%2C%22stretch%22%3A1.05%7D%2C%7B%22strategy%22%3A%22beside-frame-5%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22beside-frame-5-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22beside-frame-4%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22beside-frame-4-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-8-tight%22%2C%22score%22%3A215.54%2C%22coverage%22%3A0.13%2C%22crossings%22%3A3%2C%22bends%22%3A24%2C%22length%22%3A8870%2C%22stretch%22%3A1.04%7D%2C%7B%22strategy%22%3A%22columns%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22columns-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22columns-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22columns-compact-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-compact-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear-compact-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch-compact-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%5D%7D" viewBox="0 0 1474 1387" role="img" lang="de" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="10" data-reader-primary-text="14" data-degradation-rung="1" style="--flow-cycle: 12.841s; width: 1474px; height: 1387px; min-width: 0px;" width="1474" height="1387" xmlns="http://www.w3.org/2000/svg"><style>
+<svg data-layout-choice="%7B%22strategy%22%3A%22compact-tiers-8%22%2C%22candidates%22%3A%5B%7B%22strategy%22%3A%22tiers-5-2%22%2C%22score%22%3A529.33%2C%22coverage%22%3A0.13%2C%22crossings%22%3A15%2C%22bends%22%3A43%2C%22length%22%3A10137%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22tiers-5-2-compact%22%2C%22score%22%3A529.33%2C%22coverage%22%3A0.13%2C%22crossings%22%3A15%2C%22bends%22%3A43%2C%22length%22%3A10137%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22tiers-4-1%22%2C%22score%22%3A450.43%2C%22coverage%22%3A0.15%2C%22crossings%22%3A12%2C%22bends%22%3A33%2C%22length%22%3A10941%2C%22stretch%22%3A1.02%7D%2C%7B%22strategy%22%3A%22tiers-4-1-compact%22%2C%22score%22%3A449.64%2C%22coverage%22%3A0.14%2C%22crossings%22%3A12%2C%22bends%22%3A30%2C%22length%22%3A11126%2C%22stretch%22%3A1.02%7D%2C%7B%22strategy%22%3A%22tiers-5-3%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22tiers-5-3-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-0%22%2C%22score%22%3A424.65%2C%22coverage%22%3A0.1%2C%22crossings%22%3A10%2C%22bends%22%3A31%2C%22length%22%3A12819%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22folded-tiers-0-compact%22%2C%22score%22%3A424.65%2C%22coverage%22%3A0.1%2C%22crossings%22%3A10%2C%22bends%22%3A31%2C%22length%22%3A12819%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22folded-tiers-1%22%2C%22score%22%3A272.64%2C%22coverage%22%3A0.13%2C%22crossings%22%3A4%2C%22bends%22%3A37%2C%22length%22%3A10809%2C%22stretch%22%3A1.04%7D%2C%7B%22strategy%22%3A%22folded-tiers-1-compact%22%2C%22score%22%3A269.91%2C%22coverage%22%3A0.12%2C%22crossings%22%3A4%2C%22bends%22%3A32%2C%22length%22%3A10690%2C%22stretch%22%3A1.04%7D%2C%7B%22strategy%22%3A%22folded-tiers-2%22%2C%22score%22%3A286.44%2C%22coverage%22%3A0.11%2C%22crossings%22%3A5%2C%22bends%22%3A29%2C%22length%22%3A10717%2C%22stretch%22%3A1.01%7D%2C%7B%22strategy%22%3A%22folded-tiers-2-compact%22%2C%22score%22%3A286.44%2C%22coverage%22%3A0.11%2C%22crossings%22%3A5%2C%22bends%22%3A29%2C%22length%22%3A10717%2C%22stretch%22%3A1.01%7D%2C%7B%22strategy%22%3A%22folded-tiers-5%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-5-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-7%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22folded-tiers-7-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-3%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-3-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-8%22%2C%22score%22%3A182.32%2C%22coverage%22%3A0.11%2C%22crossings%22%3A1%2C%22bends%22%3A27%2C%22length%22%3A10244%2C%22stretch%22%3A1.03%7D%2C%7B%22strategy%22%3A%22compact-tiers-8-compact%22%2C%22score%22%3A182.32%2C%22coverage%22%3A0.11%2C%22crossings%22%3A1%2C%22bends%22%3A27%2C%22length%22%3A10244%2C%22stretch%22%3A1.03%7D%2C%7B%22strategy%22%3A%22beside-frame-3%22%2C%22score%22%3A342.68%2C%22coverage%22%3A0.18%2C%22crossings%22%3A8%2C%22bends%22%3A37%2C%22length%22%3A8535%2C%22stretch%22%3A1.1%7D%2C%7B%22strategy%22%3A%22beside-frame-3-compact%22%2C%22score%22%3A362.59%2C%22coverage%22%3A0.17%2C%22crossings%22%3A9%2C%22bends%22%3A33%2C%22length%22%3A8144%2C%22stretch%22%3A1.06%7D%2C%7B%22strategy%22%3A%22beside-frame-9%22%2C%22score%22%3A279.13%2C%22coverage%22%3A0.15%2C%22crossings%22%3A6%2C%22bends%22%3A20%2C%22length%22%3A5896%2C%22stretch%22%3A1.05%7D%2C%7B%22strategy%22%3A%22beside-frame-9-compact%22%2C%22score%22%3A278.11%2C%22coverage%22%3A0.15%2C%22crossings%22%3A6%2C%22bends%22%3A20%2C%22length%22%3A5886%2C%22stretch%22%3A1.05%7D%2C%7B%22strategy%22%3A%22beside-frame-5%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22beside-frame-5-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22beside-frame-4%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22beside-frame-4-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22compact-tiers-8-tight%22%2C%22score%22%3A215.54%2C%22coverage%22%3A0.13%2C%22crossings%22%3A3%2C%22bends%22%3A24%2C%22length%22%3A8870%2C%22stretch%22%3A1.04%7D%2C%7B%22strategy%22%3A%22columns%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22columns-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22columns-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22columns-compact-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-compact-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-clear-compact-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch-compact%22%2C%22rejected%22%3A%22unavailable%22%7D%2C%7B%22strategy%22%3A%22entry-row-branch-compact-tight%22%2C%22rejected%22%3A%22unavailable%22%7D%5D%7D" viewBox="0 0 1474 1387" role="img" lang="de" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="10" data-reader-primary-text="14" data-degradation-rung="1" style="--flow-cycle: 12.841s; width: 1474px; height: 1387px; min-width: 0px;" width="1474" height="1387" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -654,24 +654,24 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-8 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.699% { opacity: var(--flow-peak, 0.9); }
-  13.272% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.538%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  11.826% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  14.092%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-8 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  13.272% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  26.016%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.826% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.569%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-9 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.189% { opacity: var(--flow-peak, 0.9); }
-  5.947% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  8.212%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.699% { opacity: var(--flow-peak, 0.9); }
+  9.758% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  12.023%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-9 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  5.947% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  18.69%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  9.758% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.501%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-10 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -687,13 +687,13 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-11 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.699% { opacity: var(--flow-peak, 0.9); }
-  11.978% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  14.243%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  13.367% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  15.632%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-11 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.978% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  24.721%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  13.367% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  26.11%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-12 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -720,13 +720,13 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 @keyframes archify-relay-comet-14 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
   1.699% { opacity: var(--flow-peak, 0.9); }
-  16.257% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  18.522%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  14.992% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  17.258%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-14 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  16.257% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  29%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  14.992% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  27.736%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-15 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
@@ -917,15 +917,15 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-node-11 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  34.447% { filter: var(--ambient-node-base-filter, none); }
-  36.146%, 40.394% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  51.438% { filter: var(--ambient-node-base-filter, none); }
+  38.258% { filter: var(--ambient-node-base-filter, none); }
+  39.957%, 44.205% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  55.249% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-12 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  40.478% { filter: var(--ambient-node-base-filter, none); }
-  42.177%, 46.425% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  57.469% { filter: var(--ambient-node-base-filter, none); }
+  41.867% { filter: var(--ambient-node-base-filter, none); }
+  43.567%, 47.814% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  58.858% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-13 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
@@ -1464,32 +1464,32 @@ opened. The complete license is preserved in
           <path data-edge-from="ctrl" data-edge-to="score" data-edge-label="Spielverlauf, Ergebnis" data-edge-key="7" data-composition-points="932,599;546,599" data-composition-crossover="halo" data-composition-independent="true" d="M 932 599 L 546 599" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 754 833 L 754 871 Q 754 883 766 883 L 938 883 Q 946 883 946 891 L 946 911" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="lokal" data-edge-to="game" data-edge-label="Tick berechnen" data-edge-key="8" data-composition-points="754,833;754,883;946,883;946,911" data-composition-crossover="halo" data-composition-independent="true" d="M 754 833 L 754 871 Q 754 883 766 883 L 938 883 Q 946 883 946 891 L 946 911" class="a-emphasis" data-animate="edge" style="--step: 8;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 782 833 L 782 843.4 Q 782 853 791.6 853 L 934 853 Q 946 853 946 865 L 946 911" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="lokal" data-edge-to="game" data-edge-label="Tick berechnen" data-edge-key="8" data-composition-points="782,833;782,853;946,853;946,911" data-composition-crossover="halo" data-composition-independent="true" d="M 782 833 L 782 843.4 Q 782 853 791.6 853 L 934 853 Q 946 853 946 865 L 946 911" class="a-emphasis" data-animate="edge" style="--step: 8;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1017 833 L 1017 911" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="online" data-edge-to="game" data-edge-label="Tick, wenn alle Befehle da" data-edge-key="9" data-composition-points="1017,833;1017,911" data-composition-crossover="halo" data-composition-independent="true" d="M 1017 833 L 1017 911" class="a-emphasis" data-animate="edge" style="--step: 9;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1102 825 L 1130 825 Q 1142 825 1142 837 L 1142 935 Q 1142 947 1130 947 L 1102 947" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="online" data-edge-to="game" data-edge-label="Tick, sobald alle Befehle da sind" data-edge-key="9" data-composition-points="1102,825;1142,825;1142,947;1102,947" data-composition-crossover="halo" data-composition-independent="true" d="M 1102 825 L 1130 825 Q 1142 825 1142 837 L 1142 935 Q 1142 947 1130 947 L 1102 947" class="a-emphasis" data-animate="edge" style="--step: 9;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
           <path data-graph-role="automatic-crossover-underlay" d="M 711 833 L 711 914" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="lokal" data-edge-to="bot" data-edge-label="Züge holen" data-edge-key="10" data-composition-points="711,833;711,914" data-composition-crossover="halo" data-composition-independent="true" d="M 711 833 L 711 914" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="lokal" data-edge-to="bot" data-edge-label="Befehle holen" data-edge-key="10" data-composition-points="711,833;711,914" data-composition-crossover="halo" data-composition-independent="true" d="M 711 833 L 711 914" class="a-default" data-animate="edge" style="--step: 10;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
-          <path data-graph-role="automatic-crossover-underlay" d="M 946 833 L 946 843.4 Q 946 853 936.4 853 L 794 853 Q 782 853 782 865 L 782 914" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="online" data-edge-to="bot" data-edge-label="Züge holen" data-edge-key="11" data-composition-points="946,833;946,853;782,853;782,914" data-composition-crossover="halo" data-composition-independent="true" d="M 946 833 L 946 843.4 Q 946 853 936.4 853 L 794 853 Q 782 853 782 865 L 782 914" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 974 833 L 974 871 Q 974 883 962 883 L 793 883 Q 782 883 782 894 L 782 914" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="online" data-edge-to="bot" data-edge-label="Befehle holen" data-edge-key="11" data-composition-points="974,833;974,883;782,883;782,914" data-composition-crossover="halo" data-composition-independent="true" d="M 974 833 L 974 871 Q 974 883 962 883 L 793 883 Q 782 883 782 894 L 782 914" class="a-default" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:12">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1252 477 L 1252 508 Q 1252 520 1240 520 L 1168 520 Q 1156 520 1156 532 L 1156 785 Q 1156 797 1144 797 L 1102 797" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="mm" data-edge-to="online" data-edge-label="Erzeugt beim Start" data-edge-key="12" data-composition-points="1252,477;1252,520;1156,520;1156,797;1102,797" data-composition-crossover="halo" data-composition-independent="true" d="M 1252 477 L 1252 508 Q 1252 520 1240 520 L 1168 520 Q 1156 520 1156 532 L 1156 785 Q 1156 797 1144 797 L 1102 797" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1295 477 L 1295 508 Q 1295 520 1283 520 L 1168 520 Q 1156 520 1156 532 L 1156 757 Q 1156 769 1144 769 L 1102 769" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mm" data-edge-to="online" data-edge-label="Erzeugt beim Start" data-edge-key="12" data-composition-points="1295,477;1295,520;1156,520;1156,769;1102,769" data-composition-crossover="halo" data-composition-independent="true" d="M 1295 477 L 1295 508 Q 1295 520 1283 520 L 1168 520 Q 1156 520 1156 532 L 1156 757 Q 1156 769 1144 769 L 1102 769" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:13">
           <path data-graph-role="automatic-crossover-underlay" d="M 1338 477 L 1338 530 Q 1338 542 1326 542 L 1182 542 Q 1170 542 1170 554 L 1170 587 Q 1170 599 1182 599 L 1210 599" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="mm" data-edge-to="netz" data-edge-label="Verbindung aufbauen" data-edge-key="13" data-composition-points="1338,477;1338,542;1170,542;1170,599;1210,599" data-composition-crossover="halo" data-composition-independent="true" d="M 1338 477 L 1338 530 Q 1338 542 1326 542 L 1182 542 Q 1170 542 1170 554 L 1170 587 Q 1170 599 1182 599 L 1210 599" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:14">
-          <path data-graph-role="automatic-crossover-underlay" d="M 1102 822 L 1226 822 Q 1238 822 1238 810 L 1238 632" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="online" data-edge-to="netz" data-edge-label="Befehle austauschen" data-edge-key="14" data-composition-points="1102,822;1238,822;1238,632" data-composition-crossover="halo" data-composition-independent="true" d="M 1102 822 L 1226 822 Q 1238 822 1238 810 L 1238 632" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 1102 797 L 1226 797 Q 1238 797 1238 785 L 1238 632" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="online" data-edge-to="netz" data-edge-label="Befehle austauschen" data-edge-key="14" data-composition-points="1102,797;1238,797;1238,632" data-composition-crossover="halo" data-composition-independent="true" d="M 1102 797 L 1226 797 Q 1238 797 1238 785 L 1238 632" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:15">
           <path data-graph-role="automatic-crossover-underlay" d="M 1338 632 L 1338 1007 Q 1338 1019 1326 1019 L 723 1019 Q 711 1019 711 1031 L 711 1247" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -1576,15 +1576,15 @@ opened. The complete license is preserved in
           <text x="108" y="457" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="108" dy="-8">Eigene Karten </tspan><tspan x="108" dy="16">bauen und teilen</tspan></text>
         </g>
 
-        <g id="node-ctrl" data-node-id="ctrl" data-node-label="GameController" tabindex="0" role="button" aria-label="GameController fokussieren, Spielsteuerung im Bildtakt, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Spielsteuerung im Bildtakt" data-node-context="App CreepSmash" data-node-card="">
-          <title>GameController · Spielsteuerung im Bildtakt · App CreepSmash</title>
+        <g id="node-ctrl" data-node-id="ctrl" data-node-label="GameController" tabindex="0" role="button" aria-label="GameController fokussieren, Steuert das laufende Spiel, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Steuert das laufende Spiel" data-node-context="App CreepSmash" data-node-card="">
+          <title>GameController · Steuert das laufende Spiel · App CreepSmash</title>
           <rect x="932" y="563" width="170" height="72" rx="8" class="c-mask"/>
           <rect x="932" y="563" width="170" height="72" rx="8" class="c-backend" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(944 591) scale(1)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text data-node-label="" x="970" y="591" class="t-primary" font-size="13.5" font-weight="600" text-anchor="start" data-card-width="126">GameController</text>
-          <text x="970" y="615" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="970" dy="-8">Spielsteuerung </tspan><tspan x="970" dy="16">im Bildtakt</tspan></text>
+          <text x="970" y="615" class="t-muted" font-size="11" text-anchor="start" data-card-width="126"><tspan x="970" dy="-8">Steuert das </tspan><tspan x="970" dy="16">laufende Spiel</tspan></text>
         </g>
 
         <g id="node-mm" data-node-id="mm" data-node-label="Matchmaker" tabindex="0" role="button" aria-label="Matchmaker fokussieren, Spielersuche und Warteraum, App CreepSmash" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Spielersuche und Warteraum" data-node-context="App CreepSmash" data-node-card="">
@@ -1793,32 +1793,32 @@ opened. The complete license is preserved in
           <text x="743" y="602" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="743" dy="0">Spielverlauf, Ergebnis</tspan></text>
         </g>
         <g data-edge-from="lokal" data-edge-to="game" data-edge-label="Tick berechnen" data-edge-key="8">
-          <rect x="794.5" y="872" width="111" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
-          <text x="850" y="886" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="850" dy="0">Tick berechnen</tspan></text>
+          <rect x="808.5" y="842" width="111" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
+          <text x="864" y="856" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="864" dy="0">Tick berechnen</tspan></text>
         </g>
-        <g data-edge-from="online" data-edge-to="game" data-edge-label="Tick, wenn alle Befehle da" data-edge-key="9">
-          <rect x="958.5" y="849" width="117" height="38" rx="11" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
-          <text x="1017" y="871" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1017" dy="-8">Tick, wenn </tspan><tspan x="1017" dy="16">alle Befehle da</tspan></text>
+        <g data-edge-from="online" data-edge-to="game" data-edge-label="Tick, sobald alle Befehle da sind" data-edge-key="9">
+          <rect x="1146" y="867" width="138" height="38" rx="11" class="c-mask c-pill c-pill-emphasis" data-pill-multiline=""/>
+          <text x="1215" y="889" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1215" dy="-8">Tick, sobald alle </tspan><tspan x="1215" dy="16">Befehle da sind</tspan></text>
         </g>
-        <g data-edge-from="lokal" data-edge-to="bot" data-edge-label="Züge holen" data-edge-key="10">
-          <rect x="624" y="858.5" width="83" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
-          <text x="665.5" y="872.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="665.5" dy="0">Züge holen</tspan></text>
+        <g data-edge-from="lokal" data-edge-to="bot" data-edge-label="Befehle holen" data-edge-key="10">
+          <rect x="659" y="858.5" width="104" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="711" y="872.5" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="711" dy="0">Befehle holen</tspan></text>
         </g>
-        <g data-edge-from="online" data-edge-to="bot" data-edge-label="Züge holen" data-edge-key="11">
-          <rect x="822.5" y="842" width="83" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
-          <text x="864" y="856" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="864" dy="0">Züge holen</tspan></text>
+        <g data-edge-from="online" data-edge-to="bot" data-edge-label="Befehle holen" data-edge-key="11">
+          <rect x="826" y="872" width="104" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="878" y="886" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="878" dy="0">Befehle holen</tspan></text>
         </g>
         <g data-edge-from="mm" data-edge-to="online" data-edge-label="Erzeugt beim Start" data-edge-key="12">
-          <rect x="1183" y="488" width="138" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
-          <text x="1252" y="502" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1252" dy="0">Erzeugt beim Start</tspan></text>
+          <rect x="1153" y="488" width="138" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
+          <text x="1222" y="502" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1222" dy="0">Erzeugt beim Start</tspan></text>
         </g>
         <g data-edge-from="mm" data-edge-to="netz" data-edge-label="Verbindung aufbauen" data-edge-key="13">
           <rect x="1181.5" y="531" width="145" height="22" rx="11" class="c-mask c-pill c-pill-default"/>
           <text x="1254" y="545" class="t-edge-default" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1254" dy="0">Verbindung aufbauen</tspan></text>
         </g>
         <g data-edge-from="online" data-edge-to="netz" data-edge-label="Befehle austauschen" data-edge-key="14">
-          <rect x="1165.5" y="720.5" width="145" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
-          <text x="1238" y="734.5" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1238" dy="0">Befehle austauschen</tspan></text>
+          <rect x="1165.5" y="708" width="145" height="22" rx="11" class="c-mask c-pill c-pill-emphasis"/>
+          <text x="1238" y="722" class="t-edge-emphasis" font-size="11" font-weight="500" text-anchor="middle"><tspan x="1238" dy="0">Befehle austauschen</tspan></text>
         </g>
         <g data-edge-from="netz" data-edge-to="gc" data-edge-label="Online: GameKit" data-edge-key="15">
           <rect x="652.5" y="1117.5" width="117" height="22" rx="11" class="c-mask c-pill c-pill-default"/>

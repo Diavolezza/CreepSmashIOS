@@ -203,5 +203,5 @@ flowchart TB
 | `NearbyFinder`, `StreamTransport` | Bonjour-Anmeldung und -Suche, TCP mit Längenangabe vor jeder Nachricht |
 | `GameCenter`, `GameCenterSession` | Anmeldung, Bestenlisten, Erfolge, Spielanfragen, Party-Codes. `GameCenterSession` wartet bis zu 30 s auf alle Spieler eines `GKMatch` und gibt es dann als `MeshLink` weiter. |
 | `ConnectionCheck` | Beobachtet Netzverbindung und Zeit im Hintergrund. Nach einem Verbindungsabbruch: War dieses Gerät online? (Abschnitt 6.4) |
-| `OnlinePresence` | Hält in CloudKit einen Eintrag, solange die App im Vordergrund ist. Zählt für die Mehrspielerseite, wie viele andere online sind und wie viele davon zufällige Gegner suchen. |
+| `OnlinePresence` | Speichert in CloudKit einen Eintrag, solange die App im Vordergrund ist. Zählt für die Mehrspielerseite, wie viele andere online sind und wie viele davon zufällige Gegner suchen. |
 | Speicher | Rekorde in `UserDefaults`, gespeichertes Spiel und eigene Karten in Application Support, Kartenbilder in Caches |

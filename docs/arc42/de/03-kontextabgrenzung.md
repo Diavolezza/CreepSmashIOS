@@ -88,7 +88,7 @@ flowchart LR
 | Schnittstelle | Risiko | Wirkung und Umgang |
 |---|---|---|
 | Game Center | Nicht erreichbar, oder Apple ändert GameKit | Keine Online-Spiele. Spiele in der Nähe und gegen den Computer gehen weiter. Siehe R1 und R4 in Abschnitt 11. |
-| CloudKit | Nicht erreichbar, oder auf dem Gerät ist kein iCloud-Konto angemeldet. | Ohne Antwort erscheint keine Anzahl. Ohne iCloud-Konto wird das Gerät nicht mitgezählt. Das Spiel ist davon unabhängig. |
+| CloudKit | CloudKit ist nicht erreichbar oder auf dem Gerät ist kein iCloud-Konto angemeldet. | Ohne Antwort erscheint keine Anzahl. Ohne iCloud-Konto wird das Gerät nicht mitgezählt. Das Spiel funktioniert trotzdem. |
 | Bonjour, lokales Netz | Der Spieler verweigert die Erlaubnis für das lokale Netz. | Spiele in der Nähe finden sich nicht. Die App zeigt, wo sich das in den iOS-Einstellungen erlauben lässt. |
 | www.apple.com | Apple entfernt oder ändert die Testseite. | Die Prüfung schlägt fehl. Nach einem Verbindungsabbruch gewinnt dann kein Gerät (ADR-8). Geprüft werden Status 200, Größe und Inhalt der Antwort. |
 | Kartendateien | Eine empfangene Datei ist zu groß, kaputt oder feindlich. | Gelesen werden höchstens 64 KB. Die App bietet die Karte nur an, wenn sie alle Regeln erfüllt (Abschnitt 8.3). |

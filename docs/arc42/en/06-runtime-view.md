@@ -76,7 +76,7 @@ with the code in its name, guests browse for it.
 Player 0 is host, guests connect only to it. Every device sends one bundle per tick: "my commands up to
 tick T". Most bundles are empty.
 
-As an animation to click through, together with the host handover: [online game step by step](https://diavolezza.github.io/creepsmash/online-game.html).
+An [animation](https://diavolezza.github.io/creepsmash/online-game.html) shows this step by step, followed by the host handover.
 
 ```mermaid
 sequenceDiagram
@@ -133,7 +133,7 @@ round ends without a winner.
 The host leaves while at least two other people play. The game stops on all devices: "… is gone, the
 connection is being rebuilt".
 
-Also as an animation, from step 7: [online game step by step](https://diavolezza.github.io/creepsmash/online-game.html).
+The [animation of the online game](https://diavolezza.github.io/creepsmash/online-game.html) shows the host handover from step 7.
 
 ```mermaid
 sequenceDiagram

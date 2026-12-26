@@ -278,8 +278,8 @@ So steht jedes Asset unter der MIT-Lizenz. Jede Änderung lässt sich wiederhole
 
 Game Center, Rekorde, Ton, Musik, der Weg zur Kartenwerkstatt und der Eingang für empfangene Karten gibt
 es einmal pro App. `AppServices.live` in `Services.swift` erzeugt sie. Nur dort steht `.shared`.
-Ausnahmen: `OnlinePresence` wird direkt über `.shared` benutzt, ebenso die Tonklassen in `SoundManager.swift`
-untereinander.
+Ausnahmen: `OnlinePresence` wird direkt über `.shared` benutzt. Auch die Tonklassen in `SoundManager.swift`
+greifen untereinander so zu.
 
 | Nutzer | Wie er die Dienste bekommt |
 |---|---|

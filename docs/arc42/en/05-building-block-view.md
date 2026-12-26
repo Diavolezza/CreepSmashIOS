@@ -203,5 +203,5 @@ flowchart TB
 | `NearbyFinder`, `StreamTransport` | Bonjour advertising and browsing, TCP with length-prefixed messages |
 | `GameCenter`, `GameCenterSession` | Sign-in, leaderboards, achievements, match requests, party codes. `GameCenterSession` waits up to 30 s for all players of a `GKMatch`, then hands it over as `MeshLink`. |
 | `ConnectionCheck` | Watches network path and background time. After a lost connection: was this device online? (section 6.4) |
-| `OnlinePresence` | Keeps an entry in CloudKit while the app is in front. Counts for the multiplayer page how many others are online and how many of them search for random opponents. |
+| `OnlinePresence` | Keeps an entry in CloudKit while the app is in the foreground. Counts for the multiplayer page how many others are online and how many of them search for random opponents. |
 | Stores | Records in `UserDefaults`, saved game and own maps in Application Support, map pictures in Caches |

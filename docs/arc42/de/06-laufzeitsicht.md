@@ -77,7 +77,7 @@ Bonjour-Dienst mit dem Code im Namen an, die Gäste suchen danach.
 Spieler 0 ist Host, Gäste sind nur mit ihm verbunden. Jedes Gerät sendet pro Tick ein Bündel: „meine
 Befehle bis Tick T“. Die meisten Bündel sind leer.
 
-Als Animation zum Durchklicken, zusammen mit der Host-Übergabe: [Online-Spiel Schritt für Schritt](https://diavolezza.github.io/creepsmash/online-spiel.html).
+Eine [Animation](https://diavolezza.github.io/creepsmash/online-spiel.html) zeigt den Ablauf Schritt für Schritt, danach auch die Host-Übergabe.
 
 ```mermaid
 sequenceDiagram
@@ -134,7 +134,7 @@ verursacht hat. Die Runde endet ohne Sieger.
 Der Host geht, während mindestens zwei andere Menschen spielen. Das Spiel hält auf allen Geräten an: „… ist
 weg, die Verbindung wird neu aufgebaut“.
 
-Auch als Animation, ab Schritt 7: [Online-Spiel Schritt für Schritt](https://diavolezza.github.io/creepsmash/online-spiel.html).
+Die [Animation zum Online-Spiel](https://diavolezza.github.io/creepsmash/online-spiel.html) zeigt die Host-Übergabe ab Schritt 7.
 
 ```mermaid
 sequenceDiagram

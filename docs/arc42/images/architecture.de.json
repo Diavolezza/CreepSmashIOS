@@ -686,7 +686,7 @@
    "id": "ctrl",
    "type": "backend",
    "label": "GameController",
-   "sublabel": "Spielsteuerung im Bildtakt",
+   "sublabel": "Steuert das laufende Spiel",
    "sources": [
     {
      "path": "CreepSmash/GameController.swift",
@@ -694,7 +694,7 @@
      "end_line": 278
     }
    ],
-   "detail": "Berechnet je Bild alle fälligen Ticks, höchstens fünf. Danach werden Effekte, Ton und Anzeige aktualisiert."
+   "detail": "Berechnet bei jedem Bild die fälligen Ticks, höchstens fünf auf einmal. Danach werden Effekte, Ton und Anzeige aktualisiert."
   },
   {
    "id": "mm",
@@ -713,7 +713,7 @@
      "end_line": 387
     }
    ],
-   "detail": "Gemeinsamer Ablauf für Runden in der Nähe und über Game Center. Der Warteraum selbst (HostLobby, GuestLobby) liegt in CreepSmashCore."
+   "detail": "Sucht Mitspieler in der Nähe und über Game Center. Der Code des Warteraums (HostLobby, GuestLobby) liegt in CreepSmashCore."
   },
   {
    "id": "netz",
@@ -755,7 +755,7 @@
      "end_line": 76
     }
    ],
-   "detail": "Führt die Statistik während des Spiels und wertet es am Ende einmal aus. Spiele auf eigenen Karten zählen nicht."
+   "detail": "Führt während des Spiels die Statistik. Am Ende wird das Spiel einmal ausgewertet. Spiele auf eigenen Karten zählen nicht."
   },
   {
    "id": "praesenz",
@@ -825,7 +825,7 @@
      "end_line": 220
     }
    ],
-   "detail": "Überträgt nur Befehle. Ein Tick wird erst berechnet, wenn die Befehle aller Mitspieler dafür da sind."
+   "detail": "Überträgt nur Befehle. Ein Tick wird erst berechnet, wenn die Befehle aller Mitspieler für diesen Tick eingetroffen sind."
   },
   {
    "id": "bot",
@@ -844,7 +844,7 @@
      "end_line": 164
     }
    ],
-   "detail": "Drei Stärken. In Netzwerkspielen wird der Bot auf jedem Gerät mit demselben Startwert berechnet."
+   "detail": "Spielt in drei Stärken. In Netzwerkspielen berechnet jedes Gerät den Bot mit demselben Startwert."
   },
   {
    "id": "game",
@@ -863,7 +863,7 @@
      "end_line": 105
     }
    ],
-   "detail": "Deterministische Simulation mit ganzen Zahlen. Gleiche Befehle im gleichen Tick ergeben auf jedem Gerät denselben Zustand."
+   "detail": "Deterministische Simulation mit ganzen Zahlen. Die gleichen Befehle im gleichen Tick führen auf jedem Gerät zum selben Spielstand."
   },
   {
    "id": "bilder",
@@ -926,7 +926,7 @@
      "end_line": 31
     }
    ],
-   "detail": "Ein Eintrag je geöffneter App mit Zeit, Protokollversion und Suchstatus."
+   "detail": "Ein Eintrag für jede geöffnete App: Zeit, Protokollversion und Suche nach zufälligen Gegnern."
   },
   {
    "id": "geraete",
@@ -1077,7 +1077,7 @@
     }
    ],
    "variant": "emphasis",
-   "detail": "Dasselbe Protokoll Match wie beim Spiel gegen den Computer."
+   "detail": "Auch hier ruft der GameController nur das Protokoll Match auf."
   },
   {
    "from": "ctrl",
@@ -1111,7 +1111,7 @@
   {
    "from": "online",
    "to": "game",
-   "label": "Tick, wenn alle Befehle da",
+   "label": "Tick, sobald alle Befehle da sind",
    "citations": [
     {
      "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
@@ -1120,12 +1120,12 @@
     }
    ],
    "variant": "emphasis",
-   "detail": "Fehlen Befehle eines Mitspielers, wartet das Spiel."
+   "detail": "Das Spiel wartet, bis die Befehle aller Mitspieler da sind."
   },
   {
    "from": "lokal",
    "to": "bot",
-   "label": "Züge holen",
+   "label": "Befehle holen",
    "citations": [
     {
      "path": "CreepSmashCore/Sources/CreepSmashCore/Match.swift",
@@ -1137,7 +1137,7 @@
   {
    "from": "online",
    "to": "bot",
-   "label": "Züge holen",
+   "label": "Befehle holen",
    "citations": [
     {
      "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
@@ -1198,7 +1198,7 @@
     }
    ],
    "variant": "emphasis",
-   "detail": "Gesendet werden die eigenen Befehle, dazu Prüfsummen des Spielzustands. Die Befehle der Mitspieler kommen auf demselben Weg zurück."
+   "detail": "Jedes Gerät sendet seine Befehle und Prüfsummen des Spielstands. Die Befehle der Mitspieler kommen über dieselbe Verbindung."
   },
   {
    "from": "netz",
@@ -1357,22 +1357,22 @@
    "dot": "cyan",
    "title": "Kein eigener Spielserver",
    "items": [
-    "Jedes Gerät berechnet das ganze Spiel. Übertragen werden nur die Befehle der Spieler.",
-    "Prüfsummen zeigen, ob die Geräte unterschiedlich gerechnet haben."
+    "Jedes Gerät berechnet das ganze Spiel. Zwischen den Geräten werden nur die Befehle der Spieler übertragen.",
+    "Prüfsummen zeigen, ob alle Geräte denselben Spielstand berechnet haben."
    ]
   },
   {
    "dot": "amber",
    "title": "Verbindungsabbruch",
    "items": [
-    "Ein Gerät verbindet als Host alle Mitspieler. Fällt es aus, übernimmt das nächste Gerät."
+    "Alle Geräte sind mit einem Gerät verbunden, dem Host. Fällt es aus, wird ein anderes Gerät Host."
    ]
   },
   {
    "dot": "emerald",
    "title": "Spiel gegen den Computer",
    "items": [
-    "Es läuft ganz auf dem Gerät und kann später fortgesetzt werden."
+    "Das Spiel läuft nur auf dem eigenen Gerät und kann später fortgesetzt werden."
    ]
   }
  ]

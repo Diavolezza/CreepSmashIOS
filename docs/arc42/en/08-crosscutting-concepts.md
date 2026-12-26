@@ -273,8 +273,8 @@ So every asset is under the MIT License and every change is reproducible.
 
 Game Center, records, sounds, music, the route to the map workshop and the inbox for received maps exist
 once per app. `AppServices.live` in `Services.swift` creates them. Only there does `.shared` appear.
-Exceptions: `OnlinePresence` is used directly through `.shared`, as are the sound classes in
-`SoundManager.swift` among themselves.
+Exceptions: `OnlinePresence` is used directly through `.shared`. The sound classes in `SoundManager.swift`
+also access each other this way.
 
 | Consumer | How it gets the services |
 |---|---|

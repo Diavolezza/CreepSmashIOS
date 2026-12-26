@@ -1,22 +1,22 @@
 # Overview picture and animation
 
-`architecture.de.svg` and `architecture.en.svg` and the interactive pages
+`architecture.de.svg`, `architecture.en.svg` and the interactive pages
 ([German](https://diavolezza.github.io/creepsmash/architektur.html),
 [English](https://diavolezza.github.io/creepsmash/architecture.html)) are generated from the `.json` files here with
 [Archify](https://github.com/tt-a1i/archify) 3.4. Do not edit the SVG files or the pages.
 
 The animation of the online game in section 6 ([German](https://diavolezza.github.io/creepsmash/online-spiel.html),
-[English](https://diavolezza.github.io/creepsmash/online-game.html)) is made from `online-game.de.json` and
+[English](https://diavolezza.github.io/creepsmash/online-game.html)) is generated from `online-game.de.json` and
 `online-game.en.json`. The page can export it as a video.
 
 ## Checking the picture and the animation
 
 After larger changes to the app, compare the picture with section 5: new, removed or renamed building blocks, new
-connections, new external services. Small changes inside a building block do not matter.
+connections, new external services. Small changes inside a building block do not affect the picture.
 
 After changes to lockstep or the host handover, compare the animation with sections 6.3 and 6.5.
 
-## Making it again
+## Generating them again
 
 1. Change the German and the English `.json` file alike. In the overview picture each building block names
    its source lines.

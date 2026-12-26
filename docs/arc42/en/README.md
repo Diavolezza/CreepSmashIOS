@@ -11,10 +11,11 @@ with two to four people without a server of its own.
 
 [![Architecture of CreepSmash: app, game core CreepSmashCore and Apple's services](../images/architecture.en.svg)](https://diavolezza.github.io/creepsmash/architecture.html)
 
-To click through, with explanations and links to the code: [interactive page](https://diavolezza.github.io/creepsmash/architecture.html).
+On the [interactive page](https://diavolezza.github.io/creepsmash/architecture.html) you can click the building blocks. It has explanations and links
+to the code.
 
-Green is the course of a game. The lobby is drawn with the `Matchmaker`, its code lies in `CreepSmashCore`.
-Sound, music, the online check and `tools/` are left out. Details in section 5.
+The green arrows show the course of a game. In the picture the lobby belongs to the `Matchmaker`, its code is in
+`CreepSmashCore`. Sound, music, the online check and `tools/` are not in the picture. Section 5 has the details.
 
 ## Sections
 
@@ -45,7 +46,7 @@ All diagrams in the sections are [Mermaid](https://mermaid.js.org/) blocks, draw
 the text in the `mermaid` block. The [Mermaid Live Editor](https://mermaid.live/) shows the result while
 typing. No extra tool needed.
 
-The overview picture above is made with [Archify](https://github.com/tt-a1i/archify) from
-[`architecture.en.json`](../images/architecture.en.json). **After larger changes to the app it must be made
-again** if building blocks or connections in it are no longer right. The steps are in
+The overview picture above is generated with [Archify](https://github.com/tt-a1i/archify) from
+[`architecture.en.json`](../images/architecture.en.json). **After larger changes to the app it must be
+generated again** if building blocks or connections in it no longer match the app. The steps are in
 [`images/README.md`](../images/README.md).

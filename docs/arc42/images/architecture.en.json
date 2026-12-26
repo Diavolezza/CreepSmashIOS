@@ -86,7 +86,7 @@
    "id": "ctrl",
    "type": "backend",
    "label": "GameController",
-   "sublabel": "Runs the game per frame",
+   "sublabel": "Controls the running game",
    "sources": [
     {
      "path": "CreepSmash/GameController.swift",
@@ -94,7 +94,7 @@
      "end_line": 278
     }
    ],
-   "detail": "Computes all ticks due in each frame, at most five. Then effects, sound and display are updated."
+   "detail": "Computes the ticks due in each frame, at most five at once. Then effects, sound and display are updated."
   },
   {
    "id": "mm",
@@ -113,7 +113,7 @@
      "end_line": 387
     }
    ],
-   "detail": "The same steps for rounds nearby and over Game Center. The lobby itself (HostLobby, GuestLobby) is in CreepSmashCore."
+   "detail": "Finds players nearby and through Game Center. The code of the lobby (HostLobby, GuestLobby) is in CreepSmashCore."
   },
   {
    "id": "netz",
@@ -155,7 +155,7 @@
      "end_line": 76
     }
    ],
-   "detail": "Keeps the statistics during the game and evaluates it once at the end. Games on own maps do not count."
+   "detail": "Keeps the statistics during the game. At the end the game is evaluated once. Games on own maps do not count."
   },
   {
    "id": "praesenz",
@@ -169,7 +169,7 @@
      "end_line": 102
     }
    ],
-   "detail": "While the app is in the foreground, an entry with a random ID is renewed every 30 seconds. It is deleted on leaving."
+   "detail": "While the app is in the foreground, an entry with a random ID is renewed every 30 seconds. It is deleted when the player leaves the app."
   },
   {
    "id": "speicher",
@@ -225,7 +225,7 @@
      "end_line": 220
     }
    ],
-   "detail": "Transfers commands only. A tick is computed only when the commands of all players for it have arrived."
+   "detail": "Sends only commands. A tick is computed only when the commands of all players for this tick have arrived."
   },
   {
    "id": "bot",
@@ -244,7 +244,7 @@
      "end_line": 164
     }
    ],
-   "detail": "Three strengths. In network games the bot is computed on every device with the same seed."
+   "detail": "Plays at three levels. In network games every device computes the bot with the same seed."
   },
   {
    "id": "game",
@@ -263,7 +263,7 @@
      "end_line": 105
     }
    ],
-   "detail": "Deterministic simulation with integers. The same commands in the same tick give the same state on every device."
+   "detail": "Deterministic simulation with integers. The same commands in the same tick lead to the same game state on every device."
   },
   {
    "id": "bilder",
@@ -326,7 +326,7 @@
      "end_line": 31
     }
    ],
-   "detail": "One entry per open app with time, protocol version and search status."
+   "detail": "One entry for every open app: time, protocol version and search for random opponents."
   },
   {
    "id": "geraete",
@@ -464,7 +464,7 @@
   {
    "from": "ctrl",
    "to": "online",
-   "label": "Against people",
+   "label": "Against other players",
    "citations": [
     {
      "path": "CreepSmash/CreepSmashApp.swift",
@@ -477,12 +477,12 @@
     }
    ],
    "variant": "emphasis",
-   "detail": "The same protocol Match as in the game against the computer."
+   "detail": "Here too, GameController calls only the protocol Match."
   },
   {
    "from": "ctrl",
    "to": "score",
-   "label": "Course, result",
+   "label": "Game events, result",
    "citations": [
     {
      "path": "CreepSmash/GameController.swift",
@@ -520,12 +520,12 @@
     }
    ],
    "variant": "emphasis",
-   "detail": "If commands of a player are missing, the game waits."
+   "detail": "The game waits until the commands of all players have arrived."
   },
   {
    "from": "lokal",
    "to": "bot",
-   "label": "Get moves",
+   "label": "Get commands",
    "citations": [
     {
      "path": "CreepSmashCore/Sources/CreepSmashCore/Match.swift",
@@ -537,7 +537,7 @@
   {
    "from": "online",
    "to": "bot",
-   "label": "Get moves",
+   "label": "Get commands",
    "citations": [
     {
      "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
@@ -598,7 +598,7 @@
     }
    ],
    "variant": "emphasis",
-   "detail": "A device sends its own commands and checksums of the game state. The commands of the other players come back the same way."
+   "detail": "Every device sends its commands and checksums of the game state. The commands of the other players come over the same connection."
   },
   {
    "from": "netz",
@@ -757,22 +757,22 @@
    "dot": "cyan",
    "title": "No game server",
    "items": [
-    "Every device computes the whole game. Only the commands of the players are transferred.",
-    "Checksums show whether the devices computed different results."
+    "Every device computes the whole game. Only the players' commands are sent between the devices.",
+    "Checksums show whether all devices have computed the same game state."
    ]
   },
   {
    "dot": "amber",
    "title": "Lost connection",
    "items": [
-    "One device connects all players as host. If it drops out, the next device takes over."
+    "All devices are connected to one device, the host. If it drops out, another device becomes the host."
    ]
   },
   {
    "dot": "emerald",
    "title": "Game against the computer",
    "items": [
-    "It runs entirely on the device and can be continued later."
+    "The game runs only on the player's own device and can be continued later."
    ]
   }
  ]

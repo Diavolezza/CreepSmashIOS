@@ -11,10 +11,12 @@ im App Store und spielt online mit zwei bis vier Personen ohne eigenen Server.
 
 [![Architektur von CreepSmash: App, Spielkern CreepSmashCore und die Dienste von Apple](../images/architecture.de.svg)](https://diavolezza.github.io/creepsmash/architektur.html)
 
-Anklickbar mit Erklärungen und Links zum Code: [interaktive Seite](https://diavolezza.github.io/creepsmash/architektur.html).
+Auf der [interaktiven Seite](https://diavolezza.github.io/creepsmash/architektur.html) lassen sich die Bausteine anklicken. Dort stehen Erklärungen und
+Links zum Code.
 
-Grün ist der Spielablauf. Der Warteraum steht beim `Matchmaker`, sein Code liegt in `CreepSmashCore`. Ton, Musik,
-die Online-Prüfung und `tools/` fehlen im Bild. Einzelheiten in Abschnitt 5.
+Die grünen Pfeile zeigen den Ablauf eines Spiels. Der Warteraum gehört im Bild zum `Matchmaker`, sein Code liegt
+in `CreepSmashCore`. Nicht im Bild sind Ton, Musik, die Online-Prüfung und `tools/`. Einzelheiten stehen in
+Abschnitt 5.
 
 ## Abschnitte
 
@@ -47,7 +49,7 @@ beim Tippen. Kein weiteres Werkzeug nötig.
 
 Das Überblicksbild oben ist mit [Archify](https://github.com/tt-a1i/archify) aus
 [`architecture.de.json`](../images/architecture.de.json) erzeugt. **Nach größeren Umbauten der App muss es neu
-erzeugt werden**, wenn Bausteine oder Verbindungen im Bild nicht mehr stimmen. Der Ablauf steht in
+erzeugt werden**, wenn Bausteine oder Verbindungen im Bild nicht mehr stimmen. Die Anleitung steht in
 [`images/README.md`](../images/README.md).
 
 Bezeichner aus dem Code (Klassen, Methoden, Nachrichten) bleiben in beiden Sprachfassungen englisch.

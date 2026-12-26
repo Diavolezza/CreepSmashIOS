@@ -88,7 +88,7 @@ flowchart LR
 | Interface | Risk | Effect and handling |
 |---|---|---|
 | Game Center | Not available, or Apple changes GameKit | No online games. Games nearby and against the computer still work. See R1 and R4 in section 11. |
-| CloudKit | Not available, or no iCloud account on the device. | Without an answer no count is shown. Without an iCloud account the device is not counted. The game does not depend on it. |
+| CloudKit | CloudKit is not available or there is no iCloud account on the device. | Without an answer no count is shown. Without an iCloud account the device is not counted. The game still works. |
 | Bonjour, local network | The player denies the permission for the local network. | Games nearby cannot find each other. The app shows where to allow it in the iOS settings. |
 | www.apple.com | Apple removes or changes the test page. | The check fails. After a lost connection no device wins (ADR-8). The answer is checked for status 200, size and content. |
 | Map files | A received file is too large, broken or hostile. | At most 64 KB are read. The app offers the map only if it passes all rules (section 8.3). |

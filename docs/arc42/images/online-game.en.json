@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "kind": "story-choreography",
- "title": "CreepSmash: how the online game stays the same on all devices",
+ "title": "CreepSmash: online game step by step",
  "locale": "en",
  "views": [
   {
@@ -94,7 +94,7 @@
       "id": "s1",
       "type": "backend",
       "label": "Game on guest 1",
-      "sublabel": "computes tick by tick",
+      "sublabel": "computes every tick",
       "pos": [
        60,
        340
@@ -108,7 +108,7 @@
       "id": "sh",
       "type": "backend",
       "label": "Game on the host",
-      "sublabel": "computes tick by tick",
+      "sublabel": "computes every tick",
       "pos": [
        430,
        340
@@ -122,7 +122,7 @@
       "id": "s2",
       "type": "backend",
       "label": "Game on guest 2",
-      "sublabel": "computes tick by tick",
+      "sublabel": "computes every tick",
       "pos": [
        800,
        340
@@ -152,7 +152,7 @@
       "id": "hg2",
       "from": "host",
       "to": "g2",
-      "label": "Host and guest 1",
+      "label": "Commands host, guest 1",
       "variant": "emphasis"
      },
      {
@@ -165,7 +165,7 @@
       "id": "hg1",
       "from": "host",
       "to": "g1",
-      "label": "Host and guest 2"
+      "label": "Commands host, guest 2"
      },
      {
       "id": "r1",
@@ -332,13 +332,13 @@
  ],
  "steps": [
   {
-   "title": "Three devices, one round",
-   "body": "Every device computes the whole game itself. Only the commands of the players are transferred.",
+   "title": "One round on three devices",
+   "body": "Every device computes the whole game itself. Only the players' commands are sent between the devices.",
    "view": "lock"
   },
   {
    "title": "A player builds a tower",
-   "body": "Guest 1 taps in tick 100. The tower will appear in tick 105. This leaves time for the transfer.",
+   "body": "The game runs in ticks of 50 milliseconds. Guest 1 taps in tick 100, but the tower is not built until tick 105. In the meantime the command is sent to the other devices.",
    "view": "lock",
    "trace": {
     "edges": [
@@ -348,7 +348,7 @@
   },
   {
    "title": "The command goes to the host",
-   "body": "The guests are connected only to the host, not to each other.",
+   "body": "One device is the host. All others are guests and are connected only to the host. So the command goes to the host first.",
    "view": "lock",
    "trace": {
     "edges": [
@@ -357,8 +357,8 @@
    }
   },
   {
-   "title": "The host forwards it",
-   "body": "Guest 2 gets the command of guest 1 and also the commands of the host.",
+   "title": "The host forwards the command",
+   "body": "The host sends the command of guest 1 to guest 2. It also sends its own commands.",
    "view": "lock",
    "trace": {
     "edges": [
@@ -367,8 +367,8 @@
    }
   },
   {
-   "title": "Guest 2 reports too",
-   "body": "Guest 2 has done nothing and still sends a message: \"Nothing from me up to tick 105.\" The host forwards this one too.",
+   "title": "Guest 2 also sends a message",
+   "body": "Guest 2 has not built anything and reports: \"No commands up to tick 105.\" The host forwards this message to guest 1 too.",
    "view": "lock",
    "trace": {
     "edges": [
@@ -378,8 +378,8 @@
    }
   },
   {
-   "title": "Tick 105 on all devices",
-   "body": "A device computes tick 105 only when it has the commands of all players. Then the tower is there on all devices in the same tick.",
+   "title": "The tower is built in tick 105 on all devices",
+   "body": "Each device waits until it has the commands of all players up to tick 105. Only then does it compute this tick. So the tower is built in the same tick on all devices.",
    "view": "lock",
    "trace": {
     "edges": [
@@ -392,21 +392,21 @@
    "relabel": [
     {
      "node": "s1",
-     "subtitle": "tower is there"
+     "subtitle": "tower built"
     },
     {
      "node": "sh",
-     "subtitle": "tower is there"
+     "subtitle": "tower built"
     },
     {
      "node": "s2",
-     "subtitle": "tower is there"
+     "subtitle": "tower built"
     }
    ]
   },
   {
-   "title": "The host is gone",
-   "body": "The game stops on both devices. The person with the lowest player number becomes the new host.",
+   "title": "The host drops out",
+   "body": "The game stops on the two other devices. The player with the lowest player number becomes the new host, here guest 1.",
    "view": "hand",
    "transition": {
     "from": "lock",
@@ -429,8 +429,8 @@
    }
   },
   {
-   "title": "Guest 1 takes over",
-   "body": "Guest 2 connects to it and sends the commands of the last 200 ticks, that is 10 seconds.",
+   "title": "Guest 1 becomes the new host",
+   "body": "Guest 2 connects to guest 1 and sends it the commands of the last 10 seconds (200 ticks).",
    "view": "hand",
    "relabel": [
     {
@@ -445,8 +445,8 @@
    }
   },
   {
-   "title": "Filling the gaps",
-   "body": "The new host merges both lists and sends back what is missing. It also sets the tick in which the old host drops out.",
+   "title": "The new host adds missing commands",
+   "body": "It merges the commands of both devices and sends guest 2 the missing ones. It also sets the tick in which the old host leaves the game.",
    "view": "hand",
    "trace": {
     "edges": [
@@ -455,8 +455,8 @@
    }
   },
   {
-   "title": "On from the same state",
-   "body": "After a countdown of 3 seconds both play on.",
+   "title": "The game goes on",
+   "body": "Both devices now have the same game state. After a countdown of 3 seconds the game goes on.",
    "view": "hand",
    "trace": {
     "edges": [
