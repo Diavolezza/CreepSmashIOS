@@ -1,0 +1,733 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Architektur von CreepSmash",
+  "locale": "de",
+  "translations": {
+   "legend.title": "Legende",
+   "page.title": "{title} Diagramm",
+   "diagram.description.architecture": "Ein von Archify erstelltes Architekturdiagramm."
+  },
+  "output": "architecture.de.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/Diavolezza/CreepSmashIOS.git",
+   "revision": "872bdee75f91b21432cc04202b331be2668978c8"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Oberfläche"
+    },
+    "backend": {
+     "label": "Logik"
+    },
+    "database": {
+     "label": "Speicher"
+    },
+    "cloud": {
+     "label": "Apple-Dienst"
+    },
+    "messagebus": {
+     "label": "Netzwerk"
+    },
+    "external": {
+     "label": "Außerhalb der App"
+    }
+   }
+  }
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "spieler",
+   "type": "external",
+   "label": "Spieler",
+   "sublabel": "iPhone, iPad oder Mac",
+   "icon": "person"
+  },
+  {
+   "id": "ui",
+   "type": "frontend",
+   "label": "Oberfläche",
+   "sublabel": "SwiftUI: Menü, Spielfeld, Panel",
+   "sources": [
+    {
+     "path": "CreepSmash/CreepSmashApp.swift",
+     "line": 105,
+     "end_line": 131
+    }
+   ]
+  },
+  {
+   "id": "werkstatt",
+   "type": "frontend",
+   "label": "Werkstatt",
+   "sublabel": "Eigene Karten bauen und teilen",
+   "sources": [
+    {
+     "path": "CreepSmash/MapSharing.swift",
+     "line": 8,
+     "end_line": 31
+    },
+    {
+     "path": "CreepSmash/MapSharing.swift",
+     "line": 69,
+     "end_line": 88
+    }
+   ]
+  },
+  {
+   "id": "ctrl",
+   "type": "backend",
+   "label": "GameController",
+   "sublabel": "Spielsteuerung im Bildtakt",
+   "sources": [
+    {
+     "path": "CreepSmash/GameController.swift",
+     "line": 247,
+     "end_line": 278
+    }
+   ]
+  },
+  {
+   "id": "mm",
+   "type": "backend",
+   "label": "Matchmaker",
+   "sublabel": "Spielersuche und Warteraum",
+   "sources": [
+    {
+     "path": "CreepSmash/Matchmaker.swift",
+     "line": 126,
+     "end_line": 140
+    },
+    {
+     "path": "CreepSmash/Matchmaker.swift",
+     "line": 373,
+     "end_line": 387
+    }
+   ]
+  },
+  {
+   "id": "netz",
+   "type": "messagebus",
+   "label": "Verbindungen",
+   "sublabel": "TCP oder GameKit",
+   "sources": [
+    {
+     "path": "CreepSmash/Nearby.swift",
+     "line": 7
+    },
+    {
+     "path": "CreepSmash/GameCenterSession.swift",
+     "line": 88,
+     "end_line": 96
+    },
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/NetMessages.swift",
+     "line": 7,
+     "end_line": 14
+    }
+   ]
+  },
+  {
+   "id": "score",
+   "type": "backend",
+   "label": "Scorekeeper",
+   "sublabel": "Statistik, Rekorde, Spielstand",
+   "sources": [
+    {
+     "path": "CreepSmash/Scorekeeper.swift",
+     "line": 9,
+     "end_line": 24
+    },
+    {
+     "path": "CreepSmash/Scorekeeper.swift",
+     "line": 60,
+     "end_line": 76
+    }
+   ]
+  },
+  {
+   "id": "praesenz",
+   "type": "backend",
+   "label": "OnlinePresence",
+   "sublabel": "Zählt Spieler, die online sind",
+   "sources": [
+    {
+     "path": "CreepSmash/OnlinePresence.swift",
+     "line": 76,
+     "end_line": 102
+    }
+   ]
+  },
+  {
+   "id": "speicher",
+   "type": "database",
+   "label": "Gerätespeicher",
+   "sublabel": "UserDefaults und Dateien",
+   "sources": [
+    {
+     "path": "CreepSmash/ProgressStore.swift",
+     "line": 24,
+     "end_line": 30
+    },
+    {
+     "path": "CreepSmash/SavedGameStore.swift",
+     "line": 7,
+     "end_line": 22
+    },
+    {
+     "path": "CreepSmash/CustomMapLibrary.swift",
+     "line": 13,
+     "end_line": 17
+    }
+   ]
+  },
+  {
+   "id": "lokal",
+   "type": "backend",
+   "label": "LocalMatch",
+   "sublabel": "Spiel gegen den Computer",
+   "sources": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/Match.swift",
+     "line": 12,
+     "end_line": 54
+    }
+   ]
+  },
+  {
+   "id": "online",
+   "type": "backend",
+   "label": "NetworkMatch",
+   "sublabel": "Lockstep, 2 bis 4 Spieler",
+   "sources": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
+     "line": 27
+    },
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
+     "line": 193,
+     "end_line": 220
+    }
+   ]
+  },
+  {
+   "id": "bot",
+   "type": "backend",
+   "label": "Bot",
+   "sublabel": "Computergegner",
+   "sources": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/Bot.swift",
+     "line": 1,
+     "end_line": 30
+    },
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
+     "line": 160,
+     "end_line": 164
+    }
+   ]
+  },
+  {
+   "id": "game",
+   "type": "backend",
+   "label": "Game",
+   "sublabel": "Simulation aller Spielfelder",
+   "sources": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/Game.swift",
+     "line": 1,
+     "end_line": 6
+    },
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/Game.swift",
+     "line": 86,
+     "end_line": 105
+    }
+   ]
+  },
+  {
+   "id": "bilder",
+   "type": "backend",
+   "label": "MapRenderer",
+   "sublabel": "Zeichnet Kartenbilder",
+   "sources": [
+    {
+     "path": "CreepSmashCore/Package.swift",
+     "line": 7,
+     "end_line": 20
+    }
+   ]
+  },
+  {
+   "id": "vorschau",
+   "type": "frontend",
+   "label": "Quick Look",
+   "sublabel": "Vorschau und Symbol",
+   "sources": [
+    {
+     "path": "MapPreview/PreviewViewController.swift",
+     "line": 65
+    },
+    {
+     "path": "MapThumbnail/ThumbnailProvider.swift",
+     "line": 12
+    }
+   ]
+  },
+  {
+   "id": "gc",
+   "type": "cloud",
+   "label": "Game Center",
+   "sublabel": "Spielersuche, Bestenlisten",
+   "sources": [
+    {
+     "path": "CreepSmash/GameCenter+Matchmaking.swift",
+     "line": 43
+    },
+    {
+     "path": "CreepSmash/GameCenter+Records.swift",
+     "line": 18,
+     "end_line": 35
+    }
+   ]
+  },
+  {
+   "id": "ck",
+   "type": "cloud",
+   "label": "CloudKit",
+   "sublabel": "Öffentliche Datenbank",
+   "sources": [
+    {
+     "path": "CreepSmash/OnlinePresence.swift",
+     "line": 20,
+     "end_line": 31
+    }
+   ]
+  },
+  {
+   "id": "geraete",
+   "type": "external",
+   "label": "Andere Geräte",
+   "sublabel": "CreepSmash der Mitspieler",
+   "icon": "mobile",
+   "sources": [
+    {
+     "path": "CreepSmash/Nearby.swift",
+     "line": 194,
+     "end_line": 202
+    }
+   ]
+  },
+  {
+   "id": "dateien",
+   "type": "external",
+   "label": "Kartendateien",
+   "sublabel": "Dateien, AirDrop, Nachrichten",
+   "icon": "doc",
+   "sources": [
+    {
+     "path": "CreepSmash/MapSharing.swift",
+     "line": 10,
+     "end_line": 31
+    }
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "App CreepSmash",
+   "wraps": [
+    "ui",
+    "werkstatt",
+    "ctrl",
+    "mm",
+    "netz",
+    "score",
+    "praesenz",
+    "speicher"
+   ]
+  },
+  {
+   "kind": "region",
+   "label": "CreepSmashCore: Regeln und Simulation",
+   "wraps": [
+    "lokal",
+    "online",
+    "bot",
+    "game"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "from": "spieler",
+   "to": "ui",
+   "label": "Tippt und spielt",
+   "variant": "emphasis"
+  },
+  {
+   "from": "ui",
+   "to": "ctrl",
+   "label": "Bauen, Creeps senden",
+   "citations": [
+    {
+     "path": "CreepSmash/ControlPanel.swift",
+     "line": 100,
+     "end_line": 109
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "ui",
+   "to": "mm",
+   "label": "Runde suchen oder öffnen",
+   "citations": [
+    {
+     "path": "CreepSmash/MultiplayerView.swift",
+     "line": 138
+    },
+    {
+     "path": "CreepSmash/MultiplayerView.swift",
+     "line": 160
+    }
+   ]
+  },
+  {
+   "from": "ui",
+   "to": "werkstatt",
+   "label": "Werkstatt öffnen",
+   "citations": [
+    {
+     "path": "CreepSmash/CreepSmashApp.swift",
+     "line": 127,
+     "end_line": 129
+    }
+   ]
+  },
+  {
+   "from": "ui",
+   "to": "praesenz",
+   "label": "Anzahl abfragen",
+   "citations": [
+    {
+     "path": "CreepSmash/OnlineView.swift",
+     "line": 123,
+     "end_line": 130
+    }
+   ]
+  },
+  {
+   "from": "ctrl",
+   "to": "lokal",
+   "label": "Gegen Computer",
+   "citations": [
+    {
+     "path": "CreepSmash/CreepSmashApp.swift",
+     "line": 252,
+     "end_line": 258
+    },
+    {
+     "path": "CreepSmash/GameController.swift",
+     "line": 259
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "ctrl",
+   "to": "online",
+   "label": "Gegen Mitspieler",
+   "citations": [
+    {
+     "path": "CreepSmash/CreepSmashApp.swift",
+     "line": 294,
+     "end_line": 301
+    },
+    {
+     "path": "CreepSmash/GameController.swift",
+     "line": 259
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "ctrl",
+   "to": "score",
+   "label": "Spielverlauf, Ergebnis",
+   "citations": [
+    {
+     "path": "CreepSmash/GameController.swift",
+     "line": 266
+    },
+    {
+     "path": "CreepSmash/GameController.swift",
+     "line": 182,
+     "end_line": 184
+    }
+   ]
+  },
+  {
+   "from": "lokal",
+   "to": "game",
+   "label": "Tick berechnen",
+   "citations": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/Match.swift",
+     "line": 46,
+     "end_line": 54
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "online",
+   "to": "game",
+   "label": "Tick, wenn alle Befehle da",
+   "citations": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
+     "line": 199,
+     "end_line": 207
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "lokal",
+   "to": "bot",
+   "label": "Züge holen",
+   "citations": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/Match.swift",
+     "line": 47,
+     "end_line": 51
+    }
+   ]
+  },
+  {
+   "from": "online",
+   "to": "bot",
+   "label": "Züge holen",
+   "citations": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
+     "line": 200,
+     "end_line": 206
+    }
+   ]
+  },
+  {
+   "from": "mm",
+   "to": "online",
+   "label": "Erzeugt beim Start",
+   "citations": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/Lobby.swift",
+     "line": 109,
+     "end_line": 118
+    },
+    {
+     "path": "CreepSmash/Matchmaker.swift",
+     "line": 470,
+     "end_line": 487
+    }
+   ]
+  },
+  {
+   "from": "mm",
+   "to": "netz",
+   "label": "Verbindung aufbauen",
+   "citations": [
+    {
+     "path": "CreepSmash/Matchmaker.swift",
+     "line": 373,
+     "end_line": 374
+    },
+    {
+     "path": "CreepSmash/Matchmaker.swift",
+     "line": 389,
+     "end_line": 394
+    }
+   ]
+  },
+  {
+   "from": "online",
+   "to": "netz",
+   "label": "Befehle austauschen",
+   "citations": [
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
+     "line": 243,
+     "end_line": 259
+    },
+    {
+     "path": "CreepSmashCore/Sources/CreepSmashCore/NetworkMatch.swift",
+     "line": 279,
+     "end_line": 296
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "from": "netz",
+   "to": "gc",
+   "label": "Online: GameKit",
+   "citations": [
+    {
+     "path": "CreepSmash/GameCenterSession.swift",
+     "line": 91,
+     "end_line": 94
+    }
+   ]
+  },
+  {
+   "from": "netz",
+   "to": "geraete",
+   "label": "In der Nähe: TCP",
+   "citations": [
+    {
+     "path": "CreepSmash/Nearby.swift",
+     "line": 194,
+     "end_line": 202
+    }
+   ]
+  },
+  {
+   "from": "gc",
+   "to": "geraete",
+   "label": "Leitet weiter",
+   "citations": [
+    {
+     "path": "CreepSmash/GameCenterSession.swift",
+     "line": 91,
+     "end_line": 94
+    }
+   ]
+  },
+  {
+   "from": "score",
+   "to": "speicher",
+   "label": "Speichert",
+   "citations": [
+    {
+     "path": "CreepSmash/Scorekeeper.swift",
+     "line": 46,
+     "end_line": 48
+    },
+    {
+     "path": "CreepSmash/Scorekeeper.swift",
+     "line": 74
+    }
+   ]
+  },
+  {
+   "from": "score",
+   "to": "gc",
+   "label": "Bestzeiten, Erfolge",
+   "citations": [
+    {
+     "path": "CreepSmash/Scorekeeper.swift",
+     "line": 75
+    },
+    {
+     "path": "CreepSmash/GameCenter+Records.swift",
+     "line": 18,
+     "end_line": 35
+    }
+   ]
+  },
+  {
+   "from": "praesenz",
+   "to": "ck",
+   "label": "Alle 30 s melden",
+   "citations": [
+    {
+     "path": "CreepSmash/OnlinePresence.swift",
+     "line": 28
+    },
+    {
+     "path": "CreepSmash/OnlinePresence.swift",
+     "line": 82,
+     "end_line": 88
+    }
+   ]
+  },
+  {
+   "from": "werkstatt",
+   "to": "speicher",
+   "label": "Eigene Karten",
+   "citations": [
+    {
+     "path": "CreepSmash/CustomMapLibrary.swift",
+     "line": 13,
+     "end_line": 17
+    }
+   ]
+  },
+  {
+   "from": "werkstatt",
+   "to": "dateien",
+   "label": "Teilen und empfangen",
+   "citations": [
+    {
+     "path": "CreepSmash/MapSharing.swift",
+     "line": 10,
+     "end_line": 31
+    },
+    {
+     "path": "CreepSmash/MapSharing.swift",
+     "line": 69,
+     "end_line": 88
+    }
+   ]
+  },
+  {
+   "from": "werkstatt",
+   "to": "bilder",
+   "label": "Kartenbild zeichnen",
+   "citations": [
+    {
+     "path": "CreepSmash/CustomMapLibrary.swift",
+     "line": 102,
+     "end_line": 104
+    }
+   ]
+  },
+  {
+   "from": "dateien",
+   "to": "vorschau",
+   "label": "Datei ansehen",
+   "citations": [
+    {
+     "path": "MapPreview/PreviewViewController.swift",
+     "line": 65
+    }
+   ]
+  },
+  {
+   "from": "vorschau",
+   "to": "bilder",
+   "label": "Kartenbild zeichnen",
+   "citations": [
+    {
+     "path": "MapPreview/PreviewViewController.swift",
+     "line": 65
+    },
+    {
+     "path": "MapThumbnail/ThumbnailProvider.swift",
+     "line": 12
+    }
+   ]
+  }
+ ]
+}

@@ -7,13 +7,20 @@ CreepSmash remakes a multiplayer tower defense game that ten students wrote in J
 *Informatikprojekt 2*, HFT Stuttgart). The remake is in Swift, free in the App Store and plays online
 with two to four people without a server of its own.
 
+## Architecture at a glance
+
+![Architecture of CreepSmash: app, game core CreepSmashCore and Apple's services](../images/architecture.en.svg)
+
+Green is the course of a game. The lobby is drawn with the `Matchmaker`, its code lies in `CreepSmashCore`.
+Sound, music, the online check and `tools/` are left out. Details in section 5.
+
 ## Sections
 
 | No. | Section | Content in short |
 |---|---|---|
 | 1 | [Introduction and goals](01-introduction-and-goals.md) | What the app does, the five most important quality goals, stakeholders |
 | 2 | [Constraints](02-constraints.md) | Apple platforms, a single developer, no server, licenses |
-| 3 | [Context and scope](03-context-and-scope.md) | Players, Game Center, App Store, other devices nearby |
+| 3 | [Context and scope](03-context-and-scope.md) | Players, Game Center, CloudKit, App Store, other devices nearby |
 | 4 | [Solution strategy](04-solution-strategy.md) | Deterministic core, lockstep, a host device instead of a server |
 | 5 | [Building block view](05-building-block-view.md) | Swift package `CreepSmashCore` and the app around it |
 | 6 | [Runtime view](06-runtime-view.md) | Game loop, online game, host handover, continuing a saved game |
@@ -32,6 +39,11 @@ Single measurements are marked as such.
 
 ## Diagrams
 
-All diagrams are [Mermaid](https://mermaid.js.org/) blocks, drawn directly by GitHub. To change one, edit
+All diagrams in the sections are [Mermaid](https://mermaid.js.org/) blocks, drawn directly by GitHub. To change one, edit
 the text in the `mermaid` block. The [Mermaid Live Editor](https://mermaid.live/) shows the result while
 typing. No extra tool needed.
+
+The overview picture above is made with [Archify](https://github.com/tt-a1i/archify) from
+[`architecture.en.json`](../images/architecture.en.json). **After larger changes to the app it must be made
+again** if building blocks or connections in it are no longer right. The steps are in
+[`images/README.md`](../images/README.md).

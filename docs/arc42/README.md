@@ -1,7 +1,8 @@
 # CreepSmash architecture documentation (arc42)
 
 The architecture of CreepSmash, documented with the [arc42 template](https://docs.arc42.org/home/).
-Diagrams are Mermaid blocks inside the Markdown files.
+Diagrams are Mermaid blocks inside the Markdown files. The overview picture is made with Archify and must be made
+again after larger changes to the app ([steps](images/README.md)).
 
 - [English](en/README.md)
 - [Deutsch](de/README.md)

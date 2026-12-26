@@ -216,6 +216,7 @@ Since protocol 9 (version 1.2) online games use the same computer opponents as g
 |---|---|
 | `customMaps` | On in all builds since version 1.2 |
 | `customMapCloudSync` | Off until the iCloud capability is set up |
+| `onlinePresence` | On (online count through CloudKit) |
 | `CSGameCenter` (Info.plist) | Switches sign-in, leaderboards, achievements and online games on |
 
 ## 8.9 Testing
@@ -242,9 +243,17 @@ messages and bytes sent. Testers send the file from the options. App Store build
 
 ## 8.11 Privacy
 
-No data collected, no tracking, no own account (Game Center signs the player in). `PrivacyInfo.xcprivacy`
-declares only `UserDefaults`. The only server request besides Game Center is the online check (6.4),
-without data.
+No personal data, no tracking, no own account (Game Center signs the player in). Server requests besides
+Game Center:
+
+| Request | When | Data |
+|---|---|---|
+| Online count (CloudKit) | Every 30 s while the app is open | Anonymous entry: random ID (new at every start), time, protocol version, search for random opponents. It is deleted on leaving. |
+| Online check (6.4) | After a lost connection | None |
+| Note on a new version (`UpdateHint`, `itunes.apple.com`) | At most once a day, only in the App Store version | Bundle ID and country |
+
+`PrivacyInfo.xcprivacy` declares `UserDefaults` and, for the online count, product interaction (not linked to
+the player, no tracking).
 
 ## 8.12 Generated assets
 
@@ -264,6 +273,8 @@ So every asset is under the MIT License and every change is reproducible.
 
 Game Center, records, sounds, music, the route to the map workshop and the inbox for received maps exist
 once per app. `AppServices.live` in `Services.swift` creates them. Only there does `.shared` appear.
+Exceptions: `OnlinePresence` is used directly through `.shared`, as are the sound classes in
+`SoundManager.swift` among themselves.
 
 | Consumer | How it gets the services |
 |---|---|

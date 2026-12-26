@@ -15,7 +15,7 @@ Verfeinert die Qualitätsziele aus Abschnitt 1.2. Merkmale nach ISO/IEC 25010, S
 | Kompatibilität | 3 Konsistenz | Verschiedene App-Versionen spielen nie miteinander. | Q10 |
 | Wartbarkeit | keines | Regelwerte und Protokoll lassen sich sicher ändern. | Q11, Q12 |
 | Übertragbarkeit | keines | Ein Build für iPhone, iPad und Mac. | Q13 |
-| Sicherheit und Datenschutz | 5 Betrieb ohne Betreuung | Keine Datenerhebung, kein Backend. | Q14 |
+| Sicherheit und Datenschutz | 5 Betrieb ohne Betreuung | Keine personenbezogenen Daten, kein eigenes Backend. | Q14 |
 | Sicherheit und Datenschutz | 3 Konsistenz | Befehle einer veränderten App wirken nicht. | Q15 |
 | Betrieb | 5 Betrieb ohne Betreuung | Online-Spiele funktionieren über Jahre ohne Entwickler. | Q16 |
 
@@ -40,6 +40,6 @@ Q5 abgeleitet aus [`docs/energy.md`](../../energy.md).
 | Q11 | Änderung | Entwickler ändert das Einkommensintervall | Ein Wert in `Rules.swift`. Simulations- und Protokollversion erhöht, `docs/SPEC.md` nachgeführt. | eine Codedatei geändert | erledigt für 15 s, 10 s, 8 s |
 | Q12 | Änderung | Entwickler ändert das Lockstep-Protokoll | Automatische Tests spielen zwei bis vier Geräte, auch mit Übergabe | Sekunden auf dem Mac, ohne Gerät | 221 Tests des Kernpakets mit Referenzspielen und Nachrichtenformat, `./build.sh quad` |
 | Q13 | Nutzung | Veröffentlichung | Derselbe Build auf iPhone, iPad und Mac | kein eigener Code für den Mac | ein Target, „Designed for iPad“ auf dem Mac |
-| Q14 | Nutzung | Apple prüft die Datenschutzangaben | Keine Daten erhoben, kein Tracking | „Keine Daten erfasst“ | Eintrag im App Store |
+| Q14 | Nutzung | Apple prüft die Datenschutzangaben | Nur der anonyme Eintrag der Online-Anzeige (8.11), kein Tracking | „Nicht mit dir verknüpfte Daten“: Produktinteraktion | Eintrag im App Store |
 | Q15 | Fehler | Veränderte App sendet „Turm bauen“ ohne genug Credits | Jedes Gerät lehnt im selben Tick ab | gleicher Zustand auf allen Geräten | Prüfungen in `Game.execute` |
 | Q16 | Änderung | Ein Jahr arbeitet niemand an der App | Online-Spiele funktionieren weiter | kein Server, der ablaufen könnte | hängt nur von Game Center ab (Abschnitt 11) |

@@ -17,6 +17,7 @@ flowchart TB
         tf[TestFlight]
         store[App Store]
         gc[Game Center]
+        ck[CloudKit]
     end
     subgraph gh["GitHub"]
         repo[Repository CreepSmashIOS<br/>code and docs]
@@ -39,6 +40,9 @@ flowchart TB
     iphone <--> gc
     ipad <--> gc
     mac <--> gc
+    iphone <--> ck
+    ipad <--> ck
+    mac <--> ck
     iphone <-. "Bonjour, same Wi-Fi<br/>or peer-to-peer" .-> ipad
 ```
 
@@ -49,6 +53,7 @@ flowchart TB
 | TestFlight | Test builds for friends and family. Only these builds can contain the network log (`NETLOG`). |
 | App Store | The release builds for iPhone, iPad and Mac. |
 | Game Center | Sign-in, matchmaking, message relay between devices, leaderboards and achievements. Apple runs it. |
+| CloudKit | Public database for the online count. Apple runs it. The schema is set up once in the CloudKit Console ([instructions](../../appstore/cloudkit-presence.md)). |
 | GitHub | The public repository with code and this documentation. The support page and the privacy policy lie in the repository `Diavolezza.github.io` (folder `creepsmash/`), the source files in `docs/appstore/web/`. |
 
 ### Mapping of building blocks to nodes

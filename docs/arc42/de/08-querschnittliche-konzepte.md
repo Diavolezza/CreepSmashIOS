@@ -220,6 +220,7 @@ Schalter an ist.
 |---|---|
 | `customMaps` | Seit Version 1.2 in allen Versionen an |
 | `customMapCloudSync` | Aus, bis die iCloud-Capability eingerichtet ist |
+| `onlinePresence` | An (Online-Anzeige über CloudKit) |
 | `CSGameCenter` (Info.plist) | Schaltet Anmeldung, Bestenlisten, Erfolge und Online-Spiele ein |
 
 ## 8.9 Tests
@@ -247,9 +248,17 @@ App-Store-Versionen schreiben nichts.
 
 ## 8.11 Datenschutz
 
-Keine Datenerhebung, kein Tracking, kein eigenes Konto (Game Center meldet den Spieler an).
-`PrivacyInfo.xcprivacy` gibt nur `UserDefaults` an. Die einzige Serveranfrage außer Game Center ist die
-Online-Prüfung (6.4), ohne Daten.
+Keine personenbezogenen Daten, kein Tracking, kein eigenes Konto (Game Center meldet den Spieler an).
+Serveranfragen außer Game Center:
+
+| Anfrage | Zeitpunkt | Daten |
+|---|---|---|
+| Online-Anzeige (CloudKit) | Alle 30 s, solange die App geöffnet ist | Anonymer Eintrag: zufällige ID (bei jedem Start neu), Zeit, Protokollversion, Suche nach zufälligen Gegnern. Er wird beim Verlassen gelöscht. |
+| Online-Prüfung (6.4) | Nach einem Verbindungsabbruch | Keine |
+| Hinweis auf eine neue Version (`UpdateHint`, `itunes.apple.com`) | Höchstens einmal am Tag, nur in der App-Store-Version | Bundle-ID und Land |
+
+`PrivacyInfo.xcprivacy` gibt `UserDefaults` und wegen der Online-Anzeige Produktinteraktion an (nicht mit dem
+Spieler verknüpft, kein Tracking).
 
 ## 8.12 Erzeugte Assets
 
@@ -269,6 +278,8 @@ So steht jedes Asset unter der MIT-Lizenz. Jede Änderung lässt sich wiederhole
 
 Game Center, Rekorde, Ton, Musik, der Weg zur Kartenwerkstatt und der Eingang für empfangene Karten gibt
 es einmal pro App. `AppServices.live` in `Services.swift` erzeugt sie. Nur dort steht `.shared`.
+Ausnahmen: `OnlinePresence` wird direkt über `.shared` benutzt, ebenso die Tonklassen in `SoundManager.swift`
+untereinander.
 
 | Nutzer | Wie er die Dienste bekommt |
 |---|---|

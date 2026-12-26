@@ -15,7 +15,7 @@ Refines the quality goals of section 1.2. Characteristics from ISO/IEC 25010, sc
 | Compatibility | 3 Consistency | Different app versions never play together. | Q10 |
 | Maintainability | none | Rule values and the protocol can be changed safely. | Q11, Q12 |
 | Portability | none | One build for iPhone, iPad and Mac. | Q13 |
-| Security and privacy | 5 Operability without operations | No data collection, no backend. | Q14 |
+| Security and privacy | 5 Operability without operations | No personal data, no backend of its own. | Q14 |
 | Security and privacy | 3 Consistency | Commands from a modified app have no effect. | Q15 |
 | Operability | 5 Operability without operations | Online games work for years without a developer. | Q16 |
 
@@ -40,6 +40,6 @@ from [`docs/energy.md`](../../energy.md).
 | Q11 | change | Developer changes the income interval | One value in `Rules.swift`. Simulation and protocol versions raised, `docs/SPEC.md` updated. | one code file changed | done for 15 s, 10 s, 8 s |
 | Q12 | change | Developer changes the lockstep protocol | Automated tests play two to four devices, including a handover | seconds on the Mac, no device | 221 package tests incl. reference games and message format, `./build.sh quad` |
 | Q13 | usage | Release | Same build on iPhone, iPad and Mac | no Mac-specific code paths | one target, "Designed for iPad" on the Mac |
-| Q14 | usage | Apple reviews the privacy label | No data collected, no tracking | "Data Not Collected" | App Store entry |
+| Q14 | usage | Apple reviews the privacy label | Only the anonymous entry of the online count (8.11), no tracking | "Data Not Linked to You": product interaction | App Store entry |
 | Q15 | failure | Modified app sends "build tower" without enough credits | Every device rejects it in the same tick | same state on all devices | checks in `Game.execute` |
 | Q16 | change | Nobody works on the app for a year | Online games still work | no server that could expire | depends only on Game Center (section 11) |

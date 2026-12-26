@@ -11,6 +11,7 @@ flowchart TB
     player([Player])
     others([Other devices<br/>in the round])
     gc[Game Center]
+    ck[CloudKit]
     files[Files, AirDrop,<br/>Messages, Mail]
     apple[www.apple.com]
     dev([Developer])
@@ -19,7 +20,7 @@ flowchart TB
         ui[User interface<br/>SwiftUI views]
         ctrl[Game control<br/>GameController]
         mm[Matchmaking<br/>Matchmaker, NearbyFinder, GameCenter]
-        svc[Device services<br/>stores, sound, language,<br/>ConnectionCheck, NetLog]
+        svc[Device services<br/>stores, sound, language,<br/>ConnectionCheck, NetLog,<br/>OnlinePresence]
     end
     core[["CreepSmashCore<br/>(Swift package, no UI)"]]
     art[["CreepSmashMapArt<br/>(same package)"]]
@@ -42,6 +43,7 @@ flowchart TB
     gc <--> others
     svc <-- ".creepmap files" --> files
     files --> ext
+    svc <-- "online count" --> ck
     svc -- "test page after<br/>a lost connection" --> apple
     svc -- "network log<br/>(test builds)" --> dev
     tools -. "generates maps, sprites,<br/>sounds, music, icon" .-> app
@@ -59,7 +61,7 @@ GameKit or the Network framework.
 | User interface | Start screen, setup, multiplayer, game screen, results, records, map workshop and editor, options, credits | Touch, keyboard, pointer | `CreepSmash/*View.swift`, `GameScreen.swift`, `GameLayouts.swift`, `*Overlay*.swift`, `BoardView.swift`, `ControlPanel.swift` |
 | Game control | Runs a game on the display clock, turns taps into commands, events into effects and sound, prepares the HUD, saves games | Uses `Match` | `CreepSmash/GameController.swift`, `GameHUD.swift`, `OnlineRound.swift`, `ConnectionMonitor.swift`, `Scorekeeper.swift`, `Effects.swift` |
 | Matchmaking | Finds players nearby (Bonjour) or via Game Center, runs the lobby until the start | GameKit, Network framework. Provides `Transport` implementations. | `CreepSmash/Matchmaker.swift`, `Nearby.swift`, `GameCenter*.swift`, `GameCenterSession.swift` |
-| Device services | Records (`ProgressStore`), saved game (`SavedGameStore`), own maps and sharing (`CustomMapLibrary`, `MapSharing`), sound and music (`SoundManager`), language (`AppLanguage`), online check (`ConnectionCheck`), network log (`NetLog`), feature switches (`Features`), composition root (`AppServices`) | `UserDefaults`, files, share sheet, `NWPathMonitor`, HTTPS | `CreepSmash/*Store.swift`, `CustomMapLibrary.swift`, `MapSharing.swift`, `SoundManager.swift`, `AppLanguage.swift`, `ConnectionCheck.swift`, `NetLog.swift`, `Features.swift`, `Services.swift` |
+| Device services | Records (`ProgressStore`), saved game (`SavedGameStore`), own maps and sharing (`CustomMapLibrary`, `MapSharing`), sound and music (`SoundManager`), language (`AppLanguage`), online check (`ConnectionCheck`), online count (`OnlinePresence`), network log (`NetLog`), feature switches (`Features`), composition root (`AppServices`) | `UserDefaults`, files, share sheet, `NWPathMonitor`, HTTPS, CloudKit | `CreepSmash/*Store.swift`, `CustomMapLibrary.swift`, `MapSharing.swift`, `SoundManager.swift`, `AppLanguage.swift`, `ConnectionCheck.swift`, `OnlinePresence.swift`, `NetLog.swift`, `Features.swift`, `Services.swift` |
 | App extensions | `MapPreview`: `.creepmap` in Quick Look. `MapThumbnail`: its icon in Files. | Quick Look extension points. Use `MapRenderer`, `CustomMap`. | `MapPreview/`, `MapThumbnail/` |
 | tools/ | Generates maps, sprites, sound effects, music, logo, app icon. Energy measurement, App Store and Game Center setup. | Writes `Assets.xcassets`, `Sounds/`, `BuiltInMaps.swift`. App Store Connect API. | `tools/`, `build.sh` |
 
@@ -137,7 +139,7 @@ flowchart TB
 Rationale: views show state and pass on input. They store only small display settings (last tab shown).
 `CreepSmashApp` creates the `Match`, `GameController` runs it. Matchmaking is separate, because it ends at
 the start. GameKit, network, game data and sound each have their own type. `AppServices.live`
-(`Services.swift`) is the composition root: `.shared` appears only there. Views read services from the
+(`Services.swift`) is the composition root: `.shared` appears only there (exceptions in section 8.13). Views read services from the
 SwiftUI environment. `GameController`, `Scorekeeper`, `OnlineRound` and `Matchmaker` get them as small
 protocols (`RecordKeeping`, `GameCenterRounds`, `GameSounds`) through their initializers, so tests can
 pass their own.
@@ -160,6 +162,7 @@ flowchart TB
     near[NearbyFinder, StreamTransport]
     gcs[GameCenter, GameCenterSession]
     cc[ConnectionCheck]
+    pres[OnlinePresence]
     stores[ProgressStore, SavedGameStore,<br/>CustomMapLibrary]
     sound[SoundManager]
 
@@ -172,7 +175,10 @@ flowchart TB
     root --> gs
     root --> rep
     root --> ws
+    root --> pres
     mp --> mmk
+    mp --> pres
+    mmk --> pres
     mmk --> near
     mmk --> gcs
     gs --> gctl
@@ -197,4 +203,5 @@ flowchart TB
 | `NearbyFinder`, `StreamTransport` | Bonjour advertising and browsing, TCP with length-prefixed messages |
 | `GameCenter`, `GameCenterSession` | Sign-in, leaderboards, achievements, match requests, party codes. `GameCenterSession` waits up to 30 s for all players of a `GKMatch`, then hands it over as `MeshLink`. |
 | `ConnectionCheck` | Watches network path and background time. After a lost connection: was this device online? (section 6.4) |
+| `OnlinePresence` | Keeps an entry in CloudKit while the app is in front. Counts for the multiplayer page how many others are online and how many of them search for random opponents. |
 | Stores | Records in `UserDefaults`, saved game and own maps in Application Support, map pictures in Caches |

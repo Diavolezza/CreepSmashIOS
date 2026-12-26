@@ -7,13 +7,20 @@ CreepSmash ist die Neuauflage eines Tower-Defense-Spiels für mehrere Spieler, d
 Java geschrieben haben (Kurs *Informatikprojekt 2*, HFT Stuttgart). Die Neuauflage ist in Swift, kostenlos
 im App Store und spielt online mit zwei bis vier Personen ohne eigenen Server.
 
+## Architektur auf einen Blick
+
+![Architektur von CreepSmash: App, Spielkern CreepSmashCore und die Dienste von Apple](../images/architecture.de.svg)
+
+Grün ist der Spielablauf. Der Warteraum steht beim `Matchmaker`, sein Code liegt in `CreepSmashCore`. Ton, Musik,
+die Online-Prüfung und `tools/` fehlen im Bild. Einzelheiten in Abschnitt 5.
+
 ## Abschnitte
 
 | Nr. | Abschnitt | Inhalt in Kürze |
 |---|---|---|
 | 1 | [Einführung und Ziele](01-einfuehrung-und-ziele.md) | Was die App leistet, die fünf wichtigsten Qualitätsziele, Stakeholder |
 | 2 | [Randbedingungen](02-randbedingungen.md) | Apple-Plattformen, ein Entwickler, kein Server, Lizenzen |
-| 3 | [Kontextabgrenzung](03-kontextabgrenzung.md) | Spieler, Game Center, App Store, andere Geräte in der Nähe |
+| 3 | [Kontextabgrenzung](03-kontextabgrenzung.md) | Spieler, Game Center, CloudKit, App Store, andere Geräte in der Nähe |
 | 4 | [Lösungsstrategie](04-loesungsstrategie.md) | Deterministischer Kern, Lockstep, ein Host-Gerät statt eines Servers |
 | 5 | [Bausteinsicht](05-bausteinsicht.md) | Swift-Paket `CreepSmashCore` und die App darum herum |
 | 6 | [Laufzeitsicht](06-laufzeitsicht.md) | Spielschleife, Online-Spiel, Host-Übergabe, Fortsetzen eines gespeicherten Spiels |
@@ -32,8 +39,13 @@ Einzelmessungen sind als solche gekennzeichnet.
 
 ## Diagramme
 
-Alle Diagramme sind [Mermaid](https://mermaid.js.org/)-Blöcke, die GitHub direkt zeichnet. Zum Ändern den
+Alle Diagramme in den Abschnitten sind [Mermaid](https://mermaid.js.org/)-Blöcke, die GitHub direkt zeichnet. Zum Ändern den
 Text im `mermaid`-Block bearbeiten. Der [Mermaid Live Editor](https://mermaid.live/) zeigt das Ergebnis
 beim Tippen. Kein weiteres Werkzeug nötig.
+
+Das Überblicksbild oben ist mit [Archify](https://github.com/tt-a1i/archify) aus
+[`architecture.de.json`](../images/architecture.de.json) erzeugt. **Nach größeren Umbauten der App muss es neu
+erzeugt werden**, wenn Bausteine oder Verbindungen im Bild nicht mehr stimmen. Der Ablauf steht in
+[`images/README.md`](../images/README.md).
 
 Bezeichner aus dem Code (Klassen, Methoden, Nachrichten) bleiben in beiden Sprachfassungen englisch.
