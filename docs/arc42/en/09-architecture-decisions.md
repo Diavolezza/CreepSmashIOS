@@ -65,6 +65,7 @@ correction. Sending deltas: complex and still larger than commands.
 
 - (+) Small messages: about 740 bytes per second and direction in a real game.
 - (+) No cheating by sending a wrong state. An invalid command is dropped on every device.
+  Section 11 (R9) lists what a modified app can still do.
 - (−) The simulation must be bit-identical everywhere (ADR-3). Every change to it breaks compatibility
   (section 8.7).
 - (−) The slowest device sets the pace. A late bundle makes everyone wait.
@@ -104,7 +105,7 @@ network code, tests need a simulator. Xcode framework target: same separation, b
 
 **Consequences.**
 
-- (+) `swift test` runs 221 tests on the Mac in seconds. Network games of several devices run in one test
+- (+) `swift test` runs 226 tests on the Mac in seconds. Network games of several devices run in one test
   with in-memory transports.
 - (+) The extensions `MapPreview` and `MapThumbnail` reuse map parsing and drawing.
 - (−) Unoptimized, replays in the tests take about 13 times longer. `build.sh` tests with

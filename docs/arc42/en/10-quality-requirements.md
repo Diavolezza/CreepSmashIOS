@@ -38,7 +38,7 @@ from [`docs/energy.md`](../../energy.md).
 | Q9 | failure | Last opponent switches off the network in a Game Center round | The device that stayed online wins | device without network never wins | `ConnectionCheck`, since 1.0.9 |
 | Q10 | change | App 1.1 and app 1.2 search at the same time | No connection. Nearby the app says which side is newer. | no connection across protocol versions | Bonjour service name, `playerGroup` |
 | Q11 | change | Developer changes the income interval | One value in `Rules.swift`. Simulation and protocol versions raised, `docs/SPEC.md` updated. | one code file changed | done for 15 s, 10 s, 8 s |
-| Q12 | change | Developer changes the lockstep protocol | Automated tests play two to four devices, including a handover | seconds on the Mac, no device | 221 package tests incl. reference games and message format, `./build.sh quad` |
+| Q12 | change | Developer changes the lockstep protocol | Automated tests play two to four devices, including a handover | seconds on the Mac, no device | 226 package tests incl. reference games and message format, `./build.sh quad` |
 | Q13 | usage | Release | Same build on iPhone, iPad and Mac | no Mac-specific code paths | one target, "Designed for iPad" on the Mac |
 | Q14 | usage | Apple reviews the privacy label | Only the anonymous entry of the online count (8.11), no tracking | "Data Not Linked to You": product interaction | App Store entry |
 | Q15 | failure | Modified app sends "build tower" without enough credits | Every device rejects it in the same tick | same state on all devices | checks in `Game.execute` |

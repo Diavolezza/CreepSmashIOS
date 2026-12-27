@@ -11,7 +11,8 @@
 | R5 | Mit vier Personen sendet der Host etwa 180 Nachrichten pro Sekunde (gerechnet, nicht gemessen). | mittel / gering | Mit vier echten Geräten messen. Falls nötig, bündelt der Host weitergeleitete Nachrichten. |
 | R6 | Spieler mit Android können nicht mit Spielern mit iPhone spielen. Eine Android-Version bräuchte einen anderen Dienst für die Spielersuche oder einen Server. | sicher / mittel | Bisher keine Android-Version. Ein gemeinsames Protokoll (`NetMessage` als JSON) würde plattformübergreifendes Spielen später möglich machen. |
 | R7 | Eine Änderung an Compiler oder Bibliothek bricht den Determinismus zwischen App-Versionen mit derselben Protokollversion. | gering / hoch | Nur ganze Zahlen (ADR-3), Prüfsumme alle 20 Ticks, Release-Builds einer Version für alle Plattformen. |
-| R8 | Eine Person betreut die App allein. | sicher / mittel | Regeln in `docs/SPEC.md`, Entscheidungen in dieser Dokumentation, Assets aus Skripten, 221 Pakettests und App-Tests. |
+| R8 | Eine Person betreut die App allein. | sicher / mittel | Regeln in `docs/SPEC.md`, Entscheidungen in dieser Dokumentation, Assets aus Skripten, 226 Pakettests und App-Tests. |
+| R9 | Ein Spieler nutzt eine veränderte App. Er kann eine Runde ohne Sieger abbrechen (falsche Prüfsumme), einen Computergegner für sich spielen lassen, als Host andere Spieler hinauswerfen und falsche Bestzeiten an Game Center melden. | gering / mittel | Bekannte Grenze: Es gibt keinen Schiedsrichter (ADR-1). Mehr Leben, Credits oder Einkommen bringen ihm nichts, weil jedes Gerät selbst rechnet (ADR-2). Als Gast kann er andere nicht aufgeben lassen (Abschnitt 8.3). |
 
 ## 11.2 Technische Schulden
 

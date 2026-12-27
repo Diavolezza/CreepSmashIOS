@@ -11,7 +11,8 @@
 | R5 | With four people the host sends about 180 messages per second (computed, not measured). | medium / low | Measure with four real devices. If needed, the host bundles forwarded messages. |
 | R6 | Players on Android cannot play with players on iPhone. An Android version would need another matchmaking service or a server. | certain / medium | No Android version so far. A shared protocol (`NetMessage` as JSON) would make cross-play possible later. |
 | R7 | A compiler or library change breaks determinism between app versions with the same protocol version. | low / high | Integers only (ADR-3), the checksum every 20 ticks, release builds of one version for all platforms. |
-| R8 | One developer maintains the app. | certain / medium | Rules in `docs/SPEC.md`, decisions in this documentation, assets from scripts, 221 package tests and app tests. |
+| R8 | One developer maintains the app. | certain / medium | Rules in `docs/SPEC.md`, decisions in this documentation, assets from scripts, 226 package tests and app tests. |
+| R9 | A player uses a modified app. The player can end a round without a winner (wrong checksum), let a computer opponent play for them, throw out other players as the host and report false best times to Game Center. | low / medium | Known limit: there is no referee (ADR-1). More lives, credits or income gain nothing, because every device computes the game itself (ADR-2). A guest cannot make other players surrender (section 8.3). |
 
 ## 11.2 Technical debt
 

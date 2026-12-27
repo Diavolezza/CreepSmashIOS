@@ -125,7 +125,7 @@ empfangene Kartendateien.
 | Quelle | Prüfung |
 |---|---|
 | Nachrichten anderer Geräte | JSON-Dekodierung mit `try?`. Eine unbekannte Nachricht wird ignoriert. TCP-Nachrichten über 1 MB trennen die Verbindung. |
-| Befehle anderer Geräte | `Game.schedule` ignoriert Befehle für unbekannte Spieler und für vergangene Ticks. `Game.execute` prüft Credits, Feld und Turmzustand und lehnt den Befehl auf jedem Gerät gleich ab. |
+| Befehle anderer Geräte | `Game.schedule` ignoriert Befehle für unbekannte Spieler und für vergangene Ticks. `Game.execute` prüft Credits, Feld und Turmzustand und lehnt den Befehl auf jedem Gerät gleich ab. Von einem Gast nimmt `NetworkMatch.accept` nur Befehle für den eigenen Spieler an. Nur der Host darf einen anderen Spieler aufgeben lassen, zum Beispiel wenn dieser die Verbindung verloren hat. |
 | Setup vom Host | `Rules.isPlausible` prüft jeden Wert gegen einen Bereich. Namen werden auf 24 Zeichen ohne Zeilenumbruch gekürzt (`MatchSetup.cleanName`). |
 | Host-Übergabe | Pakete und Aufgabe-Ticks werden nur für Spieler dieses Spiels angenommen. |
 | Rundlaufmessung | Pings außerhalb eines plausiblen Uhrenbereichs werden nicht beantwortet. Rundläufe außerhalb von 0 bis 30 s werden verworfen. |
@@ -227,7 +227,7 @@ Schalter an ist.
 
 | Ebene | Werkzeug | Inhalt |
 |---|---|---|
-| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (221 Tests, davon 6 für `CreepSmashMapArt`) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Zustände von Pause und Übergabe, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
+| Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (226 Tests, davon 6 für `CreepSmashMapArt`) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Zustände von Pause und Übergabe, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
 | Referenzspiele | `ReferenceGameTests` mit `ReferenceGames.json` | Ganze Spiele mit festen Eingaben. Verlauf und Prüfsummen dürfen sich innerhalb einer Simulationsversion nicht ändern. |
 | Nachrichtenformat | `MessageFormatTests` mit `MessageFormat.json` | Das aufgezeichnete Format jeder Netzwerknachricht. Eine Änderung lässt einen Test scheitern und braucht eine neue Protokollversion. |
 | App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD`, Startszenarien, Revanche, den Game-Center-Regeln und der Spielauswertung mit Testdiensten (`TestServices`), 3 XCUITest-Abläufe |

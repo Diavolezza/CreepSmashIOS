@@ -68,6 +68,7 @@ Korrektur. Deltas senden: aufwendig und immer noch größer als Befehle.
 
 - (+) Kleine Nachrichten: etwa 740 Byte pro Sekunde und Richtung in einem echten Spiel.
 - (+) Kein Betrug durch einen falschen Zustand. Ein ungültiger Befehl fällt auf jedem Gerät weg.
+  Was eine veränderte App trotzdem kann, steht in Abschnitt 11 (R9).
 - (−) Die Simulation muss überall bitgleich rechnen (ADR-3). Jede Änderung daran bricht die Kompatibilität
   (Abschnitt 8.7).
 - (−) Das langsamste Gerät gibt das Tempo vor. Ein verspätetes Bündel lässt alle warten.
@@ -109,7 +110,7 @@ nur über Xcode.
 
 **Konsequenzen.**
 
-- (+) `swift test` führt 221 Tests in Sekunden auf dem Mac aus. Netzwerkspiele mehrerer Geräte laufen in
+- (+) `swift test` führt 226 Tests in Sekunden auf dem Mac aus. Netzwerkspiele mehrerer Geräte laufen in
   einem Test mit Verbindungen im Speicher.
 - (+) Die Erweiterungen `MapPreview` und `MapThumbnail` nutzen Lesen und Zeichnen der Karten mit.
 - (−) Ohne Optimierung dauert das Nachspielen in den Tests etwa 13-mal so lange. `build.sh` testet mit

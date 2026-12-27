@@ -123,7 +123,7 @@ other devices, Bonjour TXT records, Game Center, saved files, received map files
 | Source | Check |
 |---|---|
 | Messages from other devices | JSON decoding with `try?`. An unknown message is ignored. TCP messages larger than 1 MB drop the connection. |
-| Commands from other devices | `Game.schedule` ignores commands for unknown players and for past ticks. `Game.execute` checks credits, cell and tower state and rejects the command the same way on every device. |
+| Commands from other devices | `Game.schedule` ignores commands for unknown players and for past ticks. `Game.execute` checks credits, cell and tower state and rejects the command the same way on every device. From a guest, `NetworkMatch.accept` takes only commands for the guest's own player. Only the host may let another player surrender, for example after a lost connection. |
 | Setup from the host | `Rules.isPlausible` checks each value against a range. Names are cut to 24 characters without line breaks (`MatchSetup.cleanName`). |
 | Host handover | Packets and surrender ticks are only accepted for players of this game. |
 | Round trip measurement | Pings outside a plausible clock range are not answered. Round trips outside 0 to 30 s are dropped. |
@@ -223,7 +223,7 @@ Since protocol 9 (version 1.2) online games use the same computer opponents as g
 
 | Level | Tool | Content |
 |---|---|---|
-| Unit and component tests of the core | `swift test -c release` in `CreepSmashCore` (221 tests, 6 of them for `CreepSmashMapArt`) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, pause and handover states, handover, map rules, editor, saved games, robustness |
+| Unit and component tests of the core | `swift test -c release` in `CreepSmashCore` (226 tests, 6 of them for `CreepSmashMapArt`) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, pause and handover states, handover, map rules, editor, saved games, robustness |
 | Reference games | `ReferenceGameTests` with `ReferenceGames.json` | Whole games with fixed inputs. Their course and checksums must not change within a simulation version. |
 | Message format | `MessageFormatTests` with `MessageFormat.json` | The recorded wire format of every network message. A change shows up as a failing test and needs a new protocol version. |
 | App tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 screen snapshots on three device sizes (iPhone 667 × 375 and 956 × 440 points, iPad 1376 × 1032 points), unit tests of `GameHUD`, launch scenarios, rematch, the Game Center rules and the scorekeeping with test services (`TestServices`), 3 XCUITest flows |

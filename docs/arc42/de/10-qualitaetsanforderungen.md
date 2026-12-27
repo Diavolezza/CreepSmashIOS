@@ -38,7 +38,7 @@ Q5 abgeleitet aus [`docs/energy.md`](../../energy.md).
 | Q9 | Fehler | Letzter Gegner schaltet in einer Game-Center-Runde das Netz ab | Das Gerät, das online blieb, gewinnt | Gerät ohne Netz gewinnt nie | `ConnectionCheck`, seit 1.0.9 |
 | Q10 | Änderung | App 1.1 und App 1.2 suchen gleichzeitig | Keine Verbindung. In der Nähe sagt die App, welche Seite neuer ist. | keine Verbindung über Protokollversionen hinweg | Bonjour-Dienstname, `playerGroup` |
 | Q11 | Änderung | Entwickler ändert das Einkommensintervall | Ein Wert in `Rules.swift`. Simulations- und Protokollversion erhöht, `docs/SPEC.md` nachgeführt. | eine Codedatei geändert | erledigt für 15 s, 10 s, 8 s |
-| Q12 | Änderung | Entwickler ändert das Lockstep-Protokoll | Automatische Tests spielen zwei bis vier Geräte, auch mit Übergabe | Sekunden auf dem Mac, ohne Gerät | 221 Tests des Kernpakets mit Referenzspielen und Nachrichtenformat, `./build.sh quad` |
+| Q12 | Änderung | Entwickler ändert das Lockstep-Protokoll | Automatische Tests spielen zwei bis vier Geräte, auch mit Übergabe | Sekunden auf dem Mac, ohne Gerät | 226 Tests des Kernpakets mit Referenzspielen und Nachrichtenformat, `./build.sh quad` |
 | Q13 | Nutzung | Veröffentlichung | Derselbe Build auf iPhone, iPad und Mac | kein eigener Code für den Mac | ein Target, „Designed for iPad“ auf dem Mac |
 | Q14 | Nutzung | Apple prüft die Datenschutzangaben | Nur der anonyme Eintrag der Online-Anzeige (8.11), kein Tracking | „Nicht mit dir verknüpfte Daten“: Produktinteraktion | Eintrag im App Store |
 | Q15 | Fehler | Veränderte App sendet „Turm bauen“ ohne genug Credits | Jedes Gerät lehnt im selben Tick ab | gleicher Zustand auf allen Geräten | Prüfungen in `Game.execute` |
