@@ -521,6 +521,26 @@ final class NetworkTests: XCTestCase {
         }
     }
 
+    /// A modified app sends the surrender of another player: only the host may do that.
+    func testAGuestCannotSurrenderForAnotherPlayer() {
+        for guests in [["Bert"], ["Bert", "Cleo"]] {
+            for victim in 0...guests.count where victim != 1 {
+                let net = FakeNetwork(latency: 1)
+                let devices = connect(net, guests: guests)
+                run(net, devices, frames: 150)
+                let tick = devices[1].nextCommandTick
+                devices[1].outgoing[tick, default: []].append(
+                    ScheduledCommand(tick: tick, player: victim, sequence: 1, command: .surrender))
+                run(net, devices, frames: 40)
+                for device in devices {
+                    XCTAssertEqual(device.status, .running)
+                    XCTAssertFalse(device.game.players[victim].isDead)
+                }
+                assertSameGame(devices, net: net)
+            }
+        }
+    }
+
     // MARK: Pause
 
     /// Connected games with a shared, adjustable clock.
@@ -791,6 +811,30 @@ final class NetworkTests: XCTestCase {
             XCTAssertEqual(device.status, .running)
             XCTAssertEqual(device.hostPlayer, 1)
             XCTAssertTrue(device.game.players[0].isDead)
+        }
+        assertSameGame(others, net: net)
+    }
+
+    /// Dora leaves, and the host is gone before Cleo has its packet with Dora's surrender: she gets it in the
+    /// handover, although the packet's sender is not the host any more.
+    func testAHandoverBringsTheSurrenderTheOldHostSent() {
+        let net = FakeNetwork(latency: 2)
+        let devices = connect(net, guests: ["Bert", "Cleo", "Dora"])
+        let wait = clocked(devices)
+        let hub = HandoverHub(net: net)
+        run(net, devices, frames: 255)              // Dora drops out just before the income of tick 260
+        link(devices[0], to: 2).muted = true
+        link(devices[3], to: 0).cut()
+        run(net, Array(devices.prefix(3)), frames: 15)
+        for player in 1...2 { link(devices[0], to: player).close() }
+        let others = [devices[1], devices[2]]
+        XCTAssertTrue(devices[1].game.players[3].isDead)
+        XCTAssertFalse(devices[2].game.players[3].isDead, "Cleo does not know it yet")
+        run(net, others, hub: hub, wait: wait, frames: 150)
+        for device in others {
+            XCTAssertEqual(device.status, .running)
+            XCTAssertEqual(device.hostPlayer, 1)
+            XCTAssertTrue(device.game.players[3].isDead)
         }
         assertSameGame(others, net: net)
     }

@@ -333,8 +333,10 @@ public final class NetworkMatch: Match {
         for t in (ready + 1)...upTo {
             history.append(NetPacket(player: player, tick: t, commands: valid.filter { $0.tick == t }))
         }
-        // Only the host puts another player's command into its bundles: the surrender of a player who is out.
-        for c in valid where c.tick >= game.tick && (c.player == player || c.command == .surrender)
+        // Only the host may put another player's command into its bundles: the surrender of a player who is out.
+        // From a guest it is ignored (a modified app could throw the others out with it).
+        for c in valid where c.tick >= game.tick
+                && (c.player == player || (c.command == .surrender && player == hostPlayer))
                 && game.players.indices.contains(c.player) {
             game.schedule(c)
         }

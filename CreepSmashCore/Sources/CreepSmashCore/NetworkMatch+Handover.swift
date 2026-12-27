@@ -206,11 +206,12 @@ extension NetworkMatch {
     /// All devices: continue with the new host from the same state.
     private func completeHandover(host: Int, links newLinks: [Int: Transport], packets: [NetPacket], ended: [NetEnd]) {
         migration = nil
-        hostPlayer = host
         attach(newLinks)
+        // Before the host changes: the old host's last packets may contain the surrender of another player.
         for packet in packets where packet.player != localPlayer {
             accept(packet.commands, of: packet.player, upTo: packet.tick)
         }
+        hostPlayer = host
         var left: [Int] = []
         // From the new host: only players of this game count.
         for end in ended where setup.names.indices.contains(end.player) && end.player != localPlayer {
