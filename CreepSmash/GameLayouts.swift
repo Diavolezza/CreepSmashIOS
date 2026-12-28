@@ -104,6 +104,9 @@ struct WideLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let centerWidth = headerHeight + spacing + pauseWidth
         let towerWidth = max(50, size.width * 0.065)
         let creepWidth = max(86, size.width * 0.11)
@@ -146,6 +149,9 @@ struct TallLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let controlsShare: CGFloat = 0.2
         let side = min((size.width - spacing) / 2,
                        (size.height - headerHeight - 2 * spacing) / (1 + controlsShare))
@@ -180,6 +186,9 @@ struct StackedLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let minColumn = max(86, size.width * 0.11)
         let side = min(size.width - minColumn - spacing,
                        (size.height - 2 * headerHeight - 3 * spacing) / 2)
@@ -229,6 +238,9 @@ struct GroupTallLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let creepsHeight = Theme.s(40)
         let smallShare: CGFloat = 0.28
         let side = min((size.width - spacing) / 2,
@@ -281,6 +293,9 @@ struct GroupStackedLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let count = CGFloat(max(1, controller.hud.opponents.count))
         let small = min((size.width - (count - 1) * spacing) / count, size.height * 0.22)
         let creepsHeight = min(size.width / 8 * 1.1, size.height * 0.13)

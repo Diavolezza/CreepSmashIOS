@@ -71,6 +71,9 @@ struct BoardRenderer {
     }
 
     mutating func draw(_ ctx: inout GraphicsContext, size: CGSize) {
+        #if ENERGY
+        EnergyCounters.count(.board)
+        #endif
         let game = controller.game
         let map = game.map
         let board = game.players[player]

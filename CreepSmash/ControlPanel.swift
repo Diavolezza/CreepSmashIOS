@@ -9,6 +9,9 @@ struct TowerColumn: View {
 
     var body: some View {
         let available = controller.hud.available
+        #if ENERGY
+        let _ = EnergyCounters.count(.towerColumn)
+        #endif
         let rowHeight = horizontal ? height : (height - 5 * 4) / 6
         let layout = horizontal ? AnyLayout(HStackLayout(spacing: Theme.s(6))) : AnyLayout(VStackLayout(spacing: Theme.s(4)))
         layout {
@@ -41,6 +44,9 @@ struct CreepColumn: View {
 
     var body: some View {
         let available = controller.hud.available
+        #if ENERGY
+        let _ = EnergyCounters.count(.creepColumn)
+        #endif
         let gap = horizontal ? Theme.s(6) : 3
         let rowHeight = horizontal ? (height - gap) / 2 : (height - 7 * gap) / 8
         let columns = Array(repeating: GridItem(.flexible(), spacing: gap), count: horizontal ? 8 : 2)
@@ -83,6 +89,9 @@ struct CreepTile: View {
     @State private var streaming = false
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.creepTile)
+        #endif
         let s = type.stats
         let price = s.price * controller.recipients
         ControlTile(image: "creepIcon\(type.rawValue)", price: price, priceColor: Theme.gold,

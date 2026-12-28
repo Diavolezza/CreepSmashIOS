@@ -19,6 +19,9 @@ struct RetroBackground: View {
     }
 
     private func draw(_ ctx: inout GraphicsContext, size: CGSize, time: Double) {
+        #if ENERGY
+        EnergyCounters.count(.background)
+        #endif
         let w = size.width, h = size.height
         let horizon = h * 0.6
         let green = Theme.green
