@@ -44,7 +44,8 @@ struct GameScreen: View {
             // Watching: no result panel until the game is over for everybody.
             if case let .finished(rank) = controller.hud.phase, !(controller.spectating && !controller.hud.isGameOver) {
                 if controller.testMap != nil {
-                    TestFinishedOverlay(controller: controller, won: rank == 1, onExit: onExit)
+                    let result = GameResult(rank: rank, isOver: controller.hud.isGameOver, winner: controller.game.winner)
+                    TestFinishedOverlay(controller: controller, won: result == .won, onExit: onExit)
                 } else {
                     FinishedOverlay(controller: controller, rank: rank, onRestart: onRestart,
                                     onReport: { showReport = true }, onRecords: { showRecords = true }, onExit: onExit)

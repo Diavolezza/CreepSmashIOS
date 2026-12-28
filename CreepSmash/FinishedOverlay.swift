@@ -14,8 +14,9 @@ struct FinishedOverlay: View {
         // The table is read from the game state: while others play on, it changes with every tick.
         let _ = controller.hud.tick
         let over = controller.hud.isGameOver
-        let won = rank == 1
-        let title = won ? L("You won!") : (over && controller.game.winner == nil ? L("Draw") : "Game Over")
+        let result = GameResult(rank: rank, isOver: over, winner: controller.game.winner)
+        let won = result == .won
+        let title = won ? L("You won!") : (result == .draw ? L("Draw") : "Game Over")
         return ZStack {
             Color.black.opacity(0.25).ignoresSafeArea()
             HStack(alignment: .center, spacing: Theme.s(28)) {
@@ -30,7 +31,7 @@ struct FinishedOverlay: View {
                     } else if !won {
                         Text("sad but true").font(Theme.mono(13)).foregroundStyle(Theme.text)
                     }
-                    if controller.isGroup, let rank {
+                    if controller.isGroup, let rank, result != .draw {
                         Text(L("Place \(rank) of \(controller.game.players.count)"))
                             .font(Theme.pixel(12)).foregroundStyle(won ? Theme.green : Theme.text)
                     }
