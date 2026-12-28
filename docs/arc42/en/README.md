@@ -7,15 +7,26 @@ CreepSmash remakes a multiplayer tower defense game that ten students wrote in J
 *Informatikprojekt 2*, HFT Stuttgart). The remake is in Swift, free in the App Store and plays online
 with two to four people without a server of its own.
 
-## Architecture at a glance
+## CreepSmash and its environment
 
-[![Architecture of CreepSmash: app, game core CreepSmashCore and Apple's services](../images/architecture.en.svg)](https://diavolezza.github.io/creepsmash/architecture.html)
+```mermaid
+flowchart LR
+    player([Player])
+    cs[["CreepSmash"]]
+    others([Devices of the other players])
+    gc[Game Center]
+    ck[CloudKit]
+    files[Map files]
 
-On the [interactive page](https://diavolezza.github.io/creepsmash/architecture.html) you can click the building blocks. It has explanations and links
-to the code.
+    player -- "plays" --> cs
+    cs <-- "rounds nearby" --> others
+    cs <-- "online rounds, leaderboards, achievements" --> gc
+    cs <-- "number of players online" --> ck
+    cs <-- "sharing own maps" --> files
+```
 
-The green arrows show the course of a game. In the picture the lobby belongs to the `Matchmaker`, its code is in
-`CreepSmashCore`. Sound, music, the online check and `tools/` are not in the picture. Section 5 has the details.
+The details and the other partners are in [section 3](03-context-and-scope.md). [Section 5](05-building-block-view.md) shows the
+inside of CreepSmash.
 
 ## Sections
 
@@ -46,7 +57,7 @@ All diagrams in the sections are [Mermaid](https://mermaid.js.org/) blocks, draw
 the text in the `mermaid` block. The [Mermaid Live Editor](https://mermaid.live/) shows the result while
 typing. No extra tool needed.
 
-The overview picture above is generated with [Archify](https://github.com/tt-a1i/archify) from
+The picture in section 5.4 is generated with [Archify](https://github.com/tt-a1i/archify) from
 [`architecture.en.json`](../images/architecture.en.json). **After larger changes to the app it must be
 generated again** if building blocks or connections in it no longer match the app. The steps are in
 [`images/README.md`](../images/README.md).

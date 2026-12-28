@@ -205,3 +205,17 @@ flowchart TB
 | `ConnectionCheck` | Beobachtet Netzverbindung und Zeit im Hintergrund. Nach einem Verbindungsabbruch: War dieses Gerät online? (Abschnitt 6.4) |
 | `OnlinePresence` | Speichert in CloudKit einen Eintrag, solange die App im Vordergrund ist. Zählt für die Mehrspielerseite, wie viele andere online sind und wie viele davon zufällige Gegner suchen. |
 | Speicher | Rekorde in `UserDefaults`, gespeichertes Spiel und eigene Karten in Application Support, Kartenbilder in Caches |
+
+## 5.4 Zusammenspiel über die Ebenen
+
+Dieses Bild zeigt absichtlich mehrere Ebenen auf einmal: Nachbarsysteme, die App, den Spielkern und einzelne
+Klassen. Die einzelnen Ebenen stehen in 5.1 bis 5.3. Hier ist zu sehen, wie die Bausteine zusammenarbeiten, zum
+Beispiel vom Tippen in der Oberfläche bis zur Berechnung in `Game`.
+
+[![Zusammenspiel der Bausteine von CreepSmash: App, Spielkern CreepSmashCore und die Dienste von Apple](../images/architecture.de.svg)](https://diavolezza.github.io/creepsmash/architektur.html)
+
+Die grünen Pfeile zeigen den Ablauf eines Spiels. Der Warteraum gehört im Bild zum `Matchmaker`, sein Code liegt
+in `CreepSmashCore`. Nicht im Bild sind Ton, Musik, die Online-Prüfung und `tools/`.
+
+Auf der [interaktiven Seite](https://diavolezza.github.io/creepsmash/architektur.html) lassen sich die Bausteine anklicken. Dort
+stehen Erklärungen und Links zum Code.

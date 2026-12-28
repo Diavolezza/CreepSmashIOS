@@ -7,16 +7,26 @@ CreepSmash ist die Neuauflage eines Tower-Defense-Spiels für mehrere Spieler, d
 Java geschrieben haben (Kurs *Informatikprojekt 2*, HFT Stuttgart). Die Neuauflage ist in Swift, kostenlos
 im App Store und spielt online mit zwei bis vier Personen ohne eigenen Server.
 
-## Architektur auf einen Blick
+## CreepSmash und seine Umgebung
 
-[![Architektur von CreepSmash: App, Spielkern CreepSmashCore und die Dienste von Apple](../images/architecture.de.svg)](https://diavolezza.github.io/creepsmash/architektur.html)
+```mermaid
+flowchart LR
+    player([Spieler])
+    cs[["CreepSmash"]]
+    others([Geräte der Mitspieler])
+    gc[Game Center]
+    ck[CloudKit]
+    files[Kartendateien]
 
-Auf der [interaktiven Seite](https://diavolezza.github.io/creepsmash/architektur.html) lassen sich die Bausteine anklicken. Dort stehen Erklärungen und
-Links zum Code.
+    player -- "spielt" --> cs
+    cs <-- "Runden in der Nähe" --> others
+    cs <-- "Online-Runden, Bestenlisten, Erfolge" --> gc
+    cs <-- "Anzahl der Spieler online" --> ck
+    cs <-- "eigene Karten teilen" --> files
+```
 
-Die grünen Pfeile zeigen den Ablauf eines Spiels. Der Warteraum gehört im Bild zum `Matchmaker`, sein Code liegt
-in `CreepSmashCore`. Nicht im Bild sind Ton, Musik, die Online-Prüfung und `tools/`. Einzelheiten stehen in
-Abschnitt 5.
+Die Einzelheiten und die übrigen Partner stehen in [Abschnitt 3](03-kontextabgrenzung.md). [Abschnitt 5](05-bausteinsicht.md) zeigt
+das Innere von CreepSmash.
 
 ## Abschnitte
 
@@ -47,7 +57,7 @@ Alle Diagramme in den Abschnitten sind [Mermaid](https://mermaid.js.org/)-Blöck
 Text im `mermaid`-Block bearbeiten. Der [Mermaid Live Editor](https://mermaid.live/) zeigt das Ergebnis
 beim Tippen. Kein weiteres Werkzeug nötig.
 
-Das Überblicksbild oben ist mit [Archify](https://github.com/tt-a1i/archify) aus
+Das Bild in Abschnitt 5.4 ist mit [Archify](https://github.com/tt-a1i/archify) aus
 [`architecture.de.json`](../images/architecture.de.json) erzeugt. **Nach größeren Umbauten der App muss es neu
 erzeugt werden**, wenn Bausteine oder Verbindungen im Bild nicht mehr stimmen. Die Anleitung steht in
 [`images/README.md`](../images/README.md).

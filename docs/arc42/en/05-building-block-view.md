@@ -205,3 +205,17 @@ flowchart TB
 | `ConnectionCheck` | Watches network path and background time. After a lost connection: was this device online? (section 6.4) |
 | `OnlinePresence` | Keeps an entry in CloudKit while the app is in the foreground. Counts for the multiplayer page how many others are online and how many of them search for random opponents. |
 | Stores | Records in `UserDefaults`, saved game and own maps in Application Support, map pictures in Caches |
+
+## 5.4 Interaction across the levels
+
+This picture shows several levels at once on purpose: neighboring systems, the app, the game core and single
+classes. The single levels are in 5.1 to 5.3. Here you can see how the building blocks work together, for example
+from a tap in the user interface to the computation in `Game`.
+
+[![Interaction of the building blocks of CreepSmash: app, game core CreepSmashCore and Apple's services](../images/architecture.en.svg)](https://diavolezza.github.io/creepsmash/architecture.html)
+
+The green arrows show the course of a game. In the picture the lobby belongs to the `Matchmaker`, its code is in
+`CreepSmashCore`. Sound, music, the online check and `tools/` are not in the picture.
+
+On the [interactive page](https://diavolezza.github.io/creepsmash/architecture.html) you can click the building blocks. It has
+explanations and links to the code.
