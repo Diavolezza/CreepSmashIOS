@@ -8,6 +8,9 @@ struct PlayerHeader: View {
     let isMe: Bool
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.playerHeader)
+        #endif
         let hud = controller.hud
         let name = isMe ? hud.myName : hud.opponentName
         let lives = isMe ? hud.lives : hud.opponentLives

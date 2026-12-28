@@ -138,3 +138,125 @@ are the better reference.
 In real games over Game Center (two and three players, Germany, 600 km apart): round trip 60–120 ms on
 average, input delay mostly 4–5 ticks, at most 0.25 s of waiting per device in a 13-minute game, about
 770 bytes per second and direction.
+
+## Round 5: work nobody can see (after version 1.2.46)
+
+Goal: a further saving without any loss of quality. Picture, sound, frame rate, reaction time and the online
+display had to stay the same. A change that could not meet this was left out (see "Rejected ideas" below).
+
+### Method
+
+This round was measured on the Mac only (Apple M3 Max, Simulator with iOS 26.5, iPhone 17 Pro), with
+`tools/energy/mac.sh`. The script builds two versions with optimized code and runs them alternately, 10 runs
+each. A run plays four scenes of 30 s by itself, with a fixed seed, a fixed map and the autopilot:
+
+- **duel**: game against 1 computer (Rennbahn)
+- **four**: game against 3 computers (Wurmloch)
+- **result**: result screen, from 2 s after the end of a game
+- **tour**: start screen with the full-screen introduction open
+
+The values come from the kernel (`proc_pid_rusage`) and cover the app process only. A test loop confirmed that
+they are plausible in the Simulator: twice the work gave twice the instructions, the CPU time matched
+`getrusage` and the clock rate was 3.5 to 4 GHz. The energy in joules is an estimate by the kernel. The script
+also counts how often boards are drawn and views are evaluated. The counters are only compiled for this
+measurement and are not in the app.
+
+**Noise:** the same version measured against itself (5 runs each) differed in the median by at most 0.4 % in
+instructions, 1.3 % in CPU time, 2.1 % in joules and 3.3 % in cycles. Instructions are therefore the most
+reliable value.
+
+Limits:
+
+- Work in the Simulator is not battery use of a phone. Display, radio, GPU and the system are not included.
+- Sound was off. The iPad, which shows more boards at a time, was not measured.
+- A short trial showed CPU time and joules differing by a factor of two between runs. The likely reason is that
+  macOS moves the app between fast and efficient cores. This did not happen in the long series.
+
+### Changes
+
+| Commit | Change |
+|---|---|
+| `942f142` | Measurement (the "before" version) |
+| `68c49e5` | The boards were drawn up to 60 times a second behind the result. They now stop after the last effects. They go on while others still play online. |
+| `191d3d7` | The game clock was part of the display values, so every view that showed any value was evaluated 20 times a second. Each value is now observed on its own. |
+| `6dcaa27` | The background of the start screen pauses once the introduction covers it. With "Reduce Motion" the logo stands still. |
+
+### Result
+
+Median of 10 runs per version. ± is half the distance between the quartiles.
+
+| Scene | Value | Before | ± | After | ± | Change |
+|---|---|---:|---:|---:|---:|---:|
+| duel | Instructions (billions) | 13.95 | 0.2 % | 11.21 | 0.4 % | −20 % |
+| | CPU time (s) | 6.61 | 0.8 % | 6.27 | 1.3 % | −5 % |
+| | Cycles (billions) | 14.25 | 1.1 % | 13.65 | 1.6 % | −4 % |
+| | Energy estimate (J) | 2.59 | 2.1 % | 2.01 | 3.3 % | −22 % |
+| four | Instructions (billions) | 14.06 | 0.1 % | 11.27 | 0.3 % | −20 % |
+| | CPU time (s) | 6.67 | 0.9 % | 6.30 | 1.3 % | −6 % |
+| | Cycles (billions) | 14.15 | 1.2 % | 13.77 | 1.9 % | −3 % |
+| | Energy estimate (J) | 2.63 | 3.1 % | 2.04 | 1.8 % | −23 % |
+| result | Instructions (billions) | 12.05 | 0.5 % | 0.21 | 1.6 % | −98 % |
+| | CPU time (s) | 6.16 | 1.5 % | 0.26 | 1.1 % | −96 % |
+| | Cycles (billions) | 13.56 | 2.5 % | 0.37 | 13.7 % | −97 % |
+| | Energy estimate (J) | 1.84 | 2.5 % | 0.03 | 17.6 % | −98 % |
+| tour | Instructions (billions) | 3.66 | 0.8 % | 1.01 | 0.1 % | −72 % |
+| | CPU time (s) | 3.79 | 1.5 % | 1.10 | 1.7 % | −71 % |
+| | Cycles (billions) | 5.73 | 4.6 % | 1.62 | 4.3 % | −72 % |
+| | Energy estimate (J) | 0.41 | 5.9 % | 0.11 | 8.3 % | −72 % |
+
+Counts in 30 s (600 ticks, median):
+
+| | duel before | duel after | four before | four after |
+|---|---:|---:|---:|---:|
+| Board draws | 3,583 | 3,566 | 3,581 | 3,580 |
+| Layout of the game screen | 600 | 0 | 600 | 11 |
+| PlayerHeader | 1,200 | 28 | 600 | 28 |
+| TowerColumn | 600 | 21 | 600 | 25 |
+| CreepColumn | 600 | 21 | 600 | 25 |
+| CreepTile | 9,600 | 28 | 9,600 | 24 |
+| IncomeTimer | 600 | 600 | 600 | 600 |
+
+On the result screen the board draws went from 3,597 to 0, under the introduction the background draws from 900
+to 0. Raw values: `docs/energy/round5-old-new.csv` and `docs/energy/round5-noise.csv`.
+
+Interpretation:
+
+- The saving in a game is certain, but its size depends on the value: 20 % fewer instructions, only about 5 %
+  less CPU time. Most of the remaining time goes into drawing the boards, which was not changed.
+- The boards were drawn at about 60 fps before and after (median 59.7 and 59.4 in the duel, 59.7 and 59.7 with
+  four players). Single runs dropped to between 51 and 55 fps, in the noise series also with the old version.
+  Because the duel was slightly lower afterwards, the gaps between the frames were measured separately (6 runs
+  each, 30 s): 1,790 frames before and 1,792 after, with about 10 and 9 skipped frames (median). There is no
+  difference beyond the noise.
+- The result and the introduction have the largest relative savings, but they are on the screen for a short
+  time only. The introduction opens by itself once, on the first start.
+- **Derived for the phone, not measured:** in round 1 a CPU share 19 % lower (29.3 to 23.8 %) went with 5 % less
+  drain of the whole iPhone in the duel. At the same ratio, 5 % less CPU time gives about 1 % less drain during
+  a game. If the phone saved as much as the instructions suggest, it would be about 5 %.
+- Apple's own field data (App Store Connect, battery metrics) had no values for CreepSmash on 28 December 2026.
+
+### Quality checks
+
+- All core tests, app tests and UI tests passed on iPhone and iPad. No reference picture was changed.
+- New tests let games go on under a visible screen and compare it pixel by pixel with a screen built anew.
+  This covers a duel, four players until one is out, a selected tower with orders and the result while others
+  play on.
+- The boards at rest show the same picture as boards drawn anew. They wait for the last effect.
+- One small difference to before: the edge of a board slowly turned blue behind the result, because a finished
+  effect was drawn with a negative opacity. This drawing error is gone.
+
+### Rejected ideas
+
+These would save energy, but they could be noticed in the game:
+
+| Idea | Reason against it |
+|---|---|
+| Draw quiet boards less often | Possible stutter when a board speeds up again, small boards less smooth |
+| Renew the online status every 2 minutes instead of 30 s | Others would be shown as offline much later |
+| Double game speed | A different game, with less time to react |
+| Darker Canyon map | Looks different |
+| Fewer network packets | The game stalls now and then (round 3) |
+| Audio engine off at volume 0 | Sound may start late or stutter when it is turned up again |
+
+Lesson: this waste cannot be seen on the screen. It shows when the number of drawn boards and evaluated views is
+compared with the number of changes: 9,600 evaluations of the creep buttons in 30 s, where 28 were enough.

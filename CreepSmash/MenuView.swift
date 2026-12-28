@@ -28,6 +28,8 @@ struct MenuView: View {
     @State private var showRules = false
     /// The short introduction (first start).
     @State private var showTour = false
+    /// The introduction has slid over the whole start screen: nothing of it can be seen any more.
+    @State private var coveredByTour = false
     @State private var showSetup = false
     /// Number of computer opponents (1–3), as on the setup page.
     @AppStorage("opponents") private var opponents = 1
@@ -36,10 +38,12 @@ struct MenuView: View {
     @State private var showCredits = false
     @AppStorage(AppLanguage.storageKey) private var languageRaw = ""
     @State private var logoPulse = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
-            RetroBackground(paused: showSetup || showRecords || showMultiplayer || showWorkshop)
+            RetroBackground(paused: showSetup || showRecords || showMultiplayer || showWorkshop
+                            || (showTour && coveredByTour))
             VStack(spacing: Theme.s(0)) {
                 Spacer(minLength: 8)
                 Image("logo")
@@ -48,8 +52,11 @@ struct MenuView: View {
                     .frame(maxWidth: Theme.s(720))
                     .scaleEffect(logoPulse ? 1.025 : 1)
                     .shadow(color: Theme.green.opacity(logoPulse ? 0.45 : 0.15), radius: 18)
-                    .animation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true), value: logoPulse)
-                    .onAppear { logoPulse = true }
+                    // With "Reduce Motion" the logo stands still.
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 1.6).repeatForever(autoreverses: true),
+                               value: logoPulse)
+                    .onAppear { logoPulse = !reduceMotion }
+                    .onChange(of: reduceMotion) { logoPulse = !reduceMotion }
                     .accessibilityLabel(L("CreepSmash – multiplayer tower defense"))
                 Spacer()
                 // Both buttons share one width and never shrink their text, so the font size is the same.
@@ -103,6 +110,13 @@ struct MenuView: View {
         .pageCover(isPresented: $showRecords) { HallOfFameView(lastMode: records.record.lastGame?.mode) }
         .pageSheet(isPresented: $showRules) { RulesView() }
         .pageCover(isPresented: $showTour) { TourView() }
+        // The introduction slides in, unlike the other pages: until it surely covers everything, the background
+        // moves on. When it closes, `showTour` is false at once: the background moves again before it can be seen.
+        .task(id: showTour) {
+            coveredByTour = false
+            guard showTour, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+            coveredByTour = true
+        }
         .pageSheet(isPresented: $showCredits) { CreditsView() }
         // Launch arguments "-credits" and "-setup" open those pages (screenshots).
         .onAppear {

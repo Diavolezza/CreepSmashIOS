@@ -11,8 +11,11 @@ struct FinishedOverlay: View {
     let onExit: () -> Void
 
     var body: some View {
+        // The table is read from the game state: while others play on, it changes with every tick.
+        let _ = controller.hud.tick
+        let over = controller.hud.isGameOver
         let won = rank == 1
-        let title = won ? L("You won!") : (controller.game.isFinished && controller.game.winner == nil ? L("Draw") : "Game Over")
+        let title = won ? L("You won!") : (over && controller.game.winner == nil ? L("Draw") : "Game Over")
         return ZStack {
             Color.black.opacity(0.25).ignoresSafeArea()
             HStack(alignment: .center, spacing: Theme.s(28)) {
@@ -73,7 +76,7 @@ struct FinishedOverlay: View {
                 VStack(spacing: Theme.s(12)) {
                     if !controller.isOnline {
                         Button(L("Play again")) { onRestart() }.buttonStyle(MenuButtonStyle(fill: true))
-                    } else if controller.game.isFinished || controller.game.players[controller.me].isDead {
+                    } else if over || controller.game.players[controller.me].isDead {
                         // Also when only computers play on: the rematch starts once every person is out.
                         rematchButton
                     }

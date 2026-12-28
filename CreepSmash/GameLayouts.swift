@@ -23,8 +23,7 @@ extension GameLayout {
         HStack(spacing: spacing) {
             PlayerHeader(controller: controller, isMe: true)
                 .frame(width: leftWidth, height: headerHeight)
-            IncomeTimer(seconds: controller.hud.secondsToIncome, fraction: controller.hud.incomeFraction,
-                        running: !isFinished && !controller.isPaused)
+            IncomeClock(controller: controller)
                 .frame(width: headerHeight, height: headerHeight)
                 .zIndex(1)
             pauseButton
@@ -43,11 +42,11 @@ extension GameLayout {
     var ownBoard: some View {
         BoardView(controller: controller, player: controller.me)
             .overlay { BoardMessages(controller: controller) }
-            .overlay(alignment: detailAlignment) { towerDetail }
+            .overlay(alignment: detailAlignment) { SelectedTowerDetail(controller: controller) }
     }
 
     @ViewBuilder var opponentBoard: some View {
-        if let opponent = controller.shownOpponent {
+        if let opponent = controller.hud.shownOpponent {
             BoardView(controller: controller, player: opponent, interactive: false)
                 .overlay {
                     // More than two players: the board that receives the own creeps is framed in gold.
@@ -75,22 +74,42 @@ extension GameLayout {
         .accessibilityLabel(L("Pause"))
     }
 
-    /// Detail panel of the selected tower: at the bottom if the tower is in the upper half, otherwise at the top.
-    @ViewBuilder var towerDetail: some View {
-        let _ = controller.hud.tick
-        if let tower = controller.selectedTower {
-            TowerDetail(controller: controller, tower: tower)
-        }
-    }
-
+    /// Where the panel of the selected tower goes: to the bottom if the tower is in the upper half, otherwise to
+    /// the top.
     var detailAlignment: Alignment {
         guard let tower = controller.selectedTower else { return .bottom }
         return tower.cell.y < Board.cells / 2 ? .bottom : .top
     }
+}
 
-    var isFinished: Bool {
+/// The income timer of the running game. A view of its own: its ring moves with every tick, and only it is
+/// evaluated for that.
+private struct IncomeClock: View {
+    let controller: GameController
+
+    var body: some View {
+        IncomeTimer(seconds: controller.hud.secondsToIncome, fraction: controller.hud.incomeFraction,
+                    running: !isFinished && !controller.isPaused)
+    }
+
+    private var isFinished: Bool {
         if case .finished = controller.hud.phase { return true }
         return false
+    }
+}
+
+/// Detail panel of the selected tower, if there is one.
+private struct SelectedTowerDetail: View {
+    let controller: GameController
+
+    var body: some View {
+        if controller.selection != .none {
+            // The tower comes from the game state, which is not observed: look at it again with every tick.
+            let _ = controller.hud.tick
+            if let tower = controller.selectedTower {
+                TowerDetail(controller: controller, tower: tower)
+            }
+        }
     }
 }
 
@@ -104,6 +123,9 @@ struct WideLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let centerWidth = headerHeight + spacing + pauseWidth
         let towerWidth = max(50, size.width * 0.065)
         let creepWidth = max(86, size.width * 0.11)
@@ -146,6 +168,9 @@ struct TallLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let controlsShare: CGFloat = 0.2
         let side = min((size.width - spacing) / 2,
                        (size.height - headerHeight - 2 * spacing) / (1 + controlsShare))
@@ -180,6 +205,9 @@ struct StackedLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let minColumn = max(86, size.width * 0.11)
         let side = min(size.width - minColumn - spacing,
                        (size.height - 2 * headerHeight - 3 * spacing) / 2)
@@ -191,8 +219,7 @@ struct StackedLayout: GameLayout {
             HStack(spacing: spacing) {
                 PlayerHeader(controller: controller, isMe: false)
                     .frame(width: rowWidth - headerHeight - pauseWidth - 2 * spacing, height: headerHeight)
-                IncomeTimer(seconds: controller.hud.secondsToIncome, fraction: controller.hud.incomeFraction,
-                        running: !isFinished && !controller.isPaused)
+                IncomeClock(controller: controller)
                     .frame(width: headerHeight, height: headerHeight)
                 pauseButton
                     .frame(width: pauseWidth, height: headerHeight)
@@ -229,6 +256,9 @@ struct GroupTallLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let creepsHeight = Theme.s(40)
         let smallShare: CGFloat = 0.28
         let side = min((size.width - spacing) / 2,
@@ -236,7 +266,7 @@ struct GroupTallLayout: GameLayout {
         let small = side * smallShare
         let lowerHeight = smallLabelHeight + small
         let headerWidth = side - (headerHeight + pauseWidth) / 2 - spacing
-        let others = controller.hud.opponents.filter { $0.id != controller.shownOpponent }
+        let others = controller.hud.opponents.filter { $0.id != controller.hud.shownOpponent }
         return VStack(spacing: spacing) {
             Spacer(minLength: 0)
             headerRow(leftWidth: headerWidth, rightWidth: headerWidth, chips: false)
@@ -281,6 +311,9 @@ struct GroupStackedLayout: GameLayout {
     let size: CGSize
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.layout)
+        #endif
         let count = CGFloat(max(1, controller.hud.opponents.count))
         let small = min((size.width - (count - 1) * spacing) / count, size.height * 0.22)
         let creepsHeight = min(size.width / 8 * 1.1, size.height * 0.13)
@@ -301,8 +334,7 @@ struct GroupStackedLayout: GameLayout {
                 .frame(height: creepsHeight)
             HStack(spacing: spacing) {
                 PlayerHeader(controller: controller, isMe: true)
-                IncomeTimer(seconds: controller.hud.secondsToIncome, fraction: controller.hud.incomeFraction,
-                            running: !isFinished && !controller.isPaused)
+                IncomeClock(controller: controller)
                     .frame(width: headerHeight, height: headerHeight)
                     .zIndex(1)
                 pauseButton

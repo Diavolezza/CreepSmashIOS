@@ -42,7 +42,7 @@ struct GameScreen: View {
         }
         .overlay {
             // Watching: no result panel until the game is over for everybody.
-            if case let .finished(rank) = controller.hud.phase, !(controller.spectating && !controller.game.isFinished) {
+            if case let .finished(rank) = controller.hud.phase, !(controller.spectating && !controller.hud.isGameOver) {
                 if controller.testMap != nil {
                     TestFinishedOverlay(controller: controller, won: rank == 1, onExit: onExit)
                 } else {
@@ -52,7 +52,7 @@ struct GameScreen: View {
             }
         }
         .overlay(alignment: .bottom) {
-            if controller.spectating && !controller.game.isFinished { SpectatorBar(controller: controller) }
+            if controller.spectating && !controller.hud.isGameOver { SpectatorBar(controller: controller) }
         }
         .overlay { if let problem = controller.connectionProblem { ConnectionProblemOverlay(text: problem, onBack: exit) } }
         .overlay {

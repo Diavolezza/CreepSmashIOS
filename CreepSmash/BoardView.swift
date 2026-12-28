@@ -11,7 +11,8 @@ struct BoardView: View {
 
     var body: some View {
         GeometryReader { geo in
-            TimelineView(.animation(minimumInterval: 1 / Double(FrameRate.maximum), paused: controller.isPaused)) { timeline in
+            TimelineView(.animation(minimumInterval: 1 / Double(FrameRate.maximum),
+                                    paused: controller.isPaused || controller.boardsAtRest)) { timeline in
                 Canvas { context, size in
                     var renderer = BoardRenderer(controller: controller, player: player,
                                                  detailed: interactive, date: timeline.date)
@@ -71,6 +72,9 @@ struct BoardRenderer {
     }
 
     mutating func draw(_ ctx: inout GraphicsContext, size: CGSize) {
+        #if ENERGY
+        EnergyCounters.count(.board)
+        #endif
         let game = controller.game
         let map = game.map
         let board = game.players[player]
@@ -212,7 +216,8 @@ struct BoardRenderer {
             }
         }
 
-        // Effects
+        // Effects. The ones of the last tick of a game stay in the store: once over, they must draw nothing more
+        // (a negative opacity would tint the board).
         let effects = controller.effects
         for beam in effects.beams where beam.player == player {
             var line = Path()
@@ -242,7 +247,7 @@ struct BoardRenderer {
             }
         }
         for blast in effects.blasts where blast.player == player {
-            let progress = CGFloat((now - blast.start) / (blast.expires - blast.start))
+            let progress = CGFloat(min(1, (now - blast.start) / (blast.expires - blast.start)))
             let c = pt(blast.center)
             let radius = blast.radius * scale
             var path = Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: 2 * radius, height: 2 * radius))
@@ -254,7 +259,7 @@ struct BoardRenderer {
         }
         if detailed {
             for floater in effects.floaters where floater.player == player {
-                let progress = (now - floater.start) / (floater.expires - floater.start)
+                let progress = min(1, (now - floater.start) / (floater.expires - floater.start))
                 let p = pt(floater.position)
                 let text = Text(floater.text).font(Theme.mono(max(9, 8 * scale), .bold, scaled: false)).foregroundColor(Theme.gold)
                 var c = ctx
@@ -263,7 +268,7 @@ struct BoardRenderer {
             }
         }
         for flash in effects.flashes where flash.player == player {
-            let progress = (now - flash.start) / (flash.expires - flash.start)
+            let progress = min(1, (now - flash.start) / (flash.expires - flash.start))
             ctx.stroke(Path(CGRect(origin: .zero, size: size).insetBy(dx: 2, dy: 2)),
                        with: .color(.red.opacity(1 - progress)), lineWidth: detailed ? 6 : 3)
         }

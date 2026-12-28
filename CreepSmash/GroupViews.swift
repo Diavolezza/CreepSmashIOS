@@ -169,7 +169,7 @@ struct OpponentChips: View {
     var body: some View {
         HStack(spacing: Theme.s(4)) {
             ForEach(controller.hud.opponents) { info in
-                let shown = controller.shownOpponent == info.id
+                let shown = controller.hud.shownOpponent == info.id
                 Button { controller.view(opponent: info.id) } label: {
                     // Name, lives and income where they fit; the target (gold anyway) then drops its
                     // arrow first, a long name is shortened next (down to two letters, the "+" goes too),

@@ -10,6 +10,9 @@ struct IncomeTimer: View {
     var running = true
 
     var body: some View {
+        #if ENERGY
+        let _ = EnergyCounters.count(.incomeTimer)
+        #endif
         let soon = running && seconds <= 3
         // The last three seconds blink: gold disc with a dark number, alternating four times a second.
         TimelineView(.animation(minimumInterval: 0.05, paused: !soon)) { timeline in

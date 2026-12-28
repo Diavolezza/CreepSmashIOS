@@ -38,12 +38,23 @@ final class GameController {
     @ObservationIgnored private(set) var accumulator: Double = 0
     @ObservationIgnored private(set) var previousPositions: [Int: CGPoint] = [:]
 
-    private(set) var hud = HUD()
+    /// The values shown; the views observe each of them on its own.
+    let hud = HUD()
     var selection: Selection = .none {
-        didSet { if case .placing = selection {} else { aimCell = nil } }
+        didSet {
+            if case .placing = selection {} else { aimCell = nil }
+            wakeBoards()
+        }
     }
     /// While placing a tower: the cell under the finger or pointer (preview with range circle).
-    var aimCell: GridPoint?
+    var aimCell: GridPoint? {
+        didSet { wakeBoards() }
+    }
+    /// The game is over here and its last effects have run out: the boards show a still picture and are not
+    /// drawn again and again behind the result.
+    private(set) var boardsAtRest = false
+    /// Frames since then without anything moving.
+    @ObservationIgnored private var stillFrames = 0
     var isPaused = false
     /// Online, out of the game while others still play: the result panel is closed to watch the game
     /// (it opens again at the end). "-spectatePreview" shows the bar in any game (screenshots).
@@ -250,6 +261,7 @@ final class GameController {
         // The clock of the game: full rate only while it runs.
         link?.setMaximumRate(isPaused || game.isFinished || isOutOfLocalGame ? FrameRate.idle : FrameRate.maximum)
         online?.syncPause()
+        restBoards(now: timestamp)
         guard let last = lastTimestamp, !isPaused, !game.isFinished, !isOutOfLocalGame else { return }
         accumulator += min(timestamp - last, 0.25)
         var steps = 0
@@ -275,6 +287,22 @@ final class GameController {
             if game.tick % 600 < steps { save() }
         }
         effects.prune(now: timestamp)
+    }
+
+    /// Lets the boards rest once nothing on them can move any more. A few frames later than that (the clock
+    /// runs at 10 fps by then), so they have surely drawn the picture without the last effect. Never while
+    /// others still play online: this device goes on computing and showing their game.
+    private func restBoards(now: CFTimeInterval) {
+        let still = (game.isFinished || isOutOfLocalGame) && !effects.isMoving(at: now)
+        stillFrames = still ? stillFrames + 1 : 0
+        let rest = stillFrames > 5
+        if rest != boardsAtRest { boardsAtRest = rest }
+    }
+
+    /// Something on a board changed after the end (selection): draw again.
+    private func wakeBoards() {
+        stillFrames = 0
+        if boardsAtRest { boardsAtRest = false }
     }
 
     private func noteWaiting(_ players: [Int], now: CFTimeInterval) {
@@ -324,9 +352,8 @@ final class GameController {
     private func updateHUD() {
         if game.isFinished || game.players[me].isDead { online?.refreshRematch() }
         if game.players[me].sendMode == requestedSendMode { requestedSendMode = nil }
-        let h = HUD(game: game, me: me, shownOpponent: shownOpponent,
-                    sendMode: requestedSendMode ?? game.players[me].sendMode)
-        if h != hud { hud = h }
+        hud.update(game: game, me: me, shownOpponent: shownOpponent,
+                   sendMode: requestedSendMode ?? game.players[me].sendMode)
     }
 
     /// Name as shown: players without a name are "Opponent".
@@ -337,7 +364,7 @@ final class GameController {
     // MARK: - Controls
 
     /// Boards a sent creep lands on (send mode "all": every living opponent).
-    var recipients: Int { hud.sendMode == .all ? max(1, game.opponents(of: me).count) : 1 }
+    var recipients: Int { hud.recipients }
 
     func setSendMode(_ mode: SendMode) {
         guard mode != hud.sendMode else { return }

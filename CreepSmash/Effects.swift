@@ -139,6 +139,13 @@ final class EffectStore {
         }
     }
 
+    /// Something still fades, rises or turns at `now`.
+    func isMoving(at now: CFTimeInterval) -> Bool {
+        beams.contains { $0.expires >= now } || blasts.contains { $0.expires >= now }
+            || floaters.contains { $0.expires >= now } || flashes.contains { $0.expires >= now }
+            || aims.values.contains { $0.start + Self.turnTime >= now }
+    }
+
     func prune(now: CFTimeInterval) {
         beams.removeAll { $0.expires < now }
         blasts.removeAll { $0.expires < now }
