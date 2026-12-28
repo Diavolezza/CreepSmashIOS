@@ -149,11 +149,14 @@ enum Snapshot {
         XCTFail("\(device.name)/\(name): \(result.message) – pictures in \(failures.path)", file: file, line: line)
     }
 
-    /// nil if the pictures match, otherwise why not.
-    static func difference(_ expected: UIImage, _ actual: UIImage) -> String? { compare(expected, actual)?.message }
+    /// nil if the pictures match in every pixel, otherwise why not.
+    static func difference(_ expected: UIImage, _ actual: UIImage) -> String? {
+        compare(expected, actual, allowed: 0)?.message
+    }
 
     /// nil if the pictures match; otherwise why not and a picture with the differing pixels in red.
-    private static func compare(_ expected: UIImage, _ actual: UIImage) -> (message: String, diff: UIImage)? {
+    private static func compare(_ expected: UIImage, _ actual: UIImage,
+                                allowed: Double = 0.001) -> (message: String, diff: UIImage)? {
         guard let a = Pixels(expected), let b = Pixels(actual) else {
             return ("picture could not be read", actual)
         }
@@ -172,7 +175,7 @@ enum Snapshot {
             }
         }
         let share = Double(differing) / Double(a.width * a.height)
-        guard share > 0.001 else { return nil }
+        guard share > allowed else { return nil }
         return (String(format: "%.2f %% of the pixels differ (%d)", share * 100, differing), diff.image)
     }
 

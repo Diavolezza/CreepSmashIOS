@@ -38,7 +38,8 @@ final class GameController {
     @ObservationIgnored private(set) var accumulator: Double = 0
     @ObservationIgnored private(set) var previousPositions: [Int: CGPoint] = [:]
 
-    private(set) var hud = HUD()
+    /// The values shown; the views observe each of them on its own.
+    let hud = HUD()
     var selection: Selection = .none {
         didSet {
             if case .placing = selection {} else { aimCell = nil }
@@ -351,9 +352,8 @@ final class GameController {
     private func updateHUD() {
         if game.isFinished || game.players[me].isDead { online?.refreshRematch() }
         if game.players[me].sendMode == requestedSendMode { requestedSendMode = nil }
-        let h = HUD(game: game, me: me, shownOpponent: shownOpponent,
-                    sendMode: requestedSendMode ?? game.players[me].sendMode)
-        if h != hud { hud = h }
+        hud.update(game: game, me: me, shownOpponent: shownOpponent,
+                   sendMode: requestedSendMode ?? game.players[me].sendMode)
     }
 
     /// Name as shown: players without a name are "Opponent".
@@ -364,7 +364,7 @@ final class GameController {
     // MARK: - Controls
 
     /// Boards a sent creep lands on (send mode "all": every living opponent).
-    var recipients: Int { hud.sendMode == .all ? max(1, game.opponents(of: me).count) : 1 }
+    var recipients: Int { hud.recipients }
 
     func setSendMode(_ mode: SendMode) {
         guard mode != hud.sendMode else { return }

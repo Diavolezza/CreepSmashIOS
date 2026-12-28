@@ -43,7 +43,7 @@ struct CreepColumn: View {
     var horizontal = false
 
     var body: some View {
-        let available = controller.hud.available
+        let available = controller.hud.available, recipients = controller.recipients
         #if ENERGY
         let _ = EnergyCounters.count(.creepColumn)
         #endif
@@ -52,7 +52,8 @@ struct CreepColumn: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: gap), count: horizontal ? 8 : 2)
         LazyVGrid(columns: columns, spacing: gap) {
             ForEach(CreepType.allCases, id: \.self) { type in
-                CreepTile(controller: controller, type: type, available: available)
+                CreepTile(controller: controller, type: type, recipients: recipients,
+                          affordable: available >= type.stats.price * recipients)
                     .frame(height: rowHeight)
             }
         }
@@ -66,13 +67,15 @@ struct CreepGrid: View {
     let columns: Int
 
     var body: some View {
+        let available = controller.hud.available, recipients = controller.recipients
         GeometryReader { geo in
             let gap = Theme.s(6)
             let rows = (CreepType.allCases.count + columns - 1) / columns
             let rowHeight = (geo.size.height - CGFloat(rows - 1) * gap) / CGFloat(rows)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns), spacing: gap) {
                 ForEach(CreepType.allCases, id: \.self) { type in
-                    CreepTile(controller: controller, type: type, available: controller.hud.available)
+                    CreepTile(controller: controller, type: type, recipients: recipients,
+                              affordable: available >= type.stats.price * recipients)
                         .frame(height: rowHeight)
                 }
             }
@@ -84,7 +87,8 @@ struct CreepGrid: View {
 struct CreepTile: View {
     let controller: GameController
     let type: CreepType
-    let available: Int
+    let recipients: Int
+    let affordable: Bool
     @State private var holding: Task<Void, Never>?
     @State private var streaming = false
 
@@ -93,9 +97,9 @@ struct CreepTile: View {
         let _ = EnergyCounters.count(.creepTile)
         #endif
         let s = type.stats
-        let price = s.price * controller.recipients
+        let price = s.price * recipients
         ControlTile(image: "creepIcon\(type.rawValue)", price: price, priceColor: Theme.gold,
-                    affordable: available >= price)
+                    affordable: affordable)
             .contentShape(Rectangle())
             // Tap: one creep. Hold: after a short moment one creep after the other – the credits count
             // down with each one – until the button is released or the credits run out.
@@ -121,7 +125,7 @@ struct CreepTile: View {
             .hoverTip(type.tooltip)
             // Built once per price (localizing it with every change of the credits cost a tenth of the app's time).
             .accessibilityLabel(TooltipCache.text("a11y.creep.\(type.rawValue).\(price)") {
-                L("\(s.name), \(price) credits, income plus \(s.income * controller.recipients)")
+                L("\(s.name), \(price) credits, income plus \(s.income * recipients)")
             })
     }
 }
@@ -209,6 +213,8 @@ struct TowerDetail: View {
     let tower: Tower
 
     var body: some View {
+        // Orders and progress of the tower come from the game state, which is not observed: evaluated every tick.
+        let _ = controller.hud.tick
         let s = tower.stats
         let rules = controller.game.rules
         let busy = !tower.activity.isReady || controller.hasPendingAction(towerId: tower.id)

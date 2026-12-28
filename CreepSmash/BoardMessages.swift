@@ -17,7 +17,7 @@ struct BoardMessages: View {
                 .allowsHitTesting(false)
             }
             if controller.weakConnection, !controller.isWaitingForOpponent, controller.connectionProblem == nil,
-               !controller.game.isFinished {
+               !controller.hud.isGameOver {
                 VStack {
                     Label(L("Slow connection – the game may stall now and then"), systemImage: "wifi.exclamationmark")
                         .font(Theme.mono(13, .semibold))
