@@ -15,6 +15,7 @@ Short ADRs: context, decision, alternatives, consequences. Ordered by how much c
 | [ADR-9](#adr-9-saved-games-store-inputs-not-state) | Saved games store inputs, not state | accepted | 2026-10-09 |
 | [ADR-10](#adr-10-all-assets-new-under-the-mit-license) | All assets new, under the MIT License | accepted | 2026-10-07 |
 | [ADR-11](#adr-11-services-through-one-composition-root) | Services through one composition root | accepted | 2026-12-15 |
+| [ADR-12](#adr-12-online-count-through-cloudkit) | Online count through CloudKit | accepted | 2026-12-16 |
 
 ---
 
@@ -262,3 +263,27 @@ much for six services. It would also add a dependency.
 - (+) `GameController`, `Scorekeeper`, `OnlineRound` and `Matchmaker` are testable with `TestServices`.
 - (+) A model's initializer shows which services it uses.
 - (−) A new service needs an entry in `AppServices` and, for views, in `.services(_:)`.
+
+## ADR-12: Online count through CloudKit
+
+Status: accepted, 2026-12-16
+
+**Context.** Random opponents are rarely found (R4). Before a search a player cannot tell whether anybody
+else is online. An app cannot learn from Game Center who is signed in. A server of its own is ruled out
+(ADR-1).
+
+**Decision.** Every open app keeps an anonymous `Presence` entry in the public CloudKit database of the
+app: random ID, time, protocol version, whether it searches. Renewed every 30 s, deleted on leaving. The
+multiplayer page counts entries of the same protocol version from the last 90 s (section 3.2).
+
+**Alternatives.** Game Center's query of current searches: shows no one who is only online. The own
+search counted as well. Replaced the same day. A server of its own: contradicts ADR-1. No count: players
+keep searching without knowing whether anybody is there.
+
+**Consequences.**
+
+- (+) Apple runs the database. Nothing to operate.
+- (+) The count follows a search within seconds.
+- (−) Privacy label "Data Not Linked to You": product interaction (Q14, section 8.11).
+- (−) Devices without an iCloud account are not counted. An app that crashed counts for up to 90 s more.
+- (−) The schema is set up once in the CloudKit Console (section 7.1).

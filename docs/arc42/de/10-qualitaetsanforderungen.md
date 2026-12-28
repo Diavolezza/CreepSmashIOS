@@ -7,7 +7,7 @@ Verfeinert die Qualitätsziele aus Abschnitt 1.2. Merkmale nach ISO/IEC 25010, S
 | Merkmal | Qualitätsziel (Abschnitt 1.2) | Anforderung | Szenarien |
 |---|---|---|---|
 | Effizienz | 1 Spielgefühl | Tipps wirken schnell, Online-Spiele hängen nicht. | Q1, Q2 |
-| Effizienz | 4 Energieeffizienz | Wenig CPU und Akku in Menüs, im Spiel und online. | Q3, Q4, Q5 |
+| Effizienz | 4 Energieeffizienz | Wenig CPU und Akku in Menüs, im Spiel und online. | Q3, Q4, Q5, Q17 |
 | Zuverlässigkeit | 2 Fehlertoleranz | Fehlerhafte oder feindliche Eingaben bringen die App nicht zum Absturz. | Q6, Q15 |
 | Zuverlässigkeit | 3 Konsistenz | Abweichende Geräte werden erkannt. | Q7 |
 | Zuverlässigkeit | 1 Spielgefühl | Eine Runde übersteht den Verlust des Hosts. | Q8 |
@@ -42,4 +42,5 @@ Q5 abgeleitet aus [`docs/energy.md`](../../energy.md).
 | Q13 | Nutzung | Veröffentlichung | Derselbe Build auf iPhone, iPad und Mac | kein eigener Code für den Mac | ein Target, „Designed for iPad“ auf dem Mac |
 | Q14 | Nutzung | Apple prüft die Datenschutzangaben | Nur der anonyme Eintrag der Online-Anzeige (8.11), kein Tracking | „Nicht mit dir verknüpfte Daten“: Produktinteraktion | Eintrag im App Store |
 | Q15 | Fehler | Veränderte App sendet „Turm bauen“ ohne genug Credits | Jedes Gerät lehnt im selben Tick ab | gleicher Zustand auf allen Geräten | Prüfungen in `Game.execute` |
-| Q16 | Änderung | Ein Jahr arbeitet niemand an der App | Online-Spiele funktionieren weiter | kein Server, der ablaufen könnte | hängt nur von Game Center ab (Abschnitt 11) |
+| Q16 | Änderung | Ein Jahr arbeitet niemand an der App | Online-Spiele funktionieren weiter | kein Server, der ablaufen könnte | hängt nur von Game Center ab, CloudKit nur für die Online-Anzeige (Abschnitt 11) |
+| Q17 | Nutzung | Ergebnisbildschirm nach einem Spiel gegen einen Computer 30 s offen, Simulator auf dem Mac | Spielfelder werden nicht mehr gezeichnet | ≤ 5 % der Arbeit im Spiel | 2 % (0,21 Mrd. Instruktionen, ein Spiel 11,21), energy.md Runde 5 |

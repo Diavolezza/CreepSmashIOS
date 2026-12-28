@@ -10,7 +10,7 @@ Jedes Qualitätsziel aus Abschnitt 1.2 und wie es erreicht wird. Einzelheiten in
 | Spielgefühl | Jedes Gerät sendet in jedem Tick ein Bündel (20 pro Sekunde), auch ein leeres. Die Eingabeverzögerung richtet sich nach dem gemessenen Rundlauf und beträgt höchstens 8 Ticks (0,4 s). | Q1, Q2 | ADR-6 |
 | Spielgefühl | Verlässt der Host das Spiel, übernimmt ein anderes Gerät. Für die anderen geht das Spiel weiter. | Q8 | ADR-7 |
 | Fehlertoleranz | Postels Gesetz: Jeder Wert von außen wird vor der Verwendung geprüft. Ungültige Befehle werden auf jedem Gerät gleich verworfen. | Q6, Q15 | Abschnitt 8.3 |
-| Energieeffizienz | Erst messen, dann ändern. Wo sich das Bild langsam bewegt, sinkt die Bildrate. Teure Arbeit wie die lokalisierten Knopftexte wird zwischengespeichert. | Q3, Q4, Q5 | Abschnitt 8.5 |
+| Energieeffizienz | Erst messen, dann ändern. Wo sich das Bild langsam bewegt, sinkt die Bildrate. Teure Arbeit wie die lokalisierten Knopftexte wird zwischengespeichert. | Q3, Q4, Q5, Q17 | Abschnitt 8.5 |
 | Testbarkeit | Der Spielkern ist ein Swift-Paket ohne Oberfläche (`CreepSmashCore`). Er läuft mit `swift test` auf einem Mac. Simulatoren spielen über das lokale Netz gegeneinander. | Q11, Q12 | ADR-4, Abschnitt 8.9 |
 
 ## Technologieentscheidungen

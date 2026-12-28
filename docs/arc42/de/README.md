@@ -40,8 +40,8 @@ das Innere von CreepSmash.
 | 6 | [Laufzeitsicht](06-laufzeitsicht.md) | Spielschleife, Online-Spiel, Host-Übergabe, Fortsetzen eines gespeicherten Spiels |
 | 7 | [Verteilungssicht](07-verteilungssicht.md) | Geräte, App Store, TestFlight, GitHub Pages |
 | 8 | [Querschnittliche Konzepte](08-querschnittliche-konzepte.md) | Determinismus, Eingabeprüfung, Energie, Versionen, Dienste, Schichten und Muster |
-| 9 | [Architekturentscheidungen](09-architekturentscheidungen.md) | Elf kurze ADRs |
-| 10 | [Qualitätsanforderungen](10-qualitaetsanforderungen.md) | Qualitätsbaum und Szenarien mit Messwerten |
+| 9 | [Architekturentscheidungen](09-architekturentscheidungen.md) | Zwölf kurze ADRs |
+| 10 | [Qualitätsanforderungen](10-qualitaetsanforderungen.md) | Überblick und Szenarien mit Ziel- und Messwerten |
 | 11 | [Risiken und technische Schulden](11-risiken-und-technische-schulden.md) | Bekannte Grenzen und offene Punkte |
 | 12 | [Glossar](12-glossar.md) | Begriffe aus dem Spiel und aus dem Code |
 

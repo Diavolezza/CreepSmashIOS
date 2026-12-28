@@ -58,14 +58,15 @@ importiert SwiftUI, GameKit oder das Network-Framework.
 |---|---|---|---|
 | CreepSmashCore | Regeln und Werte, deterministische Simulation, Computergegner, Lockstep, Warteraum, Host-Übergabe, Karten und Editorlogik, gespeicherte Spiele, Statistik, Erfolge. 27 Dateien, etwa 6.500 Zeilen, 220 Tests. | Bietet `Match`, `Game`, `CustomMap`. Erwartet `Transport`, `CloudKeyValueStore`. | `CreepSmashCore/Sources/CreepSmashCore/`, Tests in `CreepSmashCore/Tests/`. App-Tests: `CreepSmashTests/`, `CreepSmashUITests/`. |
 | CreepSmashMapArt | Zeichnet Kartenbilder (Core Graphics) für Werkstatt, Spielfelder eigener Karten und Quick Look. Die App hält sie im Cache. | Bietet `MapRenderer`. Nutzt `CustomMap`. | `CreepSmashCore/Sources/CreepSmashMapArt/`, 6 Tests |
-| Oberfläche | Startbildschirm, Spieleinstellungen, Mehrspieler, Spielbildschirm, Ergebnis, Rekorde, Kartenwerkstatt und Editor, Optionen, Credits | Touch, Tastatur, Zeiger | `CreepSmash/*View.swift`, `GameScreen.swift`, `GameLayouts.swift`, `*Overlay*.swift`, `BoardView.swift`, `ControlPanel.swift` |
-| Spielsteuerung | Führt ein Spiel im Takt der Anzeige aus, macht aus Tipps Befehle und aus Ereignissen Effekte und Ton, bereitet das HUD auf, speichert Spiele | Nutzt `Match` | `CreepSmash/GameController.swift`, `GameHUD.swift`, `OnlineRound.swift`, `ConnectionMonitor.swift`, `Scorekeeper.swift`, `Effects.swift` |
+| Oberfläche | Startbildschirm, Spieleinstellungen, Mehrspieler, Spielbildschirm, Ergebnis, Rekorde, Kartenwerkstatt und Editor, Optionen, Credits | Touch, Tastatur, Zeiger | Alle übrigen Dateien in `CreepSmash/`, z. B. `*View.swift`, `GameScreen.swift`, `GameLayouts.swift`, `*Overlay*.swift`, `ControlPanel.swift` |
+| Spielsteuerung | Führt ein Spiel im Takt der Anzeige aus, macht aus Tipps Befehle und aus Ereignissen Effekte und Ton, bereitet das HUD auf, speichert Spiele | Nutzt `Match` | `CreepSmash/GameController.swift`, `GameHUD.swift`, `OnlineRound.swift`, `ConnectionMonitor.swift`, `Scorekeeper.swift`, `GameResult.swift`, `Effects.swift` |
 | Spielersuche | Findet Spieler in der Nähe (Bonjour) oder über Game Center, führt den Warteraum bis zum Start | GameKit, Network-Framework. Liefert die `Transport`-Implementierungen. | `CreepSmash/Matchmaker.swift`, `Nearby.swift`, `GameCenter*.swift`, `GameCenterSession.swift` |
 | Gerätedienste | Rekorde (`ProgressStore`), gespeichertes Spiel (`SavedGameStore`), eigene Karten und Teilen (`CustomMapLibrary`, `MapSharing`), Ton und Musik (`SoundManager`), Sprache (`AppLanguage`), Online-Prüfung (`ConnectionCheck`), Online-Anzeige (`OnlinePresence`), Netzwerkprotokoll (`NetLog`), Funktionsschalter (`Features`), Composition Root (`AppServices`) | `UserDefaults`, Dateien, Teilen-Dialog, `NWPathMonitor`, HTTPS, CloudKit | `CreepSmash/*Store.swift`, `CustomMapLibrary.swift`, `MapSharing.swift`, `SoundManager.swift`, `AppLanguage.swift`, `ConnectionCheck.swift`, `OnlinePresence.swift`, `NetLog.swift`, `Features.swift`, `Services.swift` |
 | App-Erweiterungen | `MapPreview`: `.creepmap` in Quick Look. `MapThumbnail`: ihr Symbol in der Dateien-App. | Quick-Look-Erweiterungspunkte. Nutzen `MapRenderer`, `CustomMap`. | `MapPreview/`, `MapThumbnail/` |
 | tools/ | Erzeugt Karten, Sprites, Soundeffekte, Musik, Logo, App-Icon. Energiemessung, Einrichtung von App Store und Game Center. | Schreibt `Assets.xcassets`, `Sounds/`, `BuiltInMaps.swift`. App Store Connect API. | `tools/`, `build.sh` |
 
-Offene Punkte: Abschnitt 11.
+Test-Einstiege: `LaunchScenario.swift`, `LaunchSamples.swift` (Startargumente für Tests und Screenshots),
+`EnergyCounters.swift` (nur mit `ENERGY`). Offene Punkte: Abschnitt 11.
 
 ### Wichtige Schnittstellen
 
@@ -195,7 +196,7 @@ flowchart TB
 | Baustein | Verantwortung |
 |---|---|
 | `AppServices` | Erzeugt die Dienste einmal (Game Center, Rekorde, Ton, Musik, Weg zur Werkstatt, Karteneingang), gibt sie an Views und Modelle (Abschnitt 8.13) |
-| `GameController`, `GameHUD` | Besitzt das `Match`. Je Bildwiederholung: alle fälligen Ticks (höchstens 5 pro Bild), Positionen für die Interpolation, Ereignisse an Effekte und Ton, Speichern alle 30 s Spielzeit. `GameHUD`: Werte für Kopfzeile und Bedienfeld, ändert sich höchstens einmal pro Tick. |
+| `GameController`, `GameHUD` | Besitzt das `Match`. Je Bildwiederholung: alle fälligen Ticks (höchstens 5 pro Bild), Positionen für die Interpolation, Ereignisse an Effekte und Ton, Speichern alle 30 s Spielzeit. Nach dem Ende hören die Spielfelder auf zu zeichnen, sobald die letzten Effekte vorbei sind (online erst, wenn niemand mehr spielt). `GameHUD`: Werte für Kopfzeile und Bedienfeld, jeder einzeln beobachtet und nur bei einer Änderung gesetzt. |
 | `OnlineRound`, `ConnectionMonitor` | Online-Seite eines Spiels: Zustand und Ereignisse des `NetworkMatch`, gemeinsame Pause, Übergabe, Revanche, Texte bei Verbindungsproblemen. `ConnectionMonitor`: auf wen das Spiel wartet, langsame Verbindung. |
 | `Scorekeeper` | Statistik während des Spiels, gespeichertes Spiel für „Später weiterspielen“. Am Ende: Rekorde, Erfolge, Einträge in Bestenlisten. |
 | `EffectStore` | Kurze Anzeigeeffekte (Laser, Explosionen, aufsteigende Zahlen, Zielen der Türme). Kein Spielzustand. |

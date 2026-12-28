@@ -38,7 +38,8 @@ flowchart LR
 | Files, AirDrop, Messages, Mail | Received map files | Shared map files; network log (test builds) |
 | GitHub Pages | none | none. The App Store entry links to the support page and the privacy policy |
 
-The original from 2008 also had its own game server. The remake has none (ADR-1).
+Not part of CreepSmash: a server of its own (the original from 2008 had one, ADR-1), rejoining a running
+round (R3), play with Android devices (R6).
 
 ## 3.2 Technical context
 
@@ -66,7 +67,7 @@ flowchart LR
 | Online game | GameKit `GKMatch`, `sendData(..., dataMode: .reliable)` | `NetMessage` as JSON. Game Center delivers the messages completely and in order. Devices only meet devices with the same protocol version (`playerGroup`). |
 | Game nearby | Network framework: `NWListener`, `NWBrowser`, `NWConnection` (TCP), Bonjour service `_creepsmash._tcp` | The same `NetMessage` as JSON, each with a 4-byte length in front. Messages larger than 1 MB drop the connection. |
 | Discovery nearby | Bonjour service name and TXT record | `CS<protocol>-Q-<id>` (quick game), `CS<protocol>-C-<code>` (round with a code), `CS<protocol>-M-<code>-<player>` (host handover). TXT: host name, map, seats. |
-| Online count | CloudKit, public database in the container `iCloud.de.wanner-it.creepsmash.game` | One `Presence` entry per open app: random ID (new at every start), time, protocol version, search for random opponents. Renewed every 30 s, deleted on leaving. Entries of the same protocol version from the last 90 s count, at most 100. |
+| Online count (ADR-12) | CloudKit, public database in the container `iCloud.de.wanner-it.creepsmash.game` | One `Presence` entry per open app: random ID (new at every start), time, protocol version, search for random opponents. Renewed every 30 s, deleted on leaving. Entries of the same protocol version from the last 90 s count, at most 100. |
 | Online check | HTTPS GET of `www.apple.com/library/test/success.html` | Only in a Game Center round after the connection to the last opponent dropped (see section 6.4). |
 | Map files | Uniform Type `de.wanner-it.creepsmash.map`, extension `.creepmap` | Text format, at most 64 KB are read. In a round the same text travels in `LobbyInfo` and `MatchSetup`. |
 | Leaderboards and achievements | GameKit | Fastest wins per difficulty and number of opponents, 17 achievements. |

@@ -15,6 +15,7 @@ Kurze ADRs: Kontext, Entscheidung, Alternativen, Konsequenzen. Geordnet danach, 
 | [ADR-9](#adr-9-gespeicherte-spiele-enthalten-eingaben-keinen-zustand) | Gespeicherte Spiele enthalten Eingaben, keinen Zustand | angenommen | 2026-10-09 |
 | [ADR-10](#adr-10-alle-assets-neu-unter-der-mit-lizenz) | Alle Assets neu, unter der MIT-Lizenz | angenommen | 2026-10-07 |
 | [ADR-11](#adr-11-dienste-über-eine-composition-root) | Dienste über eine Composition Root | angenommen | 2026-12-15 |
+| [ADR-12](#adr-12-online-anzeige-über-cloudkit) | Online-Anzeige über CloudKit | angenommen | 2026-12-16 |
 
 ---
 
@@ -270,3 +271,28 @@ DI-Framework: zu viel für sechs Dienste. Dazu käme eine weitere Abhängigkeit.
 - (+) `GameController`, `Scorekeeper`, `OnlineRound` und `Matchmaker` sind mit `TestServices` testbar.
 - (+) Der Initialisierer eines Modells zeigt, welche Dienste es nutzt.
 - (−) Ein neuer Dienst braucht einen Eintrag in `AppServices` und für Views in `.services(_:)`.
+
+## ADR-12: Online-Anzeige über CloudKit
+
+Status: angenommen, 2026-12-16
+
+**Kontext.** Zufällige Gegner finden sich selten (R4). Vor einer Suche weiß ein Spieler nicht, ob
+überhaupt jemand online ist. Über Game Center erfährt eine App nicht, wer angemeldet ist. Ein eigener Server
+scheidet aus (ADR-1).
+
+**Entscheidung.** Jede geöffnete App hält einen anonymen `Presence`-Eintrag in der öffentlichen
+CloudKit-Datenbank der App: zufällige ID, Zeit, Protokollversion, ob sie sucht. Erneuert alle 30 s,
+gelöscht beim Verlassen. Die Mehrspielerseite zählt Einträge derselben Protokollversion aus den letzten
+90 s (Abschnitt 3.2).
+
+**Alternativen.** Die Abfrage laufender Suchen in Game Center: zeigt niemanden, der nur online ist. Die
+eigene Suche zählte mit. Noch am selben Tag ersetzt. Ein eigener Server: widerspricht ADR-1. Keine
+Anzeige: Spieler suchen weiter, ohne zu wissen, ob jemand da ist.
+
+**Konsequenzen.**
+
+- (+) Apple betreibt die Datenbank. Nichts zu betreiben.
+- (+) Die Anzeige folgt einer Suche innerhalb von Sekunden.
+- (−) Datenschutzangabe „Nicht mit dir verknüpfte Daten“: Produktinteraktion (Q14, Abschnitt 8.11).
+- (−) Geräte ohne iCloud-Konto zählen nicht. Eine abgestürzte App zählt bis zu 90 s weiter.
+- (−) Das Schema wird einmal in der CloudKit-Konsole eingerichtet (Abschnitt 7.1).

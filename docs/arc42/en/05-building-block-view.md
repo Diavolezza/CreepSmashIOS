@@ -58,14 +58,15 @@ GameKit or the Network framework.
 |---|---|---|---|
 | CreepSmashCore | Rules and values, deterministic simulation, computer opponents, lockstep, lobby, host handover, maps and editor logic, saved games, statistics, achievements. 27 files, about 6,500 lines, 220 tests. | Provides `Match`, `Game`, `CustomMap`. Expects `Transport`, `CloudKeyValueStore`. | `CreepSmashCore/Sources/CreepSmashCore/`, tests in `CreepSmashCore/Tests/`. App tests: `CreepSmashTests/`, `CreepSmashUITests/`. |
 | CreepSmashMapArt | Draws map pictures (Core Graphics) for workshop, boards of own maps and Quick Look. The app caches them. | Provides `MapRenderer`. Uses `CustomMap`. | `CreepSmashCore/Sources/CreepSmashMapArt/`, 6 tests |
-| User interface | Start screen, setup, multiplayer, game screen, results, records, map workshop and editor, options, credits | Touch, keyboard, pointer | `CreepSmash/*View.swift`, `GameScreen.swift`, `GameLayouts.swift`, `*Overlay*.swift`, `BoardView.swift`, `ControlPanel.swift` |
-| Game control | Runs a game on the display clock, turns taps into commands, events into effects and sound, prepares the HUD, saves games | Uses `Match` | `CreepSmash/GameController.swift`, `GameHUD.swift`, `OnlineRound.swift`, `ConnectionMonitor.swift`, `Scorekeeper.swift`, `Effects.swift` |
+| User interface | Start screen, setup, multiplayer, game screen, results, records, map workshop and editor, options, credits | Touch, keyboard, pointer | All other files in `CreepSmash/`, e.g. `*View.swift`, `GameScreen.swift`, `GameLayouts.swift`, `*Overlay*.swift`, `ControlPanel.swift` |
+| Game control | Runs a game on the display clock, turns taps into commands, events into effects and sound, prepares the HUD, saves games | Uses `Match` | `CreepSmash/GameController.swift`, `GameHUD.swift`, `OnlineRound.swift`, `ConnectionMonitor.swift`, `Scorekeeper.swift`, `GameResult.swift`, `Effects.swift` |
 | Matchmaking | Finds players nearby (Bonjour) or via Game Center, runs the lobby until the start | GameKit, Network framework. Provides `Transport` implementations. | `CreepSmash/Matchmaker.swift`, `Nearby.swift`, `GameCenter*.swift`, `GameCenterSession.swift` |
 | Device services | Records (`ProgressStore`), saved game (`SavedGameStore`), own maps and sharing (`CustomMapLibrary`, `MapSharing`), sound and music (`SoundManager`), language (`AppLanguage`), online check (`ConnectionCheck`), online count (`OnlinePresence`), network log (`NetLog`), feature switches (`Features`), composition root (`AppServices`) | `UserDefaults`, files, share sheet, `NWPathMonitor`, HTTPS, CloudKit | `CreepSmash/*Store.swift`, `CustomMapLibrary.swift`, `MapSharing.swift`, `SoundManager.swift`, `AppLanguage.swift`, `ConnectionCheck.swift`, `OnlinePresence.swift`, `NetLog.swift`, `Features.swift`, `Services.swift` |
 | App extensions | `MapPreview`: `.creepmap` in Quick Look. `MapThumbnail`: its icon in Files. | Quick Look extension points. Use `MapRenderer`, `CustomMap`. | `MapPreview/`, `MapThumbnail/` |
 | tools/ | Generates maps, sprites, sound effects, music, logo, app icon. Energy measurement, App Store and Game Center setup. | Writes `Assets.xcassets`, `Sounds/`, `BuiltInMaps.swift`. App Store Connect API. | `tools/`, `build.sh` |
 
-Open issues: section 11.
+Test hooks: `LaunchScenario.swift`, `LaunchSamples.swift` (start arguments for tests and screenshots),
+`EnergyCounters.swift` (only with `ENERGY`). Open issues: section 11.
 
 ### Important interfaces
 
@@ -195,7 +196,7 @@ flowchart TB
 | Building block | Responsibility |
 |---|---|
 | `AppServices` | Creates the services once (Game Center, records, sounds, music, workshop route, map inbox), hands them to views and models (section 8.13) |
-| `GameController`, `GameHUD` | Owns the `Match`. Per display refresh: all due ticks (at most 5 per frame), positions for interpolation, events to effects and sound, saving every 30 s of play. `GameHUD`: values of header and control panel, changes at most once per tick. |
+| `GameController`, `GameHUD` | Owns the `Match`. Per display refresh: all due ticks (at most 5 per frame), positions for interpolation, events to effects and sound, saving every 30 s of play. After the end the boards stop drawing once the last effects are over (online only when nobody plays any more). `GameHUD`: values of header and control panel, each observed on its own and set only when it changes. |
 | `OnlineRound`, `ConnectionMonitor` | Online side of a game: status and events of the `NetworkMatch`, shared pause, handover, rematch, texts for connection problems. `ConnectionMonitor`: whom the game waits for, slow connection. |
 | `Scorekeeper` | Statistics during the game, saved game for "Continue later". At the end: records, achievements, leaderboard entries. |
 | `EffectStore` | Short display effects (lasers, explosions, floating numbers, tower aim). Not game state. |

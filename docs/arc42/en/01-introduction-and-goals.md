@@ -9,8 +9,12 @@ life. Credits go into:
 - towers on the own board, which shoot creeps
 - creeps sent to the next player, which raise the sender's income for good
 
-No lives left: out. The last player in the game wins. Rules and values follow the 2008 Java original
+No lives left: out. The last player in the game wins. If the last players go out in the same tick, it is
+a draw. Rules and values follow the 2008 Java original
 ([`docs/SPEC.md`](../../SPEC.md)).
+
+Goals: the game of 2008 playable again, free and without ads. Online play that runs without anybody
+operating it. An example for teaching software architecture and Green IT.
 
 Main functions:
 
@@ -34,7 +38,7 @@ Top five, by priority:
 | 1 | Game feel (responsiveness) | Never stall, not even rarely. A tap takes effect within about 0.2 to 0.4 s, also online. Game feel beats energy saving. | Q1, Q2, Q8 |
 | 2 | Fault tolerance against external input | Everything from other devices, Game Center, Bonjour or files is checked before use. Wrong data: rejected message or dropped connection, never a crash. | Q6, Q9, Q15 |
 | 3 | Consistency of the game state | All devices compute exactly the same game. A divergence is detected within 1 s. | Q7, Q10, Q15 |
-| 4 | Energy efficiency | Little battery in menus and games. Online costs only a little more than against the computer. | Q3, Q4, Q5 |
+| 4 | Energy efficiency | Little battery in menus and games. Online costs only a little more than against the computer. | Q3, Q4, Q5, Q17 |
 | 5 | Operability without operations | Runs for years without server, operating costs or anybody patching a service. | Q14, Q16 |
 
 Section 10 refines them into scenarios with measured values.

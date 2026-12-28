@@ -171,8 +171,9 @@ von 6 s oder bekommt er in 15 s keine Antwort, versucht er den nächsten. Der ne
 
 ## 8.5 Energieeffizienz
 
-Gemessen auf einem echten iPhone mit Power Profiler und Time Profiler von Instruments (`tools/energy/`).
-Ergebnisse: [`docs/energy.md`](../../energy.md). Vier Regeln:
+Gemessen auf einem echten iPhone mit Power Profiler und Time Profiler von Instruments, seit Runde 5 auch im
+Simulator auf dem Mac (`tools/energy/mac.sh`: zwei Versionen im Wechsel, Instruktionen des App-Prozesses).
+Ergebnisse: [`docs/energy.md`](../../energy.md). Fünf Regeln:
 
 1. Erst messen, dann ändern. Die größte Einsparung in Runde 1 war unerwartet: 22 Knopfbeschriftungen
    wurden 20-mal pro Sekunde neu lokalisiert. Erst der Time Profiler zeigte das.
@@ -181,8 +182,12 @@ Ergebnisse: [`docs/energy.md`](../../energy.md). Vier Regeln:
 3. Bildrate senken, wo sich nichts schnell bewegt: Startbildschirm 30 statt 60 Bilder/s, Leerlauftakt
    in der Pause, Spielfelder im Stromsparmodus mit 30 Bildern/s.
 4. Spielgefühl vor Energie. Ein Bündel alle 2 oder 4 Ticks sparte bis zu 61 % der WLAN-Bytes, aber das
-   Spiel stockte ab und zu (alle 4 Ticks: in mehr als der Hälfte aller Sekunden). Deshalb ein Bündel je
+      Spiel stockte ab und zu (alle 4 Ticks: in mehr als der Hälfte aller Sekunden). Deshalb ein Bündel je
    Tick (ADR-6).
+5. Nur berechnen, was sich ändert. Views beobachten nur die Werte, die sie zeigen. Spielfelder zeichnen
+   hinter dem Ergebnis nicht mehr, der Hintergrund des Startbildschirms pausiert unter der Einführung.
+   Runde 5: 20 % weniger Instruktionen im Spiel, 98 % weniger auf dem Ergebnisbildschirm. `LiveScreenTests`
+   und `BoardsAtRestTests` sichern, dass nichts stehen bleibt, was sich bewegen soll.
 
 Die Auswertung nach dem Spiel bewertet jede Abwehr mit Abwehrquote, Auslastung und Abwehranteil.
 
@@ -230,11 +235,11 @@ Schalter an ist.
 | Unit- und Komponententests des Kerns | `swift test -c release` in `CreepSmashCore` (226 Tests, davon 6 für `CreepSmashMapArt`) | Regeln gegen Werte der Original-Karte „Blue“, Türme, Creeps, Bots, Warteraum, Lockstep mit simulierten Verbindungen, Zustände von Pause und Übergabe, Host-Übergabe, Kartenregeln, Editor, gespeicherte Spiele, Robustheit |
 | Referenzspiele | `ReferenceGameTests` mit `ReferenceGames.json` | Ganze Spiele mit festen Eingaben. Verlauf und Prüfsummen dürfen sich innerhalb einer Simulationsversion nicht ändern. |
 | Nachrichtenformat | `MessageFormatTests` mit `MessageFormat.json` | Das aufgezeichnete Format jeder Netzwerknachricht. Eine Änderung lässt einen Test scheitern und braucht eine neue Protokollversion. |
-| App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD`, Startszenarien, Revanche, den Game-Center-Regeln und der Spielauswertung mit Testdiensten (`TestServices`), 3 XCUITest-Abläufe |
+| App-Tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 Bildschirm-Snapshots auf drei Gerätegrößen (iPhone 667 × 375 und 956 × 440 Punkte, iPad 1376 × 1032 Punkte), Unit-Tests von `GameHUD`, laufende Bildschirme pixelgenau verglichen (`LiveScreenTests`), ruhende Spielfelder, Ergebnisanzeige, Startszenarien, Revanche, den Game-Center-Regeln und der Spielauswertung mit Testdiensten (`TestServices`), 3 XCUITest-Abläufe |
 | Online-Szenarien | `./build.sh scenario` | Simulatoren spielen Revanche, Pause, Pausenlimit, Verbindungsabbruch und einen Gast, der geht. Bildschirmfoto und Netzwerkprotokoll je Gerät. |
 | Netzwerkspiele auf einem Mac | `./build.sh duo`, `play`, `quad`, `quad hostquit` | Zwei bis vier Simulatoren spielen mit Autopilot über Bonjour gegeneinander. Am Ende Bildschirmfotos. |
 | Online-Spiele | TestFlight-Versionen mit `NETLOG=1` auf echten Geräten | Game Center läuft nur auf echten Geräten. Das Netzwerkprotokoll zeigt Wartezeit, Rundlauf, Eingabeverzögerung und Datenmenge pro Sekunde. |
-| Energie | `tools/energy/measure.sh`, `online.sh` | Jedes Mal dieselben Szenen auf demselben iPhone |
+| Energie | `tools/energy/measure.sh`, `online.sh` (iPhone), `mac.sh` (Simulator) | Jedes Mal dieselben Szenen. Auf dem Mac mit festem Startwert, fester Karte und Autopilot, nur mit `ENERGY` übersetzt. |
 
 Lockstep-Tests verbinden mehrere `NetworkMatch`-Instanzen über Verbindungen im Speicher. Alle müssen dieselbe
 Prüfsumme erreichen, auch nach einer Host-Übergabe.

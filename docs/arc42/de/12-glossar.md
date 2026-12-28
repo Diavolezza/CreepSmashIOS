@@ -21,6 +21,7 @@ Codes.
 | Karte | map | Wegpunkte und gesperrte Felder. 14 eingebaute Karten und eigene Karten. |
 | Lockstep | lockstep | Netzwerkverfahren, bei dem alle Geräte dasselbe Spiel berechnen und nur Befehle austauschen (ADR-2). |
 | `Match` | `Match` | Das Protokoll im Kern für ein laufendes Spiel. `LocalMatch` gegen den Computer, `NetworkMatch` über das Netz. |
+| Online-Anzeige | online count | Zeile auf der Mehrspielerseite: wie viele andere Apps derselben Version offen sind, wie viele davon suchen. Aus CloudKit (ADR-12). |
 | Party-Code | party code | Ein Code der Game-Center-Aktivitäten (iOS 26), mit dem Freunde einer Runde beitreten. Die App erzeugt ihn mit 3+3 Zeichen, etwa 7HQ-X2M. Angezeigt und getippt wird er ohne Bindestrich (7HQX2M), die App setzt ihn für Game Center ein. |
 | Postels Gesetz | Postel's law | „Be conservative in what you send, be liberal in what you accept.“ In CreepSmash: jeden Wert von außen prüfen und nie daran abstürzen (Abschnitt 8.3). |
 | Protokollversion | protocol version | `NetMessage.protocolVersion`. Steigt bei jeder inkompatiblen Änderung. Nur Geräte mit derselben Version spielen zusammen. |
@@ -33,5 +34,6 @@ Codes.
 | Tick | tick | Ein Schritt der Simulation, 50 ms. 20 Ticks pro Sekunde. |
 | `Transport` | `Transport` | Die Schnittstelle für eine Verbindung zu einem anderen Gerät: vollständig, in Reihenfolge, ohne Verlust. |
 | Turm | tower | Ein Bauwerk auf einem Feld des eigenen Spielfelds, das auf Creeps schießt. 6 Typen (Basic, Slow, Splash, Rocket, Speed, Ultimate) mit bis zu 4 Stufen. |
+| Unentschieden | draw | Die letzten Spieler scheiden im selben Tick aus. Niemand gewinnt. |
 | Warteraum | lobby | Der Raum vor einem Netzwerkspiel: Plätze für Menschen und Computer. |
 | Zielstrategie | target strategy | Wie ein Turm sein Ziel wählt: nächster, entferntester, schnellster, stärkster, schwächster, wahlweise festgehalten. |

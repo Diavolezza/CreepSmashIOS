@@ -40,8 +40,8 @@ inside of CreepSmash.
 | 6 | [Runtime view](06-runtime-view.md) | Game loop, online game, host handover, continuing a saved game |
 | 7 | [Deployment view](07-deployment-view.md) | Devices, App Store, TestFlight, GitHub Pages |
 | 8 | [Crosscutting concepts](08-crosscutting-concepts.md) | Determinism, input checks, energy, versions, services, layers and patterns |
-| 9 | [Architecture decisions](09-architecture-decisions.md) | Eleven short ADRs |
-| 10 | [Quality requirements](10-quality-requirements.md) | Quality tree and scenarios with measured values |
+| 9 | [Architecture decisions](09-architecture-decisions.md) | Twelve short ADRs |
+| 10 | [Quality requirements](10-quality-requirements.md) | Overview and scenarios with target and measured values |
 | 11 | [Risks and technical debt](11-risks-and-technical-debt.md) | Known limits and open items |
 | 12 | [Glossary](12-glossary.md) | Terms from the game and from the code |
 

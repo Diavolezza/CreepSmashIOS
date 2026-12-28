@@ -10,7 +10,7 @@ Each quality goal from section 1.2 and how it is reached. Details in section 9.
 | Game feel | Each device sends a bundle every tick (20 per second), also an empty one. The input delay follows the measured round trip and is at most 8 ticks (0.4 s). | Q1, Q2 | ADR-6 |
 | Game feel | If the host leaves, another device takes over and the game goes on for the others. | Q8 | ADR-7 |
 | Fault tolerance | Postel's law: every value from outside is checked before use. Invalid commands are dropped the same way on every device. | Q6, Q15 | Section 8.3 |
-| Energy efficiency | Measure first, then change. Frame rates are lowered where the picture moves slowly. Expensive work, such as localized button texts, is cached. | Q3, Q4, Q5 | Section 8.5 |
+| Energy efficiency | Measure first, then change. Frame rates are lowered where the picture moves slowly. Expensive work, such as localized button texts, is cached. | Q3, Q4, Q5, Q17 | Section 8.5 |
 | Testability | The game core is a Swift package without UI (`CreepSmashCore`). It runs with `swift test` on a Mac. Simulators play each other over the local network. | Q11, Q12 | ADR-4, section 8.9 |
 
 ## Technology choices

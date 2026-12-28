@@ -36,6 +36,8 @@ sequenceDiagram
 
 Höchstens fünf Ticks pro Bild: Nach einem Stocken geht das Spiel im normalen Tempo weiter, statt
 aufzuholen.
+Nach dem Ende hören die Spielfelder auf zu zeichnen, sobald ihre letzten Effekte vorbei sind. Online
+zeichnen sie weiter, solange andere noch spielen.
 
 ## 6.2 Start eines Online-Spiels über Game Center
 

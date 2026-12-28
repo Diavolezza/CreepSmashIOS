@@ -38,7 +38,8 @@ flowchart LR
 | Dateien, AirDrop, Nachrichten, Mail | Empfangene Kartendateien | Geteilte Kartendateien; Netzwerkprotokoll (Testversionen) |
 | GitHub Pages | keine | keine. Der App-Store-Eintrag verlinkt auf die Supportseite und die Datenschutzerklärung |
 
-Das Original von 2008 hatte zusätzlich einen eigenen Spielserver. Die Neuauflage hat keinen (ADR-1).
+Nicht Teil von CreepSmash: ein eigener Server (das Original von 2008 hatte einen, ADR-1), Wiedereinstieg in
+eine laufende Runde (R3), Spiele mit Android-Geräten (R6).
 
 ## 3.2 Technischer Kontext
 
@@ -66,7 +67,7 @@ flowchart LR
 | Online-Spiel | GameKit `GKMatch`, `sendData(..., dataMode: .reliable)` | `NetMessage` als JSON. Game Center stellt die Nachrichten vollständig und in der richtigen Reihenfolge zu. Geräte treffen nur auf Geräte mit derselben Protokollversion (`playerGroup`). |
 | Spiel in der Nähe | Network-Framework: `NWListener`, `NWBrowser`, `NWConnection` (TCP), Bonjour-Dienst `_creepsmash._tcp` | Dieselbe `NetMessage` als JSON, jeweils mit einer 4-Byte-Länge davor. Nachrichten über 1 MB trennen die Verbindung. |
 | Suche in der Nähe | Bonjour-Dienstname und TXT-Eintrag | `CS<Protokoll>-Q-<id>` (schnelles Spiel), `CS<Protokoll>-C-<Code>` (Runde mit Code), `CS<Protokoll>-M-<Code>-<Spieler>` (Host-Übergabe). TXT: Name des Hosts, Karte, Plätze. |
-| Online-Anzeige | CloudKit, öffentliche Datenbank im Container `iCloud.de.wanner-it.creepsmash.game` | Ein Eintrag `Presence` je geöffneter App: zufällige ID (bei jedem Start neu), Zeit, Protokollversion, Suche nach zufälligen Gegnern. Erneuert alle 30 s, beim Verlassen gelöscht. Es zählen Einträge derselben Protokollversion aus den letzten 90 s, höchstens 100. |
+| Online-Anzeige (ADR-12) | CloudKit, öffentliche Datenbank im Container `iCloud.de.wanner-it.creepsmash.game` | Ein Eintrag `Presence` je geöffneter App: zufällige ID (bei jedem Start neu), Zeit, Protokollversion, Suche nach zufälligen Gegnern. Erneuert alle 30 s, beim Verlassen gelöscht. Es zählen Einträge derselben Protokollversion aus den letzten 90 s, höchstens 100. |
 | Online-Prüfung | HTTPS-GET von `www.apple.com/library/test/success.html` | Nur in einer Game-Center-Runde, nachdem die Verbindung zum letzten Gegner abgerissen ist (siehe Abschnitt 6.4). |
 | Kartendateien | Uniform Type `de.wanner-it.creepsmash.map`, Endung `.creepmap` | Textformat, gelesen werden höchstens 64 KB. In einer Runde reist derselbe Text in `LobbyInfo` und `MatchSetup` mit. |
 | Bestenlisten und Erfolge | GameKit | Schnellste Siege je Stärke und Gegnerzahl, 17 Erfolge. |

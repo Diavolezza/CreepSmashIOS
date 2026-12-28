@@ -169,8 +169,9 @@ others. No candidate left: the handover has failed.
 
 ## 8.5 Energy efficiency
 
-Measured on a real iPhone with the Instruments Power Profiler and Time Profiler (`tools/energy/`).
-Results: [`docs/energy.md`](../../energy.md). Four rules:
+Measured on a real iPhone with the Instruments Power Profiler and Time Profiler, since round 5 also in the
+Simulator on the Mac (`tools/energy/mac.sh`: two versions alternately, instructions of the app process).
+Results: [`docs/energy.md`](../../energy.md). Five rules:
 
 1. Measure before changing. The largest saving in round 1 was unexpected: 22 button labels were
    localized again 20 times a second. Only the Time Profiler showed it.
@@ -179,7 +180,11 @@ Results: [`docs/energy.md`](../../energy.md). Four rules:
 3. Lower the frame rate where nothing moves fast: start screen 30 instead of 60 fps, idle clock rate
    during a pause, boards at 30 fps in Low Power Mode.
 4. Game feel before energy. A bundle every 2 or 4 ticks saved up to 61 % of Wi-Fi bytes, but the game
-   stalled now and then (every 4 ticks: in more than half of all seconds). So a bundle every tick (ADR-6).
+      stalled now and then (every 4 ticks: in more than half of all seconds). So a bundle every tick (ADR-6).
+5. Compute only what changes. Views observe only the values they show, boards stop drawing behind the
+   result, the start screen background pauses under the introduction. Round 5: 20 % fewer instructions
+   in a game, 98 % fewer on the result screen. `LiveScreenTests` and `BoardsAtRestTests` make sure
+   nothing stands still that should move.
 
 The evaluation after a game rates each defense by defense rate, utilization and defense share.
 
@@ -226,11 +231,11 @@ Since protocol 9 (version 1.2) online games use the same computer opponents as g
 | Unit and component tests of the core | `swift test -c release` in `CreepSmashCore` (226 tests, 6 of them for `CreepSmashMapArt`) | Rules against values of the original map "Blue", towers, creeps, bots, lobby, lockstep with simulated transports, pause and handover states, handover, map rules, editor, saved games, robustness |
 | Reference games | `ReferenceGameTests` with `ReferenceGames.json` | Whole games with fixed inputs. Their course and checksums must not change within a simulation version. |
 | Message format | `MessageFormatTests` with `MessageFormat.json` | The recorded wire format of every network message. A change shows up as a failing test and needs a new protocol version. |
-| App tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 screen snapshots on three device sizes (iPhone 667 × 375 and 956 × 440 points, iPad 1376 × 1032 points), unit tests of `GameHUD`, launch scenarios, rematch, the Game Center rules and the scorekeeping with test services (`TestServices`), 3 XCUITest flows |
+| App tests | `./build.sh uitest`: `CreepSmashTests`, `CreepSmashUITests` | 7 screen snapshots on three device sizes (iPhone 667 × 375 and 956 × 440 points, iPad 1376 × 1032 points), unit tests of `GameHUD`, live screens compared pixel by pixel (`LiveScreenTests`), boards at rest, result panel, launch scenarios, rematch, the Game Center rules and the scorekeeping with test services (`TestServices`), 3 XCUITest flows |
 | Online scenarios | `./build.sh scenario` | Simulators play rematch, pause, pause limit, lost connection and a guest leaving. Screenshots and network log per device. |
 | Network games on one Mac | `./build.sh duo`, `play`, `quad`, `quad hostquit` | Two to four simulators play each other over Bonjour with the autopilot. Screenshots at the end. |
 | Online games | TestFlight builds with `NETLOG=1` on real devices | Game Center works only on real devices. The network log shows waiting time, round trip, input delay and traffic per second. |
-| Energy | `tools/energy/measure.sh`, `online.sh` | The same scenes every time on the same iPhone |
+| Energy | `tools/energy/measure.sh`, `online.sh` (iPhone), `mac.sh` (Simulator) | The same scenes every time. On the Mac with fixed seed, map and autopilot, compiled only with `ENERGY`. |
 
 Lockstep tests connect several `NetworkMatch` instances through in-memory transports. All must reach the
 same checksum, also after a host handover.

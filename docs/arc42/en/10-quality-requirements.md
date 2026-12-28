@@ -7,7 +7,7 @@ Refines the quality goals of section 1.2. Characteristics from ISO/IEC 25010, sc
 | Characteristic | Quality goal (section 1.2) | Requirement | Scenarios |
 |---|---|---|---|
 | Performance efficiency | 1 Game feel | Taps take effect quickly, online games do not stall. | Q1, Q2 |
-| Performance efficiency | 4 Energy efficiency | Little CPU and battery in menus, in games and online. | Q3, Q4, Q5 |
+| Performance efficiency | 4 Energy efficiency | Little CPU and battery in menus, in games and online. | Q3, Q4, Q5, Q17 |
 | Reliability | 2 Fault tolerance | Broken or hostile input does not crash the app. | Q6, Q15 |
 | Reliability | 3 Consistency | Divergent devices are detected. | Q7 |
 | Reliability | 1 Game feel | A round survives the loss of the host. | Q8 |
@@ -42,4 +42,5 @@ from [`docs/energy.md`](../../energy.md).
 | Q13 | usage | Release | Same build on iPhone, iPad and Mac | no Mac-specific code paths | one target, "Designed for iPad" on the Mac |
 | Q14 | usage | Apple reviews the privacy label | Only the anonymous entry of the online count (8.11), no tracking | "Data Not Linked to You": product interaction | App Store entry |
 | Q15 | failure | Modified app sends "build tower" without enough credits | Every device rejects it in the same tick | same state on all devices | checks in `Game.execute` |
-| Q16 | change | Nobody works on the app for a year | Online games still work | no server that could expire | depends only on Game Center (section 11) |
+| Q16 | change | Nobody works on the app for a year | Online games still work | no server that could expire | depends only on Game Center, CloudKit only for the online count (section 11) |
+| Q17 | usage | Result screen open after a game against one computer, 30 s, Simulator on the Mac | Boards no longer drawn | ≤ 5 % of the work during a game | 2 % (0.21 billion instructions, a game 11.21), energy.md round 5 |

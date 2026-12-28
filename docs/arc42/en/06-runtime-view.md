@@ -35,6 +35,8 @@ sequenceDiagram
 ```
 
 At most five ticks per frame: after a stall the game goes on at normal speed instead of racing to catch up.
+After the end the boards stop drawing once their last effects are over. Online they go on while others
+still play.
 
 ## 6.2 Start of an online game through Game Center
 
