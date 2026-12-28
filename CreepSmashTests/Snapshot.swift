@@ -77,6 +77,19 @@ enum Snapshot {
 
     /// Shows the view on the device, waits `settle` seconds and returns the picture (1 pixel per point).
     static func render(_ view: some View, on device: Device, settle: TimeInterval = 0.5) -> UIImage {
+        let window = Self.window(view, on: device)
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        window.layoutIfNeeded()
+        pump(settle)
+        window.layoutIfNeeded()
+        return picture(of: window)
+    }
+
+    /// A window that shows the view as on the device.
+    static func window(_ view: some View, on device: Device) -> UIWindow {
         Theme.scale = Theme.scale(for: device.size)
         let host = UIHostingController(rootView: Root(content: view))
         host.traitOverrides.horizontalSizeClass = device.horizontal
@@ -92,13 +105,11 @@ enum Snapshot {
         window.overrideUserInterfaceStyle = .dark
         window.rootViewController = host
         window.isHidden = false
-        defer {
-            window.isHidden = true
-            window.rootViewController = nil
-        }
-        window.layoutIfNeeded()
-        pump(settle)
-        window.layoutIfNeeded()
+        return window
+    }
+
+    /// What the window shows now (1 pixel per point).
+    static func picture(of window: UIWindow) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
@@ -137,6 +148,9 @@ enum Snapshot {
         }
         XCTFail("\(device.name)/\(name): \(result.message) – pictures in \(failures.path)", file: file, line: line)
     }
+
+    /// nil if the pictures match, otherwise why not.
+    static func difference(_ expected: UIImage, _ actual: UIImage) -> String? { compare(expected, actual)?.message }
 
     /// nil if the pictures match; otherwise why not and a picture with the differing pixels in red.
     private static func compare(_ expected: UIImage, _ actual: UIImage) -> (message: String, diff: UIImage)? {
