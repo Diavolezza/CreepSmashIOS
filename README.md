@@ -63,6 +63,15 @@ From the command line:
 Output also goes to `build.log`. To test only the game core: `cd CreepSmashCore && swift test -c release -Xswiftc -enable-testing`
 (optimized, as `build.sh` does it; without `-c release` the reference games take minutes instead of seconds).
 
+## Also by the same developer
+
+- **Appmeister**: updates for all the apps on your Mac
+  ([GitHub](https://github.com/Diavolezza/Appmeister))
+- **Wortuhr**: the time in words, for Mac, iPhone and iPad
+  ([App Store](https://apps.apple.com/app/id6826591590), [GitHub](https://github.com/Diavolezza/wortuhr))
+- **Puzzleknecht**: shows where a jigsaw piece belongs, for iPhone
+  ([App Store](https://apps.apple.com/app/id6840569304), [GitHub](https://github.com/Diavolezza/Puzzleknecht))
+
 ## License
 
 The remake's code, graphics, sounds and music are under the MIT License (see `LICENSE`); all of them

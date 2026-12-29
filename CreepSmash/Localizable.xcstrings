@@ -5238,6 +5238,26 @@
           }
         }
       }
+    },
+    "Updates for all the apps on your Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates für alle Apps auf dem Mac"
+          }
+        }
+      }
+    },
+    "Opens the project page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die Projektseite"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
