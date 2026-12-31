@@ -22,13 +22,15 @@ DESCRIPTION = {
              "des Online-Spiels über Game Center.",
 }
 WHATS_NEW = {
-    "en-US": "New in this build: the code for an online round is shown and typed without a dash, for example 7HQX2M. "
-             "A pasted code with a dash works too. To test, please create a code on one device and join with it on a "
-             "second. "
+    "en-US": "New in this build: the game does less work, above all on the result screen and in the introduction. "
+             "A draw now shows as a draw for both players. A modified app can no longer give up for its opponent. "
+             "The online count now sits in the middle of the \"Random opponents\" card. "
+             "Please play an online game between two devices and tell us if anything feels slower or looks wrong. "
              f"Afterwards please tap \"Send log\" in the options and email the log to {FEEDBACK}.",
-    "de-DE": "Neu in diesem Build: Der Code für eine Online-Runde steht ohne Bindestrich da und wird auch so getippt, "
-             "zum Beispiel 7HQX2M. Ein eingefügter Code mit Bindestrich geht auch. Zum Testen bitte auf einem Gerät "
-             "einen Code erzeugen und mit einem zweiten damit beitreten. "
+    "de-DE": "Neu in diesem Build: Das Spiel rechnet weniger, vor allem auf dem Ergebnisbildschirm und in der Einführung. "
+             "Ein Unentschieden steht jetzt bei beiden Spielern als Unentschieden da. Eine veränderte App kann nicht "
+             "mehr für ihren Gegner aufgeben. Die Online-Anzeige steht jetzt mittig auf der Karte \u201eZufällige Gegner\u201c. "
+             "Bitte spielt ein Online-Spiel zwischen zwei Geräten und sagt Bescheid, wenn etwas langsamer wirkt oder falsch aussieht. "
              f"Danach bitte in den Optionen \u201eProtokoll senden\u201c antippen und das Protokoll an {FEEDBACK} mailen.",
 }
 REVIEW_NOTES = (
