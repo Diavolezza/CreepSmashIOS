@@ -63,14 +63,15 @@ struct OnlinePanels: View {
     private var randomPanel: some View {
         MultiplayerPanel(L("Random opponents"),
                          L("Game Center looks for up to three players for 30 seconds; computers take the free seats.")) {
-            Spacer(minLength: 0)
-            // Small screens (iPhone SE): the line only where it fits above the button.
+            // The two lines in the middle between text and button. Small screens: only where they fit.
             ViewThatFits(in: .vertical) {
-                VStack(alignment: .leading, spacing: Theme.s(10)) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Spacer(minLength: Theme.s(6))
                     SearchActivityLine()
+                    Spacer(minLength: Theme.s(10))
                     findButton
                 }
-                findButton
+                findButton.frame(maxHeight: .infinity, alignment: .bottom)
             }
             .layoutPriority(1)
         }
